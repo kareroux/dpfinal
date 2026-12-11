@@ -15,7 +15,7 @@
   nav a { color: var(--dim); text-decoration: none; margin-left: 18px; }
   nav a:hover { color: var(--ink); }
   main { height: 100%; display: grid; place-items: center; padding: 64px 16px 40px; }
-  .lamp { position: relative; height: min(78vh, 150vw); aspect-ratio: 188.5 / 242; user-select: none; }
+  .lamp { position: relative; height: min(78vh, calc((100vw - 32px) * 242 / 188.5));  /* never wider than the screen (390px phones cut it off) */ aspect-ratio: 188.5 / 242; user-select: none; }
   .lamp > div { position: absolute; }
   .prof { top: 0; bottom: 0; width: 10.6%; background: linear-gradient(90deg, var(--pla-shade), var(--pla) 45%, var(--pla-shade)); border-radius: 2px; }
   .prof.l { left: 0; } .prof.r { right: 0; }
