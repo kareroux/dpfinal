@@ -5,70 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>[제품명] · 디자인프로토타이핑 기말</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
-<style>
-  /* ===== Design tokens: the single source for /info and /demo. Values are placeholders. ===== */
-  :root {
-    --c-bg: #07090f;
-    --c-surface: #0f131d;
-    --c-line: #222a3b;
-    --c-ink: #e9ecf3;
-    --c-dim: #8b93a7;
-    --c-accent: #ffaa5a;   /* lamp light colour (midterm fish orange) */
-    --c-accent-2: #5b7fff; /* lamp ambient (midterm water blue) */
-    --f-family: Pretendard, system-ui, sans-serif;
-    --f-display: clamp(34px, 6vw, 56px);
-    --f-h2: 26px;
-    --f-h3: 18px;
-    --f-body: 16px;
-    --f-small: 13px;
-    --s-1: 4px; --s-2: 8px; --s-3: 16px; --s-4: 24px; --s-5: 40px; --s-6: 72px;
-    --r: 10px;
-  }
-  * { box-sizing: border-box; }
-  body { margin: 0; background: var(--c-bg); color: var(--c-ink); font: var(--f-body)/1.65 var(--f-family); }
-  a { color: var(--c-accent); }
-  nav { position: sticky; top: 0; z-index: 5; background: var(--c-bg); border-bottom: 1px solid var(--c-line);
-        display: flex; gap: var(--s-3); align-items: center; padding: var(--s-2) var(--s-4); overflow-x: auto; white-space: nowrap; font-size: var(--f-small); }
-  nav b { margin-right: auto; font-size: var(--f-body); }
-  nav a { color: var(--c-dim); text-decoration: none; }
-  nav a:hover { color: var(--c-ink); }
-  main { max-width: 1080px; margin: 0 auto; padding: 0 var(--s-3) var(--s-6); }
-  section { padding-top: var(--s-6); scroll-margin-top: 48px; }
-  .eyebrow { font-size: var(--f-small); color: var(--c-dim); letter-spacing: .04em; margin: 0 0 var(--s-1); }
-  h1 { font-size: var(--f-display); line-height: 1.1; margin: 0 0 var(--s-3); letter-spacing: -.02em; }
-  h2 { font-size: var(--f-h2); margin: 0 0 var(--s-3); }
-  h3 { font-size: var(--f-h3); margin: var(--s-4) 0 var(--s-2); }
-  p { margin: 0 0 var(--s-2); max-width: 68ch; }
-  .dim { color: var(--c-dim); }
-  .grid { display: grid; gap: var(--s-3); grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
-  .card { background: var(--c-surface); border: 1px solid var(--c-line); border-radius: var(--r); padding: var(--s-3) var(--s-4); }
-  .card h3 { margin-top: 0; }
-  .card p:last-child { margin-bottom: 0; }
-  table { width: 100%; border-collapse: collapse; font-size: 15px; }
-  th, td { text-align: left; padding: var(--s-2) var(--s-3); border-bottom: 1px solid var(--c-line); vertical-align: top; }
-  th { color: var(--c-dim); font-weight: 600; }
-  figure { margin: 0; }
-  figure img { width: 100%; height: 220px; object-fit: contain; background: #fff; border-radius: var(--r); display: block; }
-  figcaption { font-size: var(--f-small); color: var(--c-dim); margin-top: var(--s-1); }
-  /* Placeholder marker: every .tbd must be gone before 12/15 (see RUBRIC_final.md, final check) */
-  .tbd { color: var(--c-dim); border: 1px dashed var(--c-line); border-radius: 6px; padding: 0 6px; }
-  .slot { border: 1px dashed var(--c-line); border-radius: var(--r); min-height: 180px; display: grid; place-items: center;
-          color: var(--c-dim); font-size: var(--f-small); text-align: center; padding: var(--s-3); }
-  .hero { display: grid; grid-template-columns: minmax(0, 1fr) 200px; gap: var(--s-5); align-items: end; padding-top: var(--s-6); }
-  .qr { text-align: center; font-size: var(--f-small); color: var(--c-dim); }
-  .qr #qr { background: #fff; border-radius: var(--r); padding: var(--s-2); display: inline-block; line-height: 0; }
-  .qr #qr img { width: 168px; height: 168px; image-rendering: pixelated; }
-  .kw { display: grid; gap: var(--s-3); grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .kw .n { color: var(--c-accent); font-weight: 700; font-size: var(--f-small); }
-  .flow { display: flex; flex-wrap: wrap; gap: var(--s-2); align-items: center; font-size: 15px; }
-  .flow span { background: var(--c-surface); border: 1px solid var(--c-line); border-radius: 6px; padding: var(--s-1) var(--s-2); }
-  .swatch { display: inline-block; width: 18px; height: 18px; border-radius: 4px; vertical-align: -4px; margin-right: var(--s-2); border: 1px solid var(--c-line); }
-  footer { border-top: 1px solid var(--c-line); margin-top: var(--s-6); padding: var(--s-4) var(--s-3); color: var(--c-dim); font-size: var(--f-small); text-align: center; }
-  @media (max-width: 760px) {
-    .hero { grid-template-columns: 1fr; }
-    .kw { grid-template-columns: 1fr; }
-  }
-</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="site.css">
 </head>
 <body>
 
@@ -83,27 +21,39 @@
   <a href="#link">연계</a>
   <a href="#system">디자인 시스템</a>
   <a href="#build">제작 도구</a>
-  <a href="../demo/">데모 →</a>
+  <a class="go" href="../demo/">데모 →</a>
 </nav>
 
 <main>
 
-<!-- 1. HERO: product name, intent concept, team, QR to the control program -->
+<!-- 1. HERO: the lamp window is the stage. Live fish simulation (same code as the lamp firmware, via ../demo/fish.js) -->
 <header class="hero" id="top">
-  <div>
-    <p class="eyebrow">26-2 Design Prototyping · Final Project (Track C 제품 + 서비스)</p>
+  <div class="giant" aria-hidden="true"><span>FISH</span><span>LAMP</span></div>
+  <p class="readout"><span class="live">LIVE · SIMULATION</span><br>GRID <b>16 × 16</b> · LED <b>256</b><br>SENSOR <b id="roS">0 0 0 0</b></p>
+  <p class="readout r">26-2 DESIGN PROTOTYPING<br>FINAL · TRACK C<br>KOREA UNIV.</p>
+  <div class="lamp" id="lamp">
+    <div class="glow"></div>
+    <div class="frame"></div>
+    <div class="win" id="win" title="창 위에 커서를 올리면 손으로 인식합니다"><canvas id="fishC"></canvas></div>
+    <div class="bowl" id="bowl"><i></i><i></i><i></i><i></i></div>
+    <p class="tag">hover the window · <b>fish gather</b></p>
+  </div>
+  <div class="hero-copy">
+    <p class="eyebrow">Final Project · 제품 + 서비스</p>
     <h1>[제품명]</h1>
     <p><span class="tbd">[의도 컨셉: "~~하는 ~~" 한 문장]</span></p>
     <p class="dim">이보리 · 홍세민</p>
   </div>
-  <div class="qr">
-    <div id="qr" aria-label="데모 페이지 QR 코드"></div>
-    <p>스마트폰으로 스캔해 조명을 직접 조작해 보세요</p>
+  <div class="hero-side">
+    <div class="qr">
+      <div id="qr" aria-label="데모 페이지 QR 코드"></div>
+      <p>스마트폰으로 스캔해 조명을 직접 조작해 보세요</p>
+    </div>
   </div>
 </header>
 
 <!-- 2. CONCEPT: 3 keywords → what each became (Section 2 컨셉 일관성 is judged against these) -->
-<section id="concept">
+<section class="rv" id="concept">
   <p class="eyebrow">01 · 컨셉</p>
   <h2>컨셉과 키워드</h2>
   <p><span class="tbd">[컨셉 설명 2–3문장: 무엇을, 누구를 위해, 어떤 경험으로]</span></p>
@@ -130,7 +80,7 @@
 </section>
 
 <!-- 3. MIDTERM → FINAL: brief recap, development direction, why Track C -->
-<section id="midterm">
+<section class="rv" id="midterm">
   <p class="eyebrow">02 · 출발점</p>
   <h2>중간고사에서 기말로</h2>
   <div class="grid">
@@ -156,7 +106,7 @@
 </section>
 
 <!-- 4. PLAN vs RESULT (Section 1 발표와 시연: 계획 대비 변경점) -->
-<section id="changes">
+<section class="rv" id="changes">
   <p class="eyebrow">03 · 계획 대비 변경점</p>
   <h2>처음 계획과 달라진 점</h2>
   <table>
@@ -170,7 +120,7 @@
 </section>
 
 <!-- 5. HARDWARE DESIGN: Mood / Shape / Detail / CMF (need ≥2), AI ideation vs real (≥80%) -->
-<section id="design">
+<section class="rv" id="design">
   <p class="eyebrow">04 · 하드웨어 디자인</p>
   <h2>두 개의 조명</h2>
   <div class="grid">
@@ -191,7 +141,7 @@
 </section>
 
 <!-- 6. STRUCTURE + CIRCUIT: housing, fastening/joints, wiring -->
-<section id="hardware">
+<section class="rv" id="hardware">
   <p class="eyebrow">05 · 구조와 회로</p>
   <h2>구조, 체결, 회로</h2>
   <div class="grid">
@@ -230,7 +180,7 @@
 </section>
 
 <!-- 7. SOFTWARE: main UI, theme, features 1/2/3 from keywords, how to use, data flow both ways -->
-<section id="software">
+<section class="rv" id="software">
   <p class="eyebrow">06 · 소프트웨어</p>
   <h2>조명과 연결된 화면</h2>
   <p>조명을 만지면 화면이 반응하고, 화면에서 조명을 조작할 수 있다. <a href="../demo/">데모 열기 →</a></p>
@@ -261,7 +211,7 @@
 </section>
 
 <!-- 8. HW–SW LINK (Section 2 HW-SW 연계성: need ≥3 boxes + intent) -->
-<section id="link">
+<section class="rv" id="link">
   <p class="eyebrow">07 · 하드웨어 – 소프트웨어 연계</p>
   <h2>하나의 제품으로 보이도록</h2>
   <p><span class="tbd">[연계 설계 의도 2–3문장]</span></p>
@@ -278,7 +228,7 @@
 </section>
 
 <!-- 9. DESIGN SYSTEM: token doc (colour, type, spacing) shared by /info and /demo -->
-<section id="system">
+<section class="rv" id="system">
   <p class="eyebrow">08 · 디자인 시스템</p>
   <h2>디자인 시스템</h2>
   <p>이 페이지와 데모 페이지는 같은 토큰을 쓴다. <span class="tbd">[Figma 디자인 시스템 링크]</span></p>
@@ -317,7 +267,7 @@
 </section>
 
 <!-- 10. REFERENCES (from the deck: UI, graphic, environment) -->
-<section id="references">
+<section class="rv" id="references">
   <p class="eyebrow">09 · 레퍼런스</p>
   <h2>레퍼런스</h2>
   <div class="grid">
@@ -329,7 +279,7 @@
 </section>
 
 <!-- 11. BUILD: tools (≥2 from class), repo, deploy -->
-<section id="build">
+<section class="rv" id="build">
   <p class="eyebrow">10 · 제작</p>
   <h2>제작 도구와 배포</h2>
   <table>
@@ -348,7 +298,7 @@
 </section>
 
 <!-- 12. IF student award entry screen (+2) -->
-<section id="award">
+<section class="rv" id="award">
   <p class="eyebrow">11 · iF Student Award</p>
   <h2>iF Student Award 출품</h2>
   <div class="slot">[iF student award 제출 화면 캡처]</div>
@@ -365,7 +315,7 @@
     const q = qrcode(0, 'M');
     q.addData('https://kareroux.github.io/dpfinal/demo/');
     q.make();
-    document.getElementById('qr').innerHTML = q.createImgTag(6, 0);
+    document.getElementById('qr').innerHTML = q.createImgTag(4, 0);
   } catch (e) { document.getElementById('qr').textContent = 'QR'; }
 
   // Token doc reads the live CSS variables, so it can never drift from what the page uses
@@ -383,6 +333,63 @@
     const v = css.getPropertyValue(t).trim();
     return `<tr><td>${t}</td><td>${v}</td><td><span style="display:inline-block;height:10px;width:${v};background:var(--c-accent-2);border-radius:2px"></span></td></tr>`;
   }).join('');
+</script>
+<script type="module">
+  // Hero lamp: runs the same fish code as /demo. Pointer over the window = a hand over the matching sensor.
+  import * as F from '../demo/fish.js';
+  const win = document.getElementById('win'), cv = document.getElementById('fishC'), ctx = cv.getContext('2d');
+  const dots = [...document.querySelectorAll('#bowl i')], ro = document.getElementById('roS');
+  const glow = document.createElement('canvas'); glow.width = glow.height = 16;
+  const g = glow.getContext('2d'), img = g.createImageData(16, 16), rgb = new Uint8Array(768);
+  const lift = (r, gg, b) => { const m = Math.max(r, gg, b); if (!m) return [0, 0, 0]; const k = 255 * Math.pow(m / 255, .55) / m; return [r * k, gg * k, b * k].map(Math.round); };
+  let Wc = 0, Hc = 0, hand = null, visible = true, last = performance.now(), lastS = '';
+  function size() { const r = cv.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1); Wc = cv.width = Math.round(r.width * d); Hc = cv.height = Math.round(r.height * d); }
+  addEventListener('resize', size); size();
+  const at = e => { const r = win.getBoundingClientRect(); hand = (e.clientX - r.left) / r.width; };
+  win.addEventListener('pointermove', at); win.addEventListener('pointerdown', at);
+  win.addEventListener('pointerleave', () => hand = null);
+  new IntersectionObserver(es => visible = es[0].isIntersecting).observe(win);
+  F.init((Math.random() * 65535) | 1);
+  function frame(now) {
+    requestAnimationFrame(frame);
+    if (!visible || document.hidden) { last = now; return; }
+    let dt = Math.min(200, Math.round(now - last)); last = now;
+    const s = [0, 1, 2, 3].map(i => hand !== null && Math.abs(hand - (i + .5) / 4) < .16 ? 1 : 0);
+    const key = s.join(' ');
+    if (key !== lastS) { lastS = key; dots.forEach((d, i) => d.classList.toggle('on', !!s[i])); ro.textContent = key; }
+    while (dt > 0) { const st = Math.min(dt, 33); F.sense(s, st); F.update(st); dt -= st; }
+    F.render(rgb);
+    const px = Wc / 16, py = Hc / 16;
+    ctx.globalCompositeOperation = 'source-over'; ctx.filter = 'none'; ctx.globalAlpha = 1;
+    ctx.fillStyle = '#04060b'; ctx.fillRect(0, 0, Wc, Hc);
+    for (let row = 0; row < 16; row++) for (let col = 0; col < 16; col++) {
+      const p = 3 * (row * 16 + col), q = 4 * ((15 - row) * 16 + col), c = lift(rgb[p], rgb[p + 1], rgb[p + 2]);
+      img.data[q] = c[0]; img.data[q + 1] = c[1]; img.data[q + 2] = c[2]; img.data[q + 3] = 255;
+    }
+    g.putImageData(img, 0, 0);
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.filter = `blur(${px * .9}px)`; ctx.globalAlpha = .6; ctx.drawImage(glow, 0, 0, Wc, Hc);
+    ctx.filter = `blur(${px * .22}px)`; ctx.globalAlpha = 1;
+    for (let row = 0; row < 16; row++) for (let col = 0; col < 16; col++) {
+      const q = 4 * (row * 16 + col);
+      ctx.fillStyle = `rgb(${img.data[q]},${img.data[q + 1]},${img.data[q + 2]})`;
+      ctx.beginPath(); ctx.arc((col + .5) * px, (row + .5) * py, px * .3, 0, 7); ctx.fill();
+    }
+  }
+  requestAnimationFrame(frame);
+</script>
+<script>
+  // Reveal sections as they come in, and mark the current section in the nav
+  (function () {
+    const secs = [...document.querySelectorAll('section.rv')];
+    if (!('IntersectionObserver' in window)) { secs.forEach(s => s.classList.add('in')); return; }
+    const links = new Map([...document.querySelectorAll('nav a[href^="#"]')].map(a => [a.getAttribute('href').slice(1), a]));
+    const io = new IntersectionObserver(es => es.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('in');
+        links.forEach(a => a.classList.remove('on')); const a = links.get(e.target.id); if (a) a.classList.add('on'); }
+    }), { rootMargin: '0px 0px -35% 0px' });
+    secs.forEach(s => io.observe(s));
+  })();
 </script>
 </body>
 </html>
