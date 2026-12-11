@@ -34,7 +34,7 @@
 <!-- HERO: the lamp in a dark room. Live fish simulation (same code as the lamp firmware, via ../demo/fish.js) -->
 <section class="hero" id="top">
   <div class="stagewrap">
-    <div class="room"></div>
+    <div class="room"></div><div class="haze"></div>
     <canvas id="spill" aria-hidden="true"></canvas>
     <div class="shadow"></div><div class="shadow c"></div>
     <div class="stage3d" id="lamp">
@@ -81,13 +81,13 @@
     <p class="lead"><span class="tbd">[컨셉 설명 2–3문장: 무엇을, 누구를 위해, 어떤 경험으로]</span></p>
     <div class="row">
       <span class="arrow l" aria-hidden="true"><svg viewBox="0 0 14 40"><path d="M13 1L1 20l12 19"/></svg></span>
-      <article class="vid"><div class="pic"><img src="img/tmp_lamp_front.jpg" alt="키워드 1 임시 이미지" loading="lazy"><span class="play">01</span></div>
+      <article class="vid"><div class="pic"><img src="img/ai_hand.jpg" alt="손을 대면 물고기가 모이는 장면 (AI 생성 임시)" loading="lazy"><span class="play">01</span></div>
         <h3><span class="tbd">[키워드 1]</span></h3><p class="meta">Keyword 01</p>
         <p class="note">구현요소 → <span class="tbd">[구현요소 1]</span></p></article>
-      <article class="vid"><div class="pic"><img src="img/tmp_lamp_detail.jpg" alt="키워드 2 임시 이미지" loading="lazy"><span class="play">02</span></div>
+      <article class="vid"><div class="pic"><img src="img/ai_macro.jpg" alt="LED 매트릭스 확대 (AI 생성 임시)" loading="lazy"><span class="play">02</span></div>
         <h3><span class="tbd">[키워드 2]</span></h3><p class="meta">Keyword 02</p>
         <p class="note">구현요소 → <span class="tbd">[구현요소 2]</span></p></article>
-      <article class="vid"><div class="pic"><img src="img/tmp_lamp_top.jpg" alt="키워드 3 임시 이미지" loading="lazy"><span class="play">03</span></div>
+      <article class="vid"><div class="pic"><img src="img/ai_bedroom.jpg" alt="침실의 어항 조명 (AI 생성 임시)" loading="lazy"><span class="play">03</span></div>
         <h3><span class="tbd">[키워드 3]</span></h3><p class="meta">Keyword 03</p>
         <p class="note">구현요소 → <span class="tbd">[구현요소 3]</span></p></article>
       <span class="arrow r" aria-hidden="true"><svg viewBox="0 0 14 40"><path d="M1 1l12 19L1 39"/></svg></span>
@@ -96,8 +96,8 @@
 </section>
 
 <!-- 02 HW-SW LINK: lamp -> software, software -> lamp, why (rubric: 연계성 ≥3 + intent) -->
-<section class="band port rv" id="link">
-  <div class="bg" style="background-image: url(img/tmp_lamp_34.jpg)"></div><div class="rays"></div>
+<section class="band rv" id="link">
+  <div class="bg" style="background-image: url(img/ai_porthole.jpg)"></div><div class="rays"></div>
   <div>
     <p class="big">LINK</p>
     <p>조명 ⇄ 화면</p>
@@ -133,7 +133,7 @@
     <div class="ttl"><h2>Lamps</h2><p>두 개의 조명</p><div class="dots"><i></i><i></i></div></div>
 
     <div class="char" id="garapon">
-      <div class="render empty"><span>가라폰 렌더 · 사진 자리</span></div>
+      <div class="render locked"><img src="img/ai_render.jpg" alt="" aria-hidden="true"><span>가라폰<br>렌더 · 사진 준비 중</span></div>
       <div>
         <p class="name">가라폰</p>
         <p class="cat">Lamp <b>01</b> · <span class="tbd">[한 줄 소개]</span></p>
@@ -151,7 +151,7 @@
     </div>
 
     <div class="char" id="fishbowl">
-      <div class="render"><img src="img/tmp_lamp_cut.png" alt="어항 조명 (임시 웹 렌더)" loading="lazy"></div>
+      <div class="render"><img src="img/ai_render.jpg" alt="어항 조명 렌더 (AI 생성 임시)" loading="lazy"></div>
       <div>
         <p class="name">어항</p>
         <p class="cat">Lamp <b>02</b> · Fish Lamp, 중간고사에서 이어짐</p>
@@ -209,11 +209,11 @@
   <div class="wrap">
     <div class="ttl"><h2>Concept Images</h2><p>컨셉 이미지</p></div>
     <div class="row five">
-      <figure class="vid"><div class="pic"><img src="img/tmp_lamp_34.jpg" alt="컨셉 1" loading="lazy"></div><figcaption>01 · 3/4 뷰 · 임시</figcaption></figure>
-      <figure class="vid"><div class="pic"><img src="img/tmp_lamp_front.jpg" alt="컨셉 2" loading="lazy"></div><figcaption>02 · 손을 대면 · 임시</figcaption></figure>
-      <figure class="vid"><div class="pic"><img src="img/tmp_lamp_top.jpg" alt="컨셉 3" loading="lazy"></div><figcaption>03 · 위에서 본 빛 · 임시</figcaption></figure>
-      <figure class="vid"><div class="pic"><img src="img/tmp_lamp_side.jpg" alt="컨셉 4" loading="lazy"></div><figcaption>04 · 측면 · 임시</figcaption></figure>
-      <figure class="vid"><div class="pic empty"><span>무드보드 · 레퍼런스 자리</span></div><figcaption>05 · 무드보드</figcaption></figure>
+      <figure class="vid"><div class="pic"><img src="img/ai_bedroom.jpg" alt="컨셉 1" loading="lazy"></div><figcaption>01 · 밤의 침실 · AI 임시</figcaption></figure>
+      <figure class="vid"><div class="pic"><img src="img/ai_hand.jpg" alt="컨셉 2" loading="lazy"></div><figcaption>02 · 손을 대면 · AI 임시</figcaption></figure>
+      <figure class="vid"><div class="pic"><img src="img/ai_macro.jpg" alt="컨셉 3" loading="lazy"></div><figcaption>03 · LED 디테일 · AI 임시</figcaption></figure>
+      <figure class="vid"><div class="pic"><img src="img/ai_porthole.jpg" alt="컨셉 4" loading="lazy"></div><figcaption>04 · 무대 · AI 임시</figcaption></figure>
+      <figure class="vid"><div class="pic"><img src="img/ai_hero_room.jpg" alt="컨셉 5" loading="lazy"></div><figcaption>05 · 무드 · 버려진 수족관 · AI 임시</figcaption></figure>
     </div>
     <h4>Mood · Shape · Detail · CMF</h4>
     <div class="cols">
@@ -228,14 +228,14 @@
 
 <!-- 07 AI IDEATION vs REAL (rubric: ≥80% match) -->
 <section class="band dim-bg rv" id="ideation">
-  <div class="bg" style="background-image: url(img/tmp_lamp_side.jpg)"></div><div class="rays"></div>
+  <div class="bg" style="background-image: url(img/ai_hero_room.jpg)"></div><div class="rays"></div>
   <div class="wrap" style="width:100%">
     <p class="big">AI <span class="dim">vs</span> REAL</p>
     <p>아이데이션과 실물</p>
     <div class="row four" style="margin-top:40px">
       <figure class="vid"><div class="pic empty"><span>AI 렌더 · 가라폰</span></div><figcaption>AI · 가라폰</figcaption></figure>
       <figure class="vid"><div class="pic empty"><span>실물 · 가라폰</span></div><figcaption>실물 · 같은 각도</figcaption></figure>
-      <figure class="vid"><div class="pic"><img src="img/midterm_model_34.png" alt="어항 3D 모델" loading="lazy" style="object-fit:contain;background:#e9e9e6"></div><figcaption>AI 렌더 자리 · 어항 (임시: 3D 모델)</figcaption></figure>
+      <figure class="vid"><div class="pic"><img src="img/ai_render.jpg" alt="어항 AI 렌더" loading="lazy"></div><figcaption>AI 렌더 · 어항 (임시)</figcaption></figure>
       <figure class="vid"><div class="pic"><img src="img/tmp_lamp_34.jpg" alt="어항 임시 렌더" loading="lazy"></div><figcaption>실물 자리 · 어항 (임시: 웹 렌더)</figcaption></figure>
     </div>
     <p class="txt"><span class="tbd">[사용한 AI 툴 이름]</span></p>
@@ -275,7 +275,7 @@
 
 <!-- 09 BUILD TOOLS + DEPLOY (≥2 tools from class) -->
 <section class="band dim-bg rv" id="build">
-  <div class="bg" style="background-image: url(img/tmp_lamp_top.jpg)"></div>
+  <div class="bg" style="background-image: url(img/ai_workshop.jpg)"></div>
   <div class="wrap" style="width:100%;max-width:720px">
     <p class="big">BUILD</p>
     <p>제작 도구와 배포</p>
@@ -414,7 +414,7 @@
       ctx.beginPath(); ctx.arc((col + .5) * px, (row + .5) * py, px * .3, 0, 7); ctx.fill();
     }
     // light spill on the wall and the floor (low-res canvas, heavy blur)
-    const x = (wr.left - hr.left) / K, y = (wr.top - hr.top) / K, w = wr.width / K, h = wr.height / K, floor = SH * (innerWidth <= 760 ? .80 : .90);
+    const x = (wr.left - hr.left) / K, y = (wr.top - hr.top) / K, w = wr.width / K, h = wr.height / K, floor = SH * .82;
     sx.globalCompositeOperation = 'source-over'; sx.filter = 'none'; sx.globalAlpha = 1; sx.clearRect(0, 0, SW, SH);
     sx.globalCompositeOperation = 'lighter';
     sx.filter = `blur(${w * .55}px)`; sx.globalAlpha = .55; sx.drawImage(glow, x - w * 1.4, y - h * 1.1, w * 3.8, h * 3.2);
