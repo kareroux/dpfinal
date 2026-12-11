@@ -26,6 +26,7 @@ OVERLAP_JS = r"""
     if (!n.textContent.trim()) continue;
     const el = n.parentElement;
     const cs = getComputedStyle(el);
+    if (el.closest('[aria-hidden="true"]')) continue;
     if (cs.visibility === 'hidden' || cs.display === 'none' || +cs.opacity === 0) continue;
     const r = document.createRange(); r.selectNodeContents(n);
     for (const b of r.getClientRects()) {
