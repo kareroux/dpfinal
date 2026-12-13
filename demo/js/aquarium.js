@@ -28,7 +28,7 @@ function seg(x1, z1, x2, z2, y0, y1, m) {
 }
 
 function rockGeo(r, seed) {
-  const g = new THREE.SphereGeometry(r, 72, 40);
+  const g = new THREE.SphereGeometry(r, 14, 9);          // low-poly, as the console could afford
   const p = g.attributes.position, v = new THREE.Vector3();
   for (let i = 0; i < p.count; i++) {
     v.fromBufferAttribute(p, i).normalize();
@@ -42,23 +42,56 @@ function rockGeo(r, seed) {
 
 
 
-// real photo-scanned surfaces (Poly Haven, CC0), loaded from their CDN
+// real photo-scanned surfaces (Poly Haven, CC0), loaded from their CDN and shrunk to PS1 size:
+// small textures, nearest-neighbour, no mipmaps, no normal or roughness maps
 const PH = (n, m) => `https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/${n}/${n}_${m}_1k.jpg`;
-const texLoader = new THREE.TextureLoader();
+const TEXSZ = 128;
 const phCache = new Map();
+function crunch(t) {
+  t.magFilter = t.minFilter = THREE.NearestFilter; t.generateMipmaps = false;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+function psTex(name) {
+  if (!phCache.has(name)) {
+    const c = document.createElement('canvas'); c.width = c.height = TEXSZ;
+    const t = crunch(new THREE.CanvasTexture(c));
+    const img = new Image(); img.crossOrigin = 'anonymous';
+    img.onload = () => { c.getContext('2d').drawImage(img, 0, 0, TEXSZ, TEXSZ); t.needsUpdate = true; };
+    img.src = PH(name, 'diff');
+    phCache.set(name, t);
+  }
+  return phCache.get(name);
+}
 function photo(name, rx, ry, o = {}) {
-  const load = (m, srgb) => {
-    const key = name + m;
-    if (!phCache.has(key)) {
-      const t = texLoader.load(PH(name, m));
-      t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8;
-      if (srgb) t.colorSpace = THREE.SRGBColorSpace;
-      phCache.set(key, t);
-    }
-    const c = phCache.get(key).clone(); c.repeat.set(rx, ry);   // shares the image; updates when it arrives
-    return c;
+  const map = psTex(name).clone(); map.repeat.set(rx, ry);    // shares the canvas; updates when the image arrives
+  delete o.normalScale;
+  return new THREE.MeshStandardMaterial({ map, roughness: 1, metalness: 0, ...o });
+}
+
+// PS1 rasteriser habits on any built-in material: vertices snap to a coarse screen grid (the wobble),
+// and textures are interpolated in screen space, not perspective-correct (the warp).
+const SNAP = { value: new THREE.Vector2(160, 120) };
+function ps1(m) {
+  if (!m || m.isShaderMaterial || m.userData.ps1) return;
+  m.userData.ps1 = true;
+  const prev = m.onBeforeCompile, prevKey = m.customProgramCacheKey;
+  m.onBeforeCompile = (sh, r) => {
+    if (prev) prev.call(m, sh, r);
+    sh.uniforms.uSnap = SNAP;
+    sh.vertexShader = 'uniform vec2 uSnap;\nvarying float vPsW;\n' + sh.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
+      gl_Position.xy = floor(gl_Position.xy / gl_Position.w * uSnap + 0.5) / uSnap * gl_Position.w;
+      vPsW = gl_Position.w;
+      #ifdef USE_MAP
+      vMapUv *= gl_Position.w;
+      #endif`);
+    sh.fragmentShader = 'varying float vPsW;\n' + sh.fragmentShader.replace('#include <map_fragment>', `#ifdef USE_MAP
+      vec4 sampledDiffuseColor = texture2D( map, vMapUv / vPsW );
+      diffuseColor *= sampledDiffuseColor;
+      #endif`);
   };
-  return new THREE.MeshStandardMaterial({ map: load('diff', true), normalMap: load('nor_gl', false), roughnessMap: load('rough', false), ...o });
+  m.customProgramCacheKey = () => (prevKey ? prevKey.call(m) : '') + 'ps1';
+  m.needsUpdate = true;
 }
 
 // clean surfaces: flat colour with seams, no noise
@@ -214,7 +247,7 @@ export function createAquarium(ctx) {
   }
 
   // fine particles drifting in the water
-  const SNOW = 500, snowP = new Float32Array(SNOW * 3);
+  const SNOW = 140, snowP = new Float32Array(SNOW * 3);
   for (let i = 0; i < SNOW; i++) snowP.set([(Math.random() - 0.5) * SX * 2, PLAT + Math.random() * 6, -1.3 - Math.random() * 12], i * 3);
   const snowG = new THREE.BufferGeometry(); snowG.setAttribute('position', new THREE.BufferAttribute(snowP, 3));
   const snow = new THREE.Points(snowG, new THREE.PointsMaterial({ color: 0xa8c8ff, size: 0.012, transparent: true, opacity: 0.3, depthWrite: false }));
@@ -275,18 +308,29 @@ export function createAquarium(ctx) {
     geo.scale(1 / L, 1 / L, 1 / L);
 
     const base = src.material;
+    let fishTex = null;
+    if (base.map && base.map.image) {
+      const c = document.createElement('canvas'); c.width = c.height = 128;
+      c.getContext('2d').drawImage(base.map.image, 0, 0, 128, 128);
+      fishTex = crunch(new THREE.CanvasTexture(c)); fishTex.flipY = base.map.flipY;
+      fishTex.wrapS = fishTex.wrapT = THREE.ClampToEdgeWrapping;
+    }
     const mk = (count, tweak, amp, freq) => {
       const m = wag(base.clone(), uTime, amp, freq);
       m.transparent = false; m.opacity = 1; m.alphaTest = 0; m.depthWrite = true; m.alphaMap = null;
+      m.normalMap = null; m.roughnessMap = null; m.metalnessMap = null; m.metalness = 0; m.roughness = 1;
+      if (fishTex) { m.map = fishTex; }
       tweak(m);
       const g = geo.clone();
       g.setAttribute('aPh', new THREE.InstancedBufferAttribute(new Float32Array(count).map(() => Math.random() * 6.3), 1));
+      if (m.emissiveMap) m.emissiveMap = m.map;
+      ps1(m);
       const im = new THREE.InstancedMesh(g, m, count);
       im.castShadow = true; im.frustumCulled = false;
       s.add(im);
       return im;
     };
-    heroes = mk(FISH, (m) => { m.color = new THREE.Color(1.0, 0.55, 0.12); m.emissive = new THREE.Color(0xff6a00); m.emissiveMap = m.map; m.emissiveIntensity = 0.75; }, 0.07, 9);
+    heroes = mk(FISH, (m) => { m.color = new THREE.Color(1.0, 0.55, 0.12); m.emissive = new THREE.Color(0xff6a00); m.emissiveMap = m.map; m.emissiveIntensity = 1.05; }, 0.07, 9);
     school = mk(NB, (m) => { m.color = new THREE.Color(0.75, 0.82, 0.95); m.metalness = 0.35; m.roughness = 0.4; }, 0.08, 15);
     big = mk(cruisers.length, (m) => { m.color = new THREE.Color(0.6, 0.66, 0.78); }, 0.05, 3);
     fishInfo.loaded = true;
@@ -295,10 +339,12 @@ export function createAquarium(ctx) {
   const target = new THREE.Vector3(), des = new THREE.Vector3(), push = new THREE.Vector3(), dummy = new THREE.Object3D(), m4 = new THREE.Matrix4(), sc = new THREE.Vector3(), p = new THREE.Vector3();
   let lastSeen = -99, hadTarget = false;
 
+  s.traverse((o) => { if (o.material) [].concat(o.material).forEach(ps1); });
+
   const camera = cctvCam(60, camPos.toArray(), [0, 2.85, -2.5], { zoom: 57, zoomLook: [0.1, 2.0, -2.0] });
 
   return {
-    scene: s, camera, exposure: 1.05, fishInfo, bloom: 0.5,
+    scene: s, camera, exposure: 1.05, fishInfo, lowH: 240, clean: 0.55,
     update(dt, t, inp, focused) {
       dt = Math.min(dt, 0.05);
       uTime.value = t;

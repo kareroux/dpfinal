@@ -15,11 +15,12 @@ export function makePost() {
       uRes: { value: new THREE.Vector2(1, 1) },
       uBloom: { value: 0 },
       uClean: { value: 0 },
+      uQuant: { value: 0 },
     },
     vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
     fragmentShader: `
       uniform sampler2D tDiffuse;
-      uniform float uTime, uSat, uExposure, uGlitch, uLost, uDim, uSeed, uBloom, uClean;
+      uniform float uTime, uSat, uExposure, uGlitch, uLost, uDim, uSeed, uBloom, uClean, uQuant;
       uniform vec2 uRes;
       varying vec2 vUv;
       float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
@@ -48,6 +49,12 @@ export function makePost() {
         }
         col = aces(col * uExposure);
         col = pow(col, vec3(1.0 / 2.2));
+        if (uQuant > 0.0) {                               // 15-bit colour with ordered dither, on the render's own pixels
+          vec2 px = floor(uv * vec2(textureSize(tDiffuse, 0)));
+          int bi = int(mod(px.x, 4.0)) + int(mod(px.y, 4.0)) * 4;
+          float bayer[16] = float[16](0.,8.,2.,10.,12.,4.,14.,6.,3.,11.,1.,9.,15.,7.,13.,5.);
+          col = floor(col * 31.0 + bayer[bi] / 16.0) / 31.0;
+        }
 
         float l = dot(col, vec3(0.299, 0.587, 0.114));
         vec3 mono = vec3(l) * vec3(0.92, 1.0, 0.95);

@@ -1,9 +1,9 @@
 import * as THREE from 'three';
 import { RectAreaLightUniformsLib } from 'three/addons/lights/RectAreaLightUniformsLib.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { makePost } from './fx.js?v=14';
+import { makePost } from './fx.js?v=17';
 import * as rooms from './rooms.js?v=3';
-import { createAquarium } from './aquarium.js?v=16';
+import { createAquarium } from './aquarium.js?v=18';
 import { createGacha } from './gacha.js?v=3';
 import { Input } from './input.js?v=3';
 
@@ -59,11 +59,13 @@ function sizeTargets() {
     const r = f.el.getBoundingClientRect();
     const big = f.el.classList.contains('big');
     const scale = (big ? PR : Math.min(PR, 1) * 0.8) * (big && f.res ? f.res : 1);
-    const w = Math.max(64, Math.round(r.width * scale)), h = Math.max(48, Math.round(r.height * scale));
+    let w = Math.max(64, Math.round(r.width * scale)), h = Math.max(48, Math.round(r.height * scale));
     f.aspect = r.width / Math.max(1, r.height);
+    if (f.lowH && h > f.lowH) { h = f.lowH; w = Math.round(h * f.aspect); }   // PS1 feeds: few big crisp pixels
     if (!f.rt || f.rt.width !== w || f.rt.height !== h) {
       f.rt?.dispose();
-      f.rt = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, samples: f.live ? 4 : 0 });
+      f.rt = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, samples: f.live && !f.lowH ? 4 : 0 });
+      if (f.lowH) f.rt.texture.magFilter = f.rt.texture.minFilter = THREE.NearestFilter;
       f.last = -1;
     }
   }
@@ -211,6 +213,7 @@ function frame() {
     u.uSeed.value = f.seed;
     u.uBloom.value = (f.bloom || 0) * f.sat;
     u.uClean.value = (f.clean || 0) * f.sat;
+    u.uQuant.value = f.lowH ? 1 : 0;
     u.uRes.value.set(r.width * PR, r.height * PR);
     renderer.setRenderTarget(null);
     renderer.setViewport(r.left, H - r.bottom, r.width, r.height);
