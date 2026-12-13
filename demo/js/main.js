@@ -1,9 +1,9 @@
 import * as THREE from 'three';
 import { RectAreaLightUniformsLib } from 'three/addons/lights/RectAreaLightUniformsLib.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { makePost } from './fx.js?v=17';
+import { makePost } from './fx.js?v=22';
 import * as rooms from './rooms.js?v=3';
-import { createAquarium } from './aquarium.js?v=21';
+import { createAquarium } from './aquarium.js?v=23';
 import { createGacha } from './gacha.js?v=3';
 import { Input } from './input.js?v=3';
 
@@ -214,6 +214,7 @@ function frame() {
     u.uBloom.value = (f.bloom || 0) * f.sat;
     u.uClean.value = (f.clean || 0) * f.sat;
     u.uQuant.value = f.lowH ? 1 : 0;
+    u.uVig.value = 1 + ((f.vignette || 1) - 1) * f.sat;
     u.uRes.value.set(r.width * PR, r.height * PR);
     renderer.setRenderTarget(null);
     renderer.setViewport(r.left, H - r.bottom, r.width, r.height);

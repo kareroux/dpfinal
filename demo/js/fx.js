@@ -16,11 +16,12 @@ export function makePost() {
       uBloom: { value: 0 },
       uClean: { value: 0 },
       uQuant: { value: 0 },
+      uVig: { value: 1 },
     },
     vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
     fragmentShader: `
       uniform sampler2D tDiffuse;
-      uniform float uTime, uSat, uExposure, uGlitch, uLost, uDim, uSeed, uBloom, uClean, uQuant;
+      uniform float uTime, uSat, uExposure, uGlitch, uLost, uDim, uSeed, uBloom, uClean, uQuant, uVig;
       uniform vec2 uRes;
       varying vec2 vUv;
       float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
@@ -43,7 +44,7 @@ export function makePost() {
           for (int i = 0; i < 24; i++) {
             float a = float(i) * 2.39996, rr = sqrt(float(i) + 0.5) / 4.9;
             vec2 o = vec2(cos(a), sin(a)) * rr * vec2(0.05, 0.08);
-            b += max(tap(uv + o) - 0.8, 0.0);
+            b += max(tap(uv + o) - 0.55, 0.0);
           }
           col += b / 24.0 * uBloom * 3.0;
         }
@@ -66,7 +67,7 @@ export function makePost() {
         col *= 1.0 - 0.08 * k + 0.08 * k * sin(gl_FragCoord.y * 1.5708);
         float n = hash(gl_FragCoord.xy + fract(uTime * 7.13) * 917.0);
         col += (n - 0.5) * (0.06 + 0.05 * (1.0 - uSat)) * k;
-        col *= 1.0 - smoothstep(0.32, 0.9, length(c * vec2(1.0, 0.92)) * 1.2);
+        col *= 1.0 - min(1.0, uVig * smoothstep(0.32 - 0.12 * (uVig - 1.0), 0.9, length(c * vec2(1.0, 0.92)) * 1.2));
         col = mix(col, vec3(n * 0.8), uLost);
         col *= uDim;
         gl_FragColor = vec4(col, 1.0);

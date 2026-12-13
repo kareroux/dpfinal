@@ -107,17 +107,17 @@ function wag(m, uTime, amp, freq) {
 }
 
 export function createAquarium(ctx) {
-  const s = newScene(ctx, 0x2a8fb0, 0.028, 0.25);
+  const s = newScene(ctx, 0x1a6688, 0.034, 0.15);
 
   // ── the hall ────────────────────────────────────────────
   const navy = (c, r = 0.85) => new THREE.MeshStandardMaterial({ color: c, roughness: r });
-  const floorM = photo('concrete_floor_worn_001', 4, 3, { color: 0xa8c8d4, roughness: 0.5, normalScale: new THREE.Vector2(0.5, 0.5), transparent: true, opacity: 0.7 });
+  const floorM = photo('concrete_floor_worn_001', 4, 3, { color: 0x5e7e8c, roughness: 0.5, normalScale: new THREE.Vector2(0.5, 0.5), transparent: true, opacity: 0.7 });
   const fl = mesh(new THREE.PlaneGeometry(RW * 2, RD - SZ), floorM, 0, 0, (RD + SZ) / 2, { cast: false });
   fl.rotation.x = -PI / 2; fl.position.y = 0.004; s.add(fl);
   // a real mirror under the semi-transparent floor: the tank's glow reflects in the polished concrete
   const refl = new Reflector(new THREE.PlaneGeometry(RW * 2, RD - SZ), { textureWidth: 1024, textureHeight: 1024, color: 0x8fa8b4, clipBias: 0.003 });
   refl.rotation.x = -PI / 2; refl.position.set(0, 0, (RD + SZ) / 2); s.add(refl);
-  const wallM = photo('plastered_wall_04', 2, 2, { color: 0x8fb8c4 }), darkM = photo('plastered_wall_04', 4, 2, { color: 0x5a8494 }), trimM = navy(0xc4d6dc, 0.45);
+  const wallM = photo('plastered_wall_04', 2, 2, { color: 0x3e6474 }), darkM = photo('plastered_wall_04', 4, 2, { color: 0x1e3640 }), trimM = navy(0x7f98a2, 0.45);
   s.add(seg(-RW, SZ, -SX, SZ, 0, CEIL, wallM), seg(SX, SZ, RW, SZ, 0, CEIL, wallM));
   s.add(seg(-RW, RD, -RW, SZ, 0, CEIL, wallM), seg(RW, SZ, RW, RD, 0, CEIL, wallM), seg(RW, RD, -RW, RD, 0, CEIL, darkM));
   const ceil = mesh(new THREE.PlaneGeometry(RW * 2, RD - SZ), darkM, 0, CEIL, (RD + SZ) / 2, { cast: false });
@@ -130,7 +130,7 @@ export function createAquarium(ctx) {
   ]);
   const platG = new THREE.ExtrudeGeometry(platShape, { depth: PLAT, bevelEnabled: false });
   platG.rotateX(-PI / 2);
-  const platM = photo('concrete_floor_worn_001', 1, 1, { color: 0xc8dce2 });
+  const platM = photo('concrete_floor_worn_001', 1, 1, { color: 0x7896a2 });
   { const uv = platG.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 0.4, uv.getY(i) * 0.4); }
   s.add(mesh(platG, platM, 0, 0, 0, { cast: false }));
   const poolM = new THREE.MeshBasicMaterial({ map: pool(), color: 0xbfeeff, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false });
@@ -233,11 +233,11 @@ export function createAquarium(ctx) {
   out.position.set(0, PLAT + 2.5, -0.95); out.lookAt(0, PLAT + 2.5, 5); s.add(out);
   // ceiling spots: soft pools of light on the platform
   for (const x of [-2.3, 0, 2.3]) {
-    const sp = new THREE.SpotLight(0xeefaff, 3.5, 0, 0.2, 0.9, 0);
+    const sp = new THREE.SpotLight(0xdff6ff, 2.6, 0, 0.2, 0.9, 0);
     sp.position.set(x, CEIL - 0.05, 0.4); sp.target.position.set(x * 1.1, 0, 0.2);
     s.add(sp, sp.target);
   }
-  s.add(new THREE.HemisphereLight(0xaee6f0, 0x1a3a48, 1.5));
+  s.add(new THREE.HemisphereLight(0x7fc8dc, 0x0a1c24, 0.7));
 
   // ── fish (added once the model arrives) ────────────────
   const uTime = { value: 0 };
@@ -290,7 +290,7 @@ export function createAquarium(ctx) {
       s.add(im);
       return im;
     };
-    heroes = mk(FISH, (m) => { m.color = new THREE.Color(1.0, 0.55, 0.12); m.emissive = new THREE.Color(0xff6a00); m.emissiveMap = m.map; m.emissiveIntensity = 0.45; }, 0.07, 9);
+    heroes = mk(FISH, (m) => { m.color = new THREE.Color(1.0, 0.55, 0.12); m.emissive = new THREE.Color(0xff6a00); m.emissiveMap = m.map; m.emissiveIntensity = 0.7; }, 0.07, 9);
     school = mk(NB, (m) => { m.color = new THREE.Color(0.75, 0.82, 0.95); m.metalness = 0.35; m.roughness = 0.4; }, 0.08, 15);
     big = mk(cruisers.length, (m) => { m.color = new THREE.Color(0.6, 0.66, 0.78); }, 0.05, 3);
     fishInfo.loaded = true;
@@ -302,7 +302,7 @@ export function createAquarium(ctx) {
   const camera = cctvCam(60, camPos.toArray(), [0, 2.85, -2.5], { zoom: 57, zoomLook: [0.1, 2.0, -2.0] });
 
   return {
-    scene: s, camera, exposure: 1.1, fishInfo, bloom: 0.35, clean: 1,
+    scene: s, camera, exposure: 1.0, fishInfo, bloom: 0.6, clean: 1, vignette: 1.3,
     update(dt, t, inp, focused) {
       dt = Math.min(dt, 0.05);
       uTime.value = t;
