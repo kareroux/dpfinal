@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=VT323&display=swap">
-<link rel="stylesheet" href="style.css?v=8">
+<link rel="stylesheet" href="style.css?v=9">
 </head>
 <body>
 
@@ -25,6 +25,7 @@
   </div>
   <p class="aerr" id="aerr"></p>
 </header>
+<button type="button" class="axbar" id="axbar">이 사이트는 다음 ActiveX 컨트롤을 설치하려고 합니다: <b>'채널B3 기울기 수신기'</b> (미디어관 관리실). 설치하려면 여기를 누르십시오...</button>
 
 <main id="top">
 
@@ -53,6 +54,16 @@
     </nav>
   </div>
 
+  <section class="tank" id="tank" aria-label="어항 조명 체험판">
+    <div class="wt">체험판 · 어항조명.exe<span>_ □ ×</span></div>
+    <div class="tank-in">
+      <canvas id="led" width="16" height="16" aria-label="16×16 LED 어항. 아래쪽을 손가락으로 문지르면 물고기가 따라옵니다."></canvas>
+      <div class="sensors" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <p class="hudN">물고기 <b id="fishN">12</b></p>
+    </div>
+    <p class="tank-msg" id="tankMsg">아래쪽을 손가락으로 문질러 보십시오. 흔들지는 마십시오.</p>
+  </section>
+
   <p class="fav-h">즐겨 보시는 프로그램</p>
   <div class="favs" id="concept-images">
     <a class="t1" href="#rules"><img src="img/ai_porthole.jpg" alt="둥근 창 너머의 조명" loading="lazy"><b>물고기 시간</b></a>
@@ -76,6 +87,20 @@
       <tr data-t="03:16"><td>03:16</td><td>&nbsp;</td></tr>
     </tbody></table>
   </div>
+
+  <section class="gb" id="guestbook">
+    <p class="fav-h">방 명 록</p>
+    <form id="gbForm" autocomplete="off">
+      <label>이름 <input name="who" maxlength="12" required></label>
+      <label>남길 말 <input name="msg" maxlength="120" required></label>
+      <button type="submit">등록</button>
+    </form>
+    <ul id="gbList">
+      <li><div class="gh"><b>운영자</b><span>2003.03.02 00:00</span></div><p>채널 B3 홈페이지를 열었습니다. 방송 끝나고 남기고 싶은 말 적어 주세요.</p></li>
+      <li><div class="gh"><b>ㅇㅇ</b><span>2003.03.09 03:16</span></div><p>방송 종료 화면 끝나고 화면이 한 번 더 켜지던데 원래 그런가요</p></li>
+      <li><div class="gh"><b>미디어관 경비</b><span>2003.03.14 02:20</span></div><p>지하 3층은 없습니다. 장난 글 지워 주세요.</p></li>
+    </ul>
+  </section>
 </div>
 
 <!-- the emergency card: rules, then the takeover -->
@@ -90,6 +115,7 @@
     <div class="card bad jam"><p>지금 손을 대십시오</p></div>
     <div class="card inv"><p>손을 대지 마십시오</p></div>
     <div class="card inv2"><p>세지 마십시오</p></div>
+    <div class="card inv"><p id="easName">손을 대지 마십시오</p></div>
     <div class="card inv"><p>엘리베이터에서<br>B3을 찾지 마십시오</p></div>
     <div class="card"><p class="hd">조명 주의보</p><p class="sm">다음은 지하 3층에서 보내온 안내입니다:</p></div>
     <div class="card list"><p>불이 손을 기억합니다</p></div>
@@ -99,7 +125,7 @@
     <div class="card list"><p>저희가 대신 켜 두겠습니다</p></div>
     <div class="card cam"><p>CAM B3</p></div>
   </div>
-  <div class="eas-meta"><span id="easNo">01 / 17</span><span>관리실 송출 · 지역 시험 신호</span></div>
+  <div class="eas-meta"><span id="easNo">01 / 18</span><span class="swipe">◀ 넘기기 ▶</span><span>관리실 송출 · 지역 시험 신호</span></div>
 </section>
 
 <section class="pa" id="wallscr">
@@ -145,6 +171,7 @@
     <div class="card main" id="rule-last"><p class="hd">채널 B3 정정 안내</p><p class="sm">앞서 이 채널에서 미디어관 관리실의 경보처럼 보이는 방송이 나갔습니다. 확인 결과 장난 방송이었습니다. 채널 B3은 시청자 여러분께 혼란을 드린 점 사과드립니다.</p></div>
     <div class="card alt"><p class="sm">채널 B3 "장난 방송" 사과 카드<br>2026.12.15 이후 사용 금지<br>관리실 원격 시험 중 실수로 송출된 경우에만 사용<br>카드를 내보내기 전에 지하 3층 전원을 내릴 것</p></div>
   </div>
+  <p class="fix-hint">카드를 옆으로 넘겨 보십시오</p>
 </section>
 
 <section class="apply" id="apply">
@@ -158,6 +185,9 @@
 </section>
 
 <div class="mosh" aria-hidden="true"><canvas id="mosh" width="160" height="90"></canvas></div>
+
+<div class="dlg" id="dlg" hidden></div>
+<div class="takeover" id="takeover" hidden></div>
 
 <!-- ============ ABOUT: everything that explains, kept out of the way ============ -->
 <details class="manual" id="about">
@@ -331,6 +361,7 @@
           <tr><td>조명 쇼케이스 소개 페이지</td><td>수상한 단체의 분양 안내문, 설명은 이 칸으로</td><td>12/11 교수님 면담: 설명이 앞에 나오면 신비감이 깨진다. 잘 작동하는 조명이 있으니 설명 없이도 사람들이 스스로 찾는다.</td></tr>
           <tr><td>정보가 꽉 찬 안내문 (명조체, 표와 섹션 제목)</td><td>한 화면에 한 문장, 방송 화면, 픽셀 한글</td><td>정돈되고 친절한 화면은 무섭지 않았다. 정보를 전하려는 티가 나면 안정감이 생긴다. 한국 레퍼런스 33점을 모아 화면 문법을 가져왔다.</td></tr>
           <tr><td>한 화면 한 문장 (v6)</td><td>오래전에 저장된 지역방송 홈페이지 사본 (v8)</td><td>빈 화면만 이어지니 웹이 아니라 슬라이드쇼 같았다. 웹 페이지의 틀은 살리고 글은 적게 두려고, 아날로그 호러 시리즈 LOCAL58TV의 공식 사이트(웹 보관소 사본, 연도별 캐시, 깨진 캐시)와 긴급 경보 화면, 정정 안내 카드 같은 화면 문법을 가져왔다. 이름과 로고, 문구는 우리 것으로 바꿨다. 지난 버전은 왼쪽 아래 설정 버튼에서 모두 볼 수 있다.</td></tr>
+          <tr><td>보기만 하는 사본 (v8)</td><td>만지면 반응하는 사본, 휴대폰 기준 (v9)</td><td>전시품처럼 보기만 하면 무섭지 않았다. 휴대폰으로 볼 사람이 많아서 손가락으로 끌기, 흔들기, 진동을 넣었다. 체험판 어항은 조명 UNO에 들어간 물고기 코드를 그대로 돌리고, 가끔 나타나는 열세 번째 물고기가 보일 때 손을 대면 경보 화면이 화면 전체를 덮고 그날은 어항이 다시 켜지지 않는다. 방명록에 이름을 남기면 2003년에 같은 이름으로 쓴 글이 나타난다. 오른쪽 버튼, 자리 비움, 가만히 있기에도 반응한다.</td></tr>
           <tr><td><span class="tbd">[계획]</span></td><td><span class="tbd">[결과]</span></td><td><span class="tbd">[이유]</span></td></tr>
         </table>
       </div>
@@ -528,6 +559,7 @@
     cards[ci].classList.remove('on'); ci = (i + cards.length) % cards.length; cards[ci].classList.add('on');
     no.textContent = `${pad(ci + 1)} / ${cards.length}`;
     eas.classList.toggle('jam', !calm && cards[ci].classList.contains('jam'));
+    eas.dispatchEvent(new CustomEvent('card', { detail: { jam: cards[ci].classList.contains('jam') } }));
   };
   const next = () => { show(ci + 1); const c = cards[ci]; easT = setTimeout(next, c.classList.contains('list') || c.classList.contains('inv') || c.classList.contains('inv2') ? 1700 : c.classList.contains('cam') ? 4200 : 3400); };
   let easOn = false;
@@ -535,7 +567,8 @@
     if (e.isIntersecting && !easOn) { easOn = true; easT = setTimeout(next, 2600); }
     else if (!e.isIntersecting && easOn) { easOn = false; clearTimeout(easT); }
   }), { threshold: 0.4 }).observe(eas);
-  eas.addEventListener('click', () => { clearTimeout(easT); next(); });
+  eas.addEventListener('click', () => { if (Date.now() - (+eas.dataset.sw || 0) < 500) return; clearTimeout(easT); next(); });
+  eas.addEventListener('turn', (e) => { eas.dataset.sw = Date.now(); clearTimeout(easT); show(ci + e.detail); easT = setTimeout(next, 5000); });
 
   // ---------- v8: the correction card shows its back for a moment ----------
   const fix = $('#fix');
@@ -579,6 +612,7 @@
   }
 })();
 </script>
+<script type="module" src="b3.js"></script>
 <script src="v/switch.js"></script>
 </body>
 </html>
