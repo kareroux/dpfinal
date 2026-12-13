@@ -631,3 +631,83 @@ body::after { content: ''; position: fixed; inset: 0; pointer-events: none; z-in
 /* perf: keep the full-screen scanlines on their own layer, transform-only fish on the rim */
 body::after { transform: translateZ(0); }
 .rimfish { left: 0; transition: transform .4s; will-change: transform; width: 6.25%; }
+
+/* ================= v11: 폐장 후 아쿠아리움 (Bori's concept) ================= */
+:root {
+  --c-pale: #d6e4ff;     /* the pale new fish */
+  --c-care: #f3ead2;     /* 우리 물고기 돌보기 cream */
+  --c-care-ink: #3a2a1a;
+}
+/* rubric: no spaced-out labels. headings keep their size, lose the tracking */
+.welcome { font: 700 13px/1 Arial, var(--f-gulim); color: #ddd; text-shadow: 1px 1px 0 #555, -1px -1px 0 #000; text-align: center; margin: 0 0 14px; }
+.fav-h, .pa h2, .gnb > a, .floors .area, .alogo small, .logo span { letter-spacing: normal; }
+.logo b { letter-spacing: .06em; }
+h2.fav-h { font-size: 13px; }
+
+/* the hours box is a button now */
+button.login { all: unset; box-sizing: border-box; cursor: pointer; font: 11px/1.6 var(--f-gulim); color: #9ec6c0; text-align: right; border: 1px solid #3a4a60; background: #0a1420; padding: 4px 10px; }
+button.login:focus-visible { outline: 2px dashed #f0c020; }
+
+/* tank HUD: two counts */
+.hudN { display: flex; gap: 10px; font-size: 16px; }
+.hudN .p { color: var(--c-pale); }
+.hudN .o { color: var(--c-accent); }
+
+/* globe: ten capsules, orange first, pale later */
+.globe i:nth-child(1){left:8px;bottom:6px;--k:#ff9a4a} .globe i:nth-child(2){left:40px;bottom:2px;--k:#ffb347} .globe i:nth-child(3){left:72px;bottom:6px;--k:#ffc861}
+.globe i:nth-child(4){left:104px;bottom:3px;--k:var(--c-pale)} .globe i:nth-child(5){left:136px;bottom:6px;--k:var(--c-pale)} .globe i:nth-child(6){left:24px;bottom:32px;--k:var(--c-pale)}
+.globe i:nth-child(7){left:58px;bottom:30px;--k:var(--c-pale)} .globe i:nth-child(8){left:92px;bottom:33px;--k:var(--c-pale)} .globe i:nth-child(9){left:124px;bottom:30px;--k:var(--c-pale)}
+.globe i:nth-child(10){left:74px;bottom:58px;--k:#cfd3da}
+.globe i[hidden] { display: none; }
+.gcard.pale { border-color: var(--c-pale); }
+.gcard.pale p { color: #e6eeff; }
+.gcard.empty { border-style: dashed; border-color: #888; }
+
+/* CH 03: no signal, until something happens in the tank */
+.tile.ch3 { background: #000; }
+.ch3in { position: absolute; inset: 0; display: none; flex-direction: column; justify-content: center; align-items: center; gap: 4px; padding: 14% 8% 8%; text-align: center; background: var(--c-care); color: var(--c-care-ink); }
+.ch3h { margin: 0; font: 700 11px/1.2 var(--f-family); color: #b0582a; }
+.ch3t { margin: 0; font: 700 12px/1.45 var(--f-family); }
+.tile.ch3.on .ch3in { display: flex; }
+.tile.ch3.on .nosig { display: none; }
+.tile.ch3 .nosig { display: grid; }
+.tile.ch3 .osd.tl { z-index: 3; }
+.tile.ch3.on .osd.tl { color: #7a5a3a; text-shadow: none; }
+.tile.ch3.zoom .ch3t { font-size: 18px; }
+
+/* camera events: calmer than v10. child-height shots read a little lower and warmer */
+.tile.changed { outline: 1px solid #9ec6c0; }
+.evt { color: #cfe; }
+.tile.low .evt { color: #ffe08a; }
+.camlog { color: #9ec6c0; }
+.camlog li.low { color: #ffe08a; }
+
+/* the small hand on CAM 01's glass */
+.hand { position: absolute; bottom: 30%; width: 18px; height: 14px; margin-left: -9px; z-index: 2; pointer-events: none;
+  background: radial-gradient(ellipse at 50% 60%, rgba(235,240,255,.55), rgba(235,240,255,0) 70%); filter: blur(1px); }
+.screen .hand { opacity: .85; }
+
+/* floors: the lost-child desk */
+.floors .lostrow { cursor: pointer; }
+.floors .lostrow.lit small { color: #ffe08a; }
+
+/* visit info: buttons like the old patrol one */
+#claim { font: 12px var(--f-gulim); padding: 3px 8px; border: 2px outset #ccc; background: #ddd; cursor: pointer; }
+#claim:active { border-style: inset; }
+
+/* 우리 물고기 돌보기: cream cards, one line each */
+.care-wrap { background: #000; padding: 34px var(--gut); }
+.care { position: relative; width: min(900px, 100%); margin: 0 auto; aspect-ratio: 4 / 3; max-height: 78vh; overflow: hidden; background: var(--c-care); color: var(--c-care-ink); touch-action: pan-y; cursor: pointer; }
+.ccard { position: absolute; inset: 0; display: none; flex-direction: column; justify-content: center; align-items: center; padding: 8% 10%; text-align: center; font: 700 clamp(18px, 3.4vw, 36px)/1.45 var(--f-family); }
+.ccard.on { display: flex; }
+.ccard p { margin: 0; }
+.ccard .hd { position: absolute; left: 0; right: 0; top: 0; padding: .5em; font-size: .55em; color: #b0582a; border-bottom: 2px solid #e2d3ae; }
+.ccard .hd span { display: inline-block; min-width: 1.6em; margin-left: .3em; background: #b0582a; color: var(--c-care); border-radius: 50%; }
+.ccard .new { position: absolute; right: 6%; bottom: 7%; font-size: .45em; background: #ff9a4a; color: #fff; padding: .2em .6em; transform: rotate(-4deg); }
+
+/* closing */
+.closeline { margin: 6px 0 0; color: #ddd; font-size: 14px; }
+.tile.big .evt { bottom: auto; top: 30px; left: 8px; right: auto; max-width: 70%; }
+.pa .under { font: 11px/1.4 var(--f-gulim); color: #667; }
+/* small tiles carry long place names now: the clock only shows on CAM 01 and on a zoomed tile */
+.tile:not(.big):not(.zoom) .osd.tr { display: none; }

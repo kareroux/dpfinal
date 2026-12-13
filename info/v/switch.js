@@ -6,7 +6,7 @@
   const VERSIONS = [
     { id: '11', path: '', date: '12/14', label: '폐장 후 아쿠아리움 홈페이지 (현재)' },
     { id: '10', path: 'v/10/', date: '12/13', label: '해저마을 야간 경비 홈페이지' },
-    { id: '9', path: 'v/9/', date: '12/13', label: '만지면 반응하는 사본 · 모바일' },
+    { id: '9', path: 'v/9/', date: '12/13', label: '만지면 반응하는 사본, 모바일' },
     { id: '8', path: 'v/8/', date: '12/13', label: '캐시된 지역방송 홈페이지' },
     { id: '7', path: 'v/7/', date: '12/13', label: '홈페이지 틀 + 적은 글' },
     { id: '6', path: 'v/6/', date: '12/13', label: '한 화면 한 문장' },
@@ -47,11 +47,11 @@
   const box = document.createElement('div');
   box.className = 'vsw';
   box.innerHTML = `
-    <button type="button" aria-expanded="false" aria-controls="vsw-p">⚙ 설정 · v${cur.id}</button>
+    <button type="button" aria-expanded="false" aria-controls="vsw-p">⚙ 설정 v${cur.id}</button>
     <div class="p" id="vsw-p" hidden>
       <div class="h"><span>버전 바꾸기</span><button type="button" aria-label="닫기">×</button></div>
       <ul>${VERSIONS.map((v) => `<li><a href="${new URL(v.path, base).href}"${v === cur ? ' aria-current="page"' : ''}><b>v${v.id}</b><span>${v.label}</span><small>${v.date}</small></a></li>`).join('')}</ul>
-      <div class="r"><span>어항·뽑기·방명록 기록</span><button type="button" data-reset>초기화</button></div>
+      <div class="r"><span>뽑기, 수조, 방명록 기록</span><button type="button" data-reset>초기화</button></div>
       <div class="n">지난 버전은 비교용으로 남겨 둔 사본입니다.</div>
     </div>`;
   const [btn, panel] = [box.querySelector('button'), box.querySelector('.p')];
