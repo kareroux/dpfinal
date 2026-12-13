@@ -627,3 +627,7 @@ body::after { content: ''; position: fixed; inset: 0; pointer-events: none; z-in
 .floors .nofloor { cursor: pointer; }
 .floors .nofloor.lit th, .floors .nofloor.lit small { color: #c4101c; }
 @media (max-width: 620px) { .shift { max-height: none; } }
+
+/* perf: keep the full-screen scanlines on their own layer, transform-only fish on the rim */
+body::after { transform: translateZ(0); }
+.rimfish { left: 0; transition: transform .4s; will-change: transform; width: 6.25%; }

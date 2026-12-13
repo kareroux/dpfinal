@@ -111,7 +111,16 @@ async function breach() {
   bumpViewers();
 }
 
+// only work while the tank or the cam wall is on screen, and at ~30fps (phones were lagging)
+let onScreen = true;
+{
+  const vis = new Set();
+  const io = new IntersectionObserver((es) => { es.forEach((e) => e.isIntersecting ? vis.add(e.target) : vis.delete(e.target)); onScreen = vis.size > 0; });
+  [$('#tank'), $('#wall')].forEach((el) => el && io.observe(el));
+}
+let hudTxt = '', oddOn = false;
 function draw(now) {
+  if (!onScreen || document.hidden || now - last < 32) { if (!onScreen || document.hidden) last = now; requestAnimationFrame(draw); return; }
   const dt = Math.min(60, now - last); last = now;
   if (!dead) {
     F.sense(seen, dt); F.update(dt); F.render(rgb);
@@ -138,8 +147,10 @@ function draw(now) {
     img.data[q] = rgb[p]; img.data[q + 1] = rgb[p + 1]; img.data[q + 2] = rgb[p + 2]; img.data[q + 3] = 255;
   }
   g.putImageData(img, 0, 0);
-  hud.textContent = dead ? (ghost ? '1' : '0') : '12';
-  hud.parentElement.classList.toggle('odd', !!ghost && !dead);
+  const ht = dead ? (ghost ? '1' : '0') : '12';
+  if (ht !== hudTxt) { hudTxt = ht; hud.textContent = ht; }
+  const od = !!ghost && !dead;
+  if (od !== oddOn) { oddOn = od; hud.parentElement.classList.toggle('odd', od); }
   requestAnimationFrame(draw);
 }
 requestAnimationFrame(draw);
@@ -353,7 +364,7 @@ const rim = document.createElement('i'); rim.className = 'rimfish'; rim.hidden =
 function rimFish() {
   const f = extras.find((x) => x.i === 9);
   rim.hidden = !f || dead;
-  if (f) { rim.style.left = `${(f.col / 16) * 100}%`; rim.style.transform = `scaleX(${f.vx < 0 ? -1 : 1})`; }
+  if (f) { rim.style.transform = `translateX(${Math.round(f.col * 10) / 10 * 100}%) scaleX(${f.vx < 0 ? -1 : 1})`; }
 }
 const stray = document.createElement('i'); stray.className = 'stray'; stray.hidden = true; document.body.appendChild(stray);
 let strayT = 0;

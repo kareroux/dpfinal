@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=VT323&display=swap">
-<link rel="stylesheet" href="style.css?v=10f">
+<link rel="stylesheet" href="style.css?v=10g">
 </head>
 <body>
 
@@ -643,7 +643,8 @@
       for (let k = 0; k < 6; k++) { g.fillStyle = pal[Math.floor(Math.random() * pal.length)]; g.fillRect(Math.random() * cv.width, y, Math.random() * 40, 1 + Math.random() * 3); }
     }
   };
-  mosh(); if (!calm) setInterval(() => { if (!document.hidden) mosh(); }, 900);
+  let moshOn = false; new IntersectionObserver((es) => { moshOn = es[0].isIntersecting; }).observe(cv);
+  mosh(); if (!calm) setInterval(() => { if (!document.hidden && moshOn) mosh(); }, 900);
 
   // the explanation lives in a closed <details>; open it for its own links
   const about = $('#about');
