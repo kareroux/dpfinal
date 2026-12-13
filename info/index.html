@@ -9,25 +9,30 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=VT323&display=swap">
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=7">
 </head>
 <body>
 
-<header class="bar">
-  <a class="org" href="#top" aria-label="맨 위로"><span class="seal">B3</span></a>
-  <div class="meta">
-    <span class="viewers" title="접속"><i></i><b id="viewers">1</b></span>
-    <a class="qmark" href="#about" title="이 페이지에 대하여" aria-label="이 페이지에 대하여">?</a>
+<header class="site">
+  <div class="topline">
+    <a class="org" href="#top" aria-label="맨 위로"><span class="seal">B3</span><span class="orgname">미디어관 지하 3층 보존회</span></a>
+    <nav class="nav" aria-label="바로가기">
+      <a href="#lamps">분양</a><a href="#rules">수칙</a><a href="#wallscr">관찰실</a><a href="#reviews">후기</a><span class="dead" title="준비 중">B3</span>
+    </nav>
+    <div class="meta">
+      <span class="viewers" title="접속"><i></i><b id="viewers">1</b></span>
+      <a class="qmark" href="#about" title="이 페이지에 대하여" aria-label="이 페이지에 대하여">?</a>
+    </div>
   </div>
+  <div class="ticker" aria-hidden="true"><span>공지 ─ 분양 가능 2점 ─ 어항의 물고기는 열두 마리입니다 ─ 엘리베이터 B3 버튼은 점검 중입니다 ─ 공지 ─ 분양 가능 2점 ─ 어항의 물고기는 열두 마리입니다 ─ 엘리베이터 B3 버튼은 점검 중입니다 ─</span></div>
 </header>
 
 <main id="top">
 
-<!-- test card. nothing else. -->
-<section class="scr cue">
+<section class="band cue">
   <p class="docno mono" id="docno">B3-26-1215</p>
   <div class="emblem" aria-hidden="true">
-    <svg viewBox="0 0 120 120" width="96" height="96">
+    <svg viewBox="0 0 120 120" width="80" height="80">
       <circle cx="60" cy="60" r="56" fill="none" stroke="#fff" stroke-width="4"/>
       <circle cx="60" cy="60" r="44" fill="none" stroke="#fff" stroke-width="2"/>
       <rect x="38" y="34" width="44" height="52" fill="#fff"/>
@@ -41,12 +46,13 @@
   <div class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><b></b></div>
 </section>
 
-<section class="scr void" id="lamps">
-  <h1 class="rv">지하 3층의 불을 분양합니다.</h1>
-  <p class="aside rv">분양가 0원<br>반품 받지 않음</p>
-</section>
-
-<section class="scr void" id="observe">
+<section class="band void hero" id="lamps">
+  <div class="hero-txt">
+    <p class="kicker mono rv">분양 공고 B3-01</p>
+    <h1 class="rv">지하 3층의 불을<br>분양합니다.</h1>
+    <p class="aside rv">분양가 0원<br>반품 받지 않음</p>
+    <a class="btn rv" href="#apply">분양 신청 ▶</a>
+  </div>
   <figure class="feed rv" id="link">
     <div class="screen" id="feed" tabindex="0" role="button" aria-pressed="false" aria-label="CAM 03 어항 화면. 누르고 있으면 조명이 켜집니다.">
       <img class="off" src="img/cam/cam03.jpg" alt="흑백 CCTV 화면. 어두운 방 가운데 꺼진 어항이 있다.">
@@ -59,20 +65,21 @@
   </figure>
 </section>
 
-<section class="scr alarm" id="rules">
+<section class="band alarm" id="rules">
   <p class="alarm-top blink">※ 시험방송이 아닙니다 ※</p>
-  <svg class="picto" viewBox="0 0 16 10" width="160" height="100" aria-hidden="true" shape-rendering="crispEdges">
-    <g fill="#000"><rect x="3" y="2" width="7" height="1"/><rect x="2" y="3" width="9" height="4"/><rect x="3" y="7" width="7" height="1"/><rect x="11" y="4" width="2" height="2"/><rect x="12" y="2" width="2" height="2"/><rect x="12" y="6" width="2" height="2"/></g>
-    <rect x="4" y="4" width="1" height="1" fill="#c4101c"/>
-  </svg>
-  <p class="big rv">어항의 물고기는 열두 마리입니다.</p>
+  <div class="rule-row">
+    <svg class="picto" viewBox="0 0 16 10" width="128" height="80" aria-hidden="true" shape-rendering="crispEdges">
+      <g fill="#000"><rect x="3" y="2" width="7" height="1"/><rect x="2" y="3" width="9" height="4"/><rect x="3" y="7" width="7" height="1"/><rect x="11" y="4" width="2" height="2"/><rect x="12" y="2" width="2" height="2"/><rect x="12" y="6" width="2" height="2"/></g>
+      <rect x="4" y="4" width="1" height="1" fill="#c4101c"/>
+    </svg>
+    <div>
+      <p class="big rv">어항의 물고기는 열두 마리입니다.</p>
+      <p class="big off rv">열세 마리로 보이면, 그날은 손을 대지 마십시오.</p>
+    </div>
+  </div>
 </section>
 
-<section class="scr void">
-  <p class="big off rv">열세 마리로 보이면,<br>그날은 손을 대지 마십시오.</p>
-</section>
-
-<section class="scr void" id="wallscr">
+<section class="band void" id="wallscr">
   <div class="wall" id="wall">
     <figure class="tile"><img src="img/cam/cam01.jpg" alt="CAM 01" loading="lazy"><div class="osd tl">CAM 01</div><div class="osd tr clock"></div><div class="nosig">신호 없음</div></figure>
     <figure class="tile"><img src="img/cam/cam02.jpg" alt="CAM 02" loading="lazy"><div class="osd tl">CAM 02</div><div class="osd tr clock"></div><div class="nosig">신호 없음</div></figure>
@@ -84,14 +91,18 @@
     <figure class="tile"><img src="img/cam/cam08.jpg" alt="CAM 08" loading="lazy"><div class="osd tl">CAM 08</div><div class="osd tr clock"></div><div class="nosig">신호 없음</div></figure>
     <figure class="tile"><img src="img/cam/cam09.jpg" alt="CAM 09" loading="lazy"><div class="osd tl">CAM 09</div><div class="osd tr clock"></div><div class="nosig">신호 없음</div></figure>
   </div>
-  <p class="under rv">CAM 09 · 7층 복도 · 미디어관은 6층까지입니다</p>
+  <aside class="side">
+    <p class="under rv">CAM 09 · 7층 복도<br>미디어관은 6층까지입니다</p>
+    <p class="big rv">미디어관 엘리베이터에는<br>B3 버튼이 없습니다.</p>
+    <p class="small rv">찾지 마십시오.</p>
+  </aside>
 </section>
 
-<section class="scr alarm">
-  <p class="big rv"><span class="redact" tabindex="0"><span class="a">관찰실을 보는 동안 등 뒤의 조명이 꺼지면 돌아보지 마십시오.</span><span class="b">이 항목은 읽지 않은 것으로 합니다.</span></span></p>
+<section class="band alarm thin">
+  <p class="rv"><span class="redact" tabindex="0"><span class="a">관찰실을 보는 동안 등 뒤의 조명이 꺼지면 돌아보지 마십시오.</span><span class="b">이 항목은 읽지 않은 것으로 합니다.</span></span></p>
 </section>
 
-<section class="scr vhs" id="concept-images">
+<section class="band vhs" id="concept-images">
   <figure class="f1 rv" data-t="PLAY ▶ 00:01:12"><img src="img/ai_bedroom.jpg" alt="밤의 침실, 협탁 위에서 어항 조명이 빛난다" loading="lazy"></figure>
   <figure class="f2 rv" data-t="00:04:51"><img src="img/ai_hand.jpg" alt="조명 앞에 손을 댄 장면" loading="lazy"></figure>
   <figure class="f3 rv" data-t="▶▶"><img src="img/ai_macro.jpg" alt="LED 픽셀 확대" loading="lazy"></figure>
@@ -99,12 +110,7 @@
   <figure class="f5 rv" data-t="--:--:--"><img src="img/ai_hero_room.jpg" alt="비어 있는 수족관 홀" loading="lazy"></figure>
 </section>
 
-<section class="scr void">
-  <p class="big rv">미디어관 엘리베이터에는<br>B3 버튼이 없습니다.</p>
-  <p class="aside low rv">찾지 마십시오.</p>
-</section>
-
-<section class="scr cherry" id="reviews">
+<section class="band cherry" id="reviews">
   <p class="cry rv">믿습니까? <b>믿습니다!</b></p>
   <div class="revs">
     <article class="rev rv"><div class="top"><span class="stars">★★★★★</span><span data-d="-9"></span></div><p>배송 빨라요. 주문한 기억은 없는데 받았어요.</p><div class="who"><span>이*리</span></div></article>
@@ -113,14 +119,13 @@
   </div>
 </section>
 
-<section class="scr void">
-  <p class="small rv" id="rule-last">여기까지 보셨다면<br>맨 위의 번호를 확인하십시오.</p>
-</section>
-
 <section class="apply" id="apply">
+  <p class="small rv" id="rule-last">여기까지 보셨다면 맨 위의 번호를 확인하십시오.</p>
   <div class="bars tall" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><b></b></div>
-  <div class="nosig-box"><b>신호 없음</b><span>안테나 케이블이 올바르게 연결되었는지 확인해 주십시오.</span></div>
-  <a class="exit" href="../demo/"><span class="qr" id="qr" aria-label="관찰실 QR 코드"></span><span>관찰실 ▶</span></a>
+  <div class="apply-row">
+    <div class="nosig-box"><b>신호 없음</b><span>안테나 케이블이 올바르게 연결되었는지 확인해 주십시오.</span></div>
+    <a class="exit" href="../demo/"><span class="qr" id="qr" aria-label="관찰실 QR 코드"></span><span>관찰실 ▶</span></a>
+  </div>
   <p class="stay">귀하는 이 문서를 <b id="stay">00:00</b> 동안 보았습니다.</p>
   <p class="signoff">이것으로 오늘의 분양 안내를 모두 마칩니다.</p>
 </section>
