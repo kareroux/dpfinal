@@ -25,6 +25,7 @@
 
   const css = `
   .vsw{position:fixed;left:10px;bottom:10px;z-index:2147483000;font:12px/1.4 ui-monospace,Consolas,'Galmuri11',monospace;color:#111}
+  @media (max-width:620px){.vsw{position:relative;left:auto;bottom:auto;display:inline-block;margin:10px}}
   .vsw>button{all:unset;cursor:pointer;display:inline-flex;gap:6px;align-items:center;padding:4px 9px;background:#d4d0c8;border:2px solid;border-color:#fff #404040 #404040 #fff;box-shadow:1px 1px 0 #000}
   .vsw>button:active{border-color:#404040 #fff #fff #404040}
   .vsw .p{position:absolute;left:0;bottom:calc(100% + 6px);width:300px;max-width:calc(100vw - 20px);background:#d4d0c8;border:2px solid;border-color:#fff #404040 #404040 #fff;box-shadow:2px 2px 0 #000}

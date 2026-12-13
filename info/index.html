@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>채널 B3 · 미디어관 지역방송 (2003년 3월 17일 저장된 사본)</title>
+<title>해저마을 홈페이지 (2003년 3월 17일 저장된 사본)</title>
 <meta name="description" content="미디어관 지하 3층에서 쓰던 조명 두 점을 분양합니다. 디자인프로토타이핑 26-2 기말, 이보리 · 홍세민.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/galmuri.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=VT323&display=swap">
-<link rel="stylesheet" href="style.css?v=9">
+<link rel="stylesheet" href="style.css?v=10f">
 </head>
 <body>
 
@@ -29,64 +29,138 @@
 
 <main id="top">
 
-<div class="home" id="lamps">
-  <p class="spaced">온라인 시청자 여러분 환영합니다</p>
-  <h1 class="logo"><i class="flag" aria-hidden="true"></i><b>채널<em>B3</em></b><span>미디어관 지역방송</span><i class="flag" aria-hidden="true"></i></h1>
-
-  <div class="heroRow">
-    <div class="oval" id="link">
-      <div class="screen" id="feed" tabindex="0" role="button" aria-pressed="false" aria-label="CAM 03 어항 화면. 누르고 있으면 조명이 켜집니다.">
-        <img class="off" src="img/cam/cam03.jpg" alt="흑백 CCTV 화면. 어두운 방 가운데 꺼진 어항이 있다.">
-        <img class="on" src="img/cam/cam03_on.jpg" alt="" aria-hidden="true">
-        <div class="osd tl">CAM 03</div>
-        <div class="osd tr"><span class="rec">● REC</span> <span class="clock"></span></div>
-        <div class="osd bl" id="feedState">물고기 12</div>
-      </div>
-      <div class="ident"><div class="box">B3<small>MBS · 지하</small></div><p>미디어관 · 지하 3층 · 7층 복도<br><i>그리고 엘리베이터가 서지 않는 층 일대</i></p></div>
-      <p class="hint">화면에 손을 올려 보십시오</p>
+<div class="home site" id="lamps">
+  <header class="top">
+    <p class="spaced">해저마을 홈피에 오신걸 환영해요^^</p>
+    <div class="toprow">
+  <h1 class="logo"><i class="flag" aria-hidden="true"></i><b>해저<em>마을</em></b><span>미디어관 지하3층 환상의 바닷속!</span><i class="flag" aria-hidden="true"></i></h1>
+      <div class="login"><b>경비팀 이정수</b> 님 접속중 <a href="#staff">[로그아웃]</a><br>근무 <span class="clock"></span> · 순찰 미확인</div>
     </div>
-    <nav class="menu" aria-label="바로가기">
-      <a href="#schedule" style="--bg:url(img/ai_workshop.jpg);--tint:#a08a3c"><span>편 성 표</span></a>
-      <a href="#ad" style="--bg:url(img/ai_render.jpg);--tint:#5f7d96"><span>분 양<br>안 내</span></a>
-      <a href="#wallscr" style="--bg:url(img/cam/cam05.jpg);--tint:#9c5a5a"><span>공 개<br>관 찰 실</span></a>
-      <a href="#reviews" style="--bg:url(img/ai_hand.jpg);--tint:#5f8a52"><span>시 청 자<br>소 감</span></a>
-      <span style="--bg:url(img/cam/cam09.jpg);--tint:#666" title="준비 중"><span>지 난<br>방 송</span></span>
+  <div class="ticker" aria-hidden="true"><span>[안내] 2003 봄방학 어린이 입장권 20% 할인! ─ 매일 오후 2시·4시 중앙무대 물고기 먹이주기 쇼^^ ─ 로비 뽑기기계 500원 동전교환은 매표소 옆에서! ─ [시설] 야간 근무자 B2 계단문 시건 확인 요망 ─ CAM09 7층 표기 오류 건 추가 문의 금지 ─ [안내] 2003 봄방학 어린이 입장권 20% 할인! ─ 매일 오후 2시·4시 중앙무대 물고기 먹이주기 쇼^^ ─ 로비 뽑기기계 500원 동전교환은 매표소 옆에서! ─ [시설] 야간 근무자 B2 계단문 시건 확인 요망 ─ CAM09 7층 표기 오류 건 추가 문의 금지</span></div>
+    <nav class="menu gnb" aria-label="바로가기">
+      <a href="#concept-images" style="--bg:url(img/ai_hero_room.jpg);--tint:#a08a3c"><span>시설안내</span></a>
+      <a href="#gacha" style="--bg:url(img/cam/cam06.jpg);--tint:#9c5a5a"><span>물고기뽑기</span></a>
+      <a href="#wallscr" style="--bg:url(img/cam/cam03.jpg);--tint:#5f7d96"><span>수조캠</span></a>
+      <a href="#guestbook" style="--bg:url(img/ai_hand.jpg);--tint:#5f8a52"><span>방명록</span></a>
+      <a href="#staff" style="--bg:url(img/cam/cam09.jpg);--tint:#555"><span>직원전용</span></a>
     </nav>
-  </div>
+  </header>
 
+  <div class="cols">
+    <div class="maincol">
+      <section class="pa" id="wallscr">
+        <h2>수 조 캠 · 야 간 관 제</h2>
+        <div class="wall" id="wall">
+          <figure class="tile big linked" data-cam="3">
+            <div class="screen" id="feed" tabindex="0" role="button" aria-pressed="false" aria-label="CAM 03 어항 화면. 누르고 있으면 조명이 켜집니다.">
+              <img class="off" src="img/cam/cam03.jpg" alt="흑백 CCTV 화면. 어두운 방 가운데 꺼진 어항이 있다.">
+              <img class="on" src="img/cam/cam03_on.jpg" alt="" aria-hidden="true">
+              <canvas class="fishcam" width="80" height="34" aria-hidden="true"></canvas>
+              <div class="osd tl">CAM 03 · B3 대수조</div>
+              <div class="osd tr"><span class="rec">● REC</span> <span class="clock"></span></div>
+              <div class="osd bl" id="feedState">물고기 12</div>
+            </div>
+            <div class="ident"><div class="box">B3<small>해저마을</small></div></div>
+            <p class="hint">눌러서 조명</p>
+          </figure>
+      <figure class="tile" data-cam="1"><img src="img/cam/cam01.jpg" alt="CAM 01" loading="lazy"><div class="osd tl">CAM 01</div><div class="osd tr clock"></div><div class="nosig">신호 없음</div></figure>
+      <figure class="tile" data-cam="2"><img src="img/cam/cam02.jpg" alt="CAM 02" loading="lazy"><div class="osd tl">CAM 02</div><div class="osd tr clock"></div><div class="nosig">신호 없음</div></figure>
+      <figure class="tile" data-cam="4"><img src="img/cam/cam04.jpg" alt="CAM 04" loading="lazy"><div class="osd tl">CAM 04</div><div class="osd tr clock"></div><div class="nosig">신호 없음</div></figure>
+      <figure class="tile" data-cam="5"><img src="img/cam/cam05.jpg" alt="CAM 05" loading="lazy"><div class="osd tl">CAM 05</div><div class="osd tr clock"></div><div class="nosig">신호 없음</div></figure>
+      <figure class="tile linked" data-cam="6"><img src="img/cam/cam06.jpg" alt="CAM 06" loading="lazy"><div class="osd tl">CAM 06</div><div class="osd tr clock"></div></figure>
+      <figure class="tile" data-cam="7"><img src="img/cam/cam07.jpg" alt="CAM 07" loading="lazy"><div class="osd tl">CAM 07</div><div class="osd tr clock"></div><div class="nosig">신호 없음</div></figure>
+      <figure class="tile" data-cam="8"><img src="img/cam/cam08.jpg" alt="CAM 08" loading="lazy"><div class="osd tl">CAM 08</div><div class="osd tr clock"></div><div class="nosig">신호 없음</div></figure>
+      <figure class="tile" data-cam="9"><img src="img/cam/cam09.jpg" alt="CAM 09" loading="lazy"><div class="osd tl">CAM 09</div><div class="osd tr clock"></div><div class="nosig">신호 없음</div></figure>
+        </div>
+        <p class="under"><span>CAM 09 · 7층 복도</span><span>미디어관은 6층까지입니다</span></p>
+        <ul class="camlog" id="camLog" aria-label="변화 기록"></ul>
+      </section>
+
+  <section class="gacha" id="gacha" aria-label="로비 물고기 뽑기">
+    <p class="fav-h">로 비 &nbsp;물 고 기 &nbsp;뽑 기</p>
+    <div class="gbox">
+      <div class="machine">
+        <div class="globe" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="mbody">
+          <span class="price">500원</span>
+          <div class="knob" id="knob" tabindex="0" role="button" aria-label="손잡이. 오른쪽으로 한 바퀴 돌리면 캡슐이 나옵니다."><b></b></div>
+          <span class="sticker">오른쪽으로 끝까지!</span>
+          <div class="chute" id="chute"></div>
+        </div>
+      </div>
+      <div class="gside">
+        <p class="gintro">손잡이를 찰칵! 500원으로 해저마을 물고기 친구를 뽑아보세요^^</p>
+        <p class="memo">지침 4항! 손잡이 괜히 돌리지 마세요. 걸려도 놔둘 것(박)</p>
+        <p class="left">남은 캡슐 <b id="gLeft">12</b></p>
+        <p class="gempty">캡슐이 모두 소진되었습니다. (어항 정원 12마리)</p>
+        <div class="gcard" id="gCard" hidden></div>
+      </div>
+    </div>
+  </section>
+    </div>
+
+    <aside class="side">
   <section class="tank" id="tank" aria-label="어항 조명 체험판">
-    <div class="wt">체험판 · 어항조명.exe<span>_ □ ×</span></div>
+    <div class="wt">대수조 · 어항조명.exe<span>_ □ ×</span></div>
     <div class="tank-in">
       <canvas id="led" width="16" height="16" aria-label="16×16 LED 어항. 아래쪽을 손가락으로 문지르면 물고기가 따라옵니다."></canvas>
       <div class="sensors" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
       <p class="hudN">물고기 <b id="fishN">12</b></p>
     </div>
-    <p class="tank-msg" id="tankMsg">아래쪽을 손가락으로 문질러 보십시오. 흔들지는 마십시오.</p>
+    <p class="tank-msg" id="tankMsg">화면을 손가락으로 슬슬 문지르면 물고기가 따라와요~</p>
   </section>
 
-  <p class="fav-h">즐겨 보시는 프로그램</p>
-  <div class="favs" id="concept-images">
-    <a class="t1" href="#rules"><img src="img/ai_porthole.jpg" alt="둥근 창 너머의 조명" loading="lazy"><b>물고기 시간</b></a>
-    <a class="t2" href="#wallscr"><img src="img/cam/cam06.jpg" alt="CAM 06 화면" loading="lazy"><b>공개 관찰실</b></a>
-    <a class="t3" href="#ad"><img src="img/ai_bedroom.jpg" alt="밤의 침실, 협탁 위에서 어항 조명이 빛난다" loading="lazy"><b>심야 분양</b></a>
-    <a class="t4" href="#rules"><img src="img/ai_hand.jpg" alt="조명 앞에 손을 댄 장면" loading="lazy"><b>손 체조 교실</b></a>
-    <a class="t5" href="#fix"><img src="img/ai_macro.jpg" alt="LED 픽셀 확대" loading="lazy"><b>정지 화면</b></a>
-    <a class="t6" href="#apply"><img src="img/ai_hero_room.jpg" alt="비어 있는 수족관 홀" loading="lazy"><b>채널 B3</b></a>
+      <section class="floors" id="concept-images">
+        <p class="fav-h">층 별 안 내</p>
+        <table><tbody>
+        <tr><th>1F</th><td><img src="img/cam/cam06.jpg" alt="" loading="lazy"></td><td><b>로비 뽑기방</b><small>500원 넣고 돌리면 해저마을 뱃지가 쏙~</small></td></tr>
+        <tr><th>1F</th><td><img src="img/cam/cam08.jpg" alt="" loading="lazy"></td><td><b>산호 기념품점</b><small>야광 불가사리 열쇠고리, 엽서 절찬 판매중</small></td></tr>
+        <tr><th>B1</th><td><img src="img/ai_porthole.jpg" alt="" loading="lazy"></td><td><b>해저 터널</b><small>열대어 아래를 걷는 18m 아크릴 통로</small></td></tr>
+        <tr><th>B2</th><td><img src="img/cam/cam05.jpg" alt="" loading="lazy"></td><td><b>물고기 쇼장</b><small>120석 관람석에서 즐기는 먹이주기 공연!</small></td></tr>
+        <tr><th>B3</th><td><img src="img/ai_render.jpg" alt="" loading="lazy"></td><td><b>주황 어항관</b><small>손짓을 따라 헤엄치는 마스코트 12마리</small></td></tr>
+        <tr><th>B3</th><td><img src="img/ai_workshop.jpg" alt="" loading="lazy"></td><td><b>수질 기계실</b><small>관계자 외 출입금지 (03년 4월 견학 중단)</small></td></tr>
+        <tr class="nofloor"><th>7F</th><td></td><td><b>&nbsp;</b><small>안내 없음</small></td></tr>
+        </tbody></table>
+        <p class="area">해저마을 지하3층 로비·대수조<br><i>미디어관 1~6F 야간관제</i></p>
+      </section>
+
+      <a class="banner" href="#gacha" aria-label="500원으로 물고기 뽑자!"><b>500원으로 물고기 뽑자!</b><b>500원으로 물고기 뽑자!</b><small>광고</small></a>
+    </aside>
   </div>
 
-  <a class="banner" href="#reviews" aria-label="믿습니까? 믿습니다!"><b>믿습니까?</b><b>믿습니다!</b><small>광고</small></a>
-
-  <div class="sched" id="schedule">
-    <h2><span>오늘의 편성</span><span class="clock" id="schedClock"></span></h2>
-    <table><tbody id="schedRows">
-      <tr data-t="02:00"><td>02:00</td><td>물고기 시간 (재)</td></tr>
-      <tr data-t="02:30"><td>02:30</td><td>공개 관찰실</td></tr>
-      <tr data-t="02:45"><td>02:45</td><td>심야 분양 안내 · 분양가 0원</td></tr>
-      <tr data-t="03:00"><td>03:00</td><td>손 체조 교실</td></tr>
-      <tr data-t="03:15"><td>03:15</td><td>방송 종료</td></tr>
-      <tr data-t="03:16"><td>03:16</td><td>&nbsp;</td></tr>
-    </tbody></table>
+<section class="staff" id="staff">
+  <div class="sbar"><span>직원 전용</span><span>접속중: 경비팀 이정수 님 [로그아웃]</span></div>
+  <div class="sgrid">
+    <div class="spanel">
+      <h2>미디어관 B3 야간경비 근무지침</h2>
+      <ol class="manual-list">
+        <li>22:00 교대 시 1층 안내데스크에서 B2 비상계단 열쇠와 손전등을 인수한다.</li>
+        <li>엘리베이터는 B2까지만 운행하므로 B3 진입은 서쪽 비상계단만 이용하십시오.</li>
+        <li>매시 정각 순찰 후 CCTV 9개 채널의 녹화 램프 점등 여부를 일지에 기입한다.</li>
+        <li>로비 가라폰 손잡이는 임의로 돌리지 마십시오. 캡슐 재고는 2003년 기준 고정입니다.</li>
+        <li>어항의 물고기는 열두 마리입니다. 열세 마리로 보이면 그날은 손을 대지 마십시오.</li>
+        <li>수족관 터널 배수구에서 물소리가 나도 밸브를 잠그지 말 것. 급수관은 이미 단수 상태임.</li>
+        <li>CAM 09 화면에 &#x27;7층 복도&#x27;가 떠도 장비 오표기이니 6층 옥상문으로 올라가지 마십시오.</li>
+        <li>물고기 쇼 무대 객석 의자 방향이 바뀌어 있으면 원상 복구하지 말고 개수만 기록한다.</li>
+        <li>02:30 이후 홈페이지 방명록에 본인 이름으로 글이 올라와도 삭제나 답글을 금지한다.</li>
+        <li>관내 방송에서 폐장 안내가 나오면 무전기를 끄고 경비실 문에 걸쇠를 건 뒤 5분간 대기한다.</li>
+      </ol>
+    </div>
+    <div class="spanel">
+      <h2>근무일지 <button type="button" id="patrol">순찰 확인</button></h2>
+      <ul class="shift" id="shiftLog">
+        <li><span>오늘 02:41</span><b>이</b>지하3층 엘리베이터 버튼 생겼는데 문 열림 소리 남. 일단 내려가보</li>
+        <li><span>12.08 02:33</span><b>박</b>최씨 어제부터 연락안됨. 방명록에 최씨 이름으로 새벽글 올라왔던데 장난인가</li>
+        <li><span>12.04 03:10</span><b>최</b>어항 세어보니 13마리길래 지침대로 안건드리고 올라옴. 근데 1마리 어디서남</li>
+        <li><span>12.01 02:18</span><b>김</b>뽑기 기계 앞에 500원짜리 하나 떨어져있음. 03년 주화임. 걍 선반에 둠</li>
+        <li><span>11.25 02:05</span><b>최</b>쇼 무대 의자 세개 돌아가있길래 원위치함. 내일 교대자한테 전달 깜빡했네</li>
+        <li><span>11.18 01:20</span><b>박</b>CAM09 또 7층 복도라 뜸. 이 건물 6층까지인데 전산팀 안고치나봄.</li>
+        <li><span>11.09 00:40</span><b>김</b>기계실 환풍기 소음 심함 시설팀에 얘기해야될듯. 가라폰 전원 뽑혀잇음 확인.</li>
+        <li class="cut"><span>11.02 22:15</span><b>박</b>B3 순찰 완료. 기념품점 셔터 덜 닫혀서 내려놓음. 어항 12마리 이상무.</li>
+      </ul>
+    </div>
   </div>
+</section>
 
   <section class="gb" id="guestbook">
     <p class="fav-h">방 명 록</p>
@@ -96,92 +170,72 @@
       <button type="submit">등록</button>
     </form>
     <ul id="gbList">
-      <li><div class="gh"><b>운영자</b><span>2003.03.02 00:00</span></div><p>채널 B3 홈페이지를 열었습니다. 방송 끝나고 남기고 싶은 말 적어 주세요.</p></li>
-      <li><div class="gh"><b>ㅇㅇ</b><span>2003.03.09 03:16</span></div><p>방송 종료 화면 끝나고 화면이 한 번 더 켜지던데 원래 그런가요</p></li>
-      <li><div class="gh"><b>미디어관 경비</b><span>2003.03.14 02:20</span></div><p>지하 3층은 없습니다. 장난 글 지워 주세요.</p></li>
+      <li><div class="gh"><b>수진♡</b><span>2003.03.08 15:22</span></div><p>오늘 남친이랑 다녀왓어요^^ 터널 짱이쁨!! 뽑기에서 노랑이 나옴ㅋㅋ</p></li>
+      <li><div class="gh"><b>지훈짱94</b><span>2003.03.14 17:05</span></div><p>물고기쇼 대박 강추ㅎㅎ 근데 어항 물고기 12마리 이름이 다 잇나요??</p></li>
+      <li><div class="gh"><b>알바생2</b><span>2003.03.16 23:51</span></div><p>폐장 다했는데 7층에서 내려온 손님이 아직 로비 뽑기 앞에 서계세요</p></li>
     </ul>
   </section>
 </div>
 
-<!-- the emergency card: rules, then the takeover -->
-<section class="eas-wrap" id="rules" aria-label="긴급 경보 방송">
+<section class="eas-wrap" id="rules" aria-label="관내 방송">
   <div class="eas" id="eas" aria-live="off">
-    <div class="card on"><p>긴급 경보 방송</p><p>미디어관 관리실</p><p>발령</p><p>지하 3층 조명 주의보</p></div>
-    <div class="card"><p class="hd">조명 주의보</p><p class="sm">미디어관 관리실이 지하 3층 조명에 대한 주의보를 발령했습니다. 주의보는 내일 아침 첫 엘리베이터가 내려올 때까지 유지됩니다.</p></div>
-    <div class="card"><p class="hd">조명 주의보</p><p>어항의 물고기는<br>열두 마리입니다.</p></div>
-    <div class="card"><p class="hd">조명 주의보</p><p>열세 마리로 보이면,<br>그날은 손을 대지 마십시오.</p></div>
-    <div class="card"><p class="hd">조명 주의보</p><p class="sm">관찰실을 보는 동안 <span class="redact" tabindex="0"><span class="a">등 뒤의 조명이 꺼지면 돌아보지 마십시오.</span><span class="b">이 항목은 읽지 않은 것으로 합니다.</span></span></p></div>
-    <div class="card red jam"><p class="hd">조명 주의보</p><p>주의보가 해제되었습니다.<br>모든 조명은 안전합니다.</p></div>
-    <div class="card bad jam"><p>지금 손을 대십시오</p></div>
-    <div class="card inv"><p>손을 대지 마십시오</p></div>
-    <div class="card inv2"><p>세지 마십시오</p></div>
-    <div class="card inv"><p id="easName">손을 대지 마십시오</p></div>
-    <div class="card inv"><p>엘리베이터에서<br>B3을 찾지 마십시오</p></div>
-    <div class="card"><p class="hd">조명 주의보</p><p class="sm">다음은 지하 3층에서 보내온 안내입니다:</p></div>
-    <div class="card list"><p>불이 손을 기억합니다</p></div>
-    <div class="card list"><p>손은 불을 기억하지 못합니다</p></div>
-    <div class="card list"><p>열세 번째는 세지 않아도 됩니다</p></div>
-    <div class="card list"><p>무서우시면</p></div>
-    <div class="card list"><p>저희가 대신 켜 두겠습니다</p></div>
-    <div class="card cam"><p>CAM B3</p></div>
+    <div class="card on"><p class="hd">관내 방송</p><p>아, 아. 미디어관 관내 방송입니다.</p></div>
+    <div class="card"><p class="hd">관내 방송</p><p>현재 02시 40분, 야간 시설 점검을 시작합니다.</p></div>
+    <div class="card"><p class="hd">관내 방송</p><p>해저마을 전 구역의 조명과 여과기를 차단합니다.</p></div>
+    <div class="card"><p class="hd">관내 방송</p><p>잔류 관람객은 B2 비상계단으로 이동하십시오.</p></div>
+    <div class="card"><p class="hd">관내 방송</p><p>지하 3층 어항 구역에는 접근하지 마십시오.</p></div>
+    <div class="card red jam"><p class="hd">관내 방송</p><p>정정합니다. B2 계단문은 잠겨 있습니다.</p></div>
+    <div class="card bad jam"><p>해저마을은 아직 폐장하지 않았습니다.</p></div>
+    <div class="card bad jam"><p>엘리베이터를 타고 지하 3층으로 내려오십시오.</p></div>
+    <div class="card bad"><p>어항 유리에 손을 대고 열세 마리를 확인하십시오.</p></div>
+    <div class="card bad jam"><p>열세 번째 물고기는 당신 차례입니다.</p></div>
+    <div class="card inv"><p>내려가지 마. B3 버튼은 원래 없어.</p></div>
+    <div class="card inv2"><p>방송실 마이크 누가 켰어? 지금 당장 끊어.</p></div>
+    <div class="card inv"><p>어항에 손 대지 말고 화면만 봐.</p></div>
+    <div class="card"><p class="hd">관내 방송</p><p>이전 안내에 혼선이 있었습니다.</p></div>
+    <div class="card"><p class="hd">관내 방송</p><p>해저마을은 정상 운영 중입니다. 안심하십시오.</p></div>
+    <div class="card cam"><p>CAM 03</p></div>
   </div>
-  <div class="eas-meta"><span id="easNo">01 / 18</span><span class="swipe">◀ 넘기기 ▶</span><span>관리실 송출 · 지역 시험 신호</span></div>
+  <div class="eas-meta"><span id="easNo">01 / 16</span><span class="swipe">◀ 넘기기 ▶</span><span>미디어관 관내 방송</span></div>
 </section>
 
-<section class="pa" id="wallscr">
-  <h2>공개 방송 · 시청자 참여 관찰실</h2>
-  <div class="wall" id="wall">
-    <figure class="tile"><img src="img/cam/cam01.jpg" alt="CAM 01" loading="lazy"><div class="osd tl">CAM 01</div><div class="osd tr clock"></div><div class="nosig">신호 없음</div></figure>
-    <figure class="tile"><img src="img/cam/cam02.jpg" alt="CAM 02" loading="lazy"><div class="osd tl">CAM 02</div><div class="osd tr clock"></div><div class="nosig">신호 없음</div></figure>
-    <figure class="tile linked"><img src="img/cam/cam03.jpg" alt="CAM 03" loading="lazy"><div class="osd tl">CAM 03</div><div class="osd tr clock"></div></figure>
-    <figure class="tile"><img src="img/cam/cam04.jpg" alt="CAM 04" loading="lazy"><div class="osd tl">CAM 04</div><div class="osd tr clock"></div><div class="nosig">신호 없음</div></figure>
-    <figure class="tile"><img src="img/cam/cam05.jpg" alt="CAM 05" loading="lazy"><div class="osd tl">CAM 05</div><div class="osd tr clock"></div><div class="nosig">신호 없음</div></figure>
-    <figure class="tile linked"><img src="img/cam/cam06.jpg" alt="CAM 06" loading="lazy"><div class="osd tl">CAM 06</div><div class="osd tr clock"></div></figure>
-    <figure class="tile"><img src="img/cam/cam07.jpg" alt="CAM 07" loading="lazy"><div class="osd tl">CAM 07</div><div class="osd tr clock"></div><div class="nosig">신호 없음</div></figure>
-    <figure class="tile"><img src="img/cam/cam08.jpg" alt="CAM 08" loading="lazy"><div class="osd tl">CAM 08</div><div class="osd tr clock"></div><div class="nosig">신호 없음</div></figure>
-    <figure class="tile"><img src="img/cam/cam09.jpg" alt="CAM 09" loading="lazy"><div class="osd tl">CAM 09</div><div class="osd tr clock"></div><div class="nosig">신호 없음</div></figure>
-  </div>
-  <p class="under"><span>CAM 09 · 7층 복도</span><span>미디어관은 6층까지입니다</span></p>
-</section>
-
-<!-- a later capture of the same address: a classified ad -->
 <section class="ad" id="ad">
   <p class="err">PRIMARY KEY 제약 위반: db4_dbg(%usr_st) 400번째 줄 · $1이 $MAXSZ를 넘음<br>캐시 불러오기 오류 CallCacheDB($REQ) 3796번째 줄</p>
-  <div class="crumb"><span><a href="#ad">미디어관</a> &gt; <a href="#ad">직거래</a> &gt; <a href="#ad">조명</a></span><span><a href="#ad">가입</a> | <a href="#ad">로그인</a></span></div>
+  <div class="crumb"><span><a href="#ad">미디어관</a> &gt; <a href="#ad">직거래</a> &gt; <a href="#ad">시설 정리</a></span><span><a href="#ad">가입</a> | <a href="#ad">로그인</a></span></div>
   <div class="body">
     <div class="acts"><a href="../demo/">판매자에게 연락</a><a href="#ad">찜</a><a href="#ad">공유</a><a href="#ad">신고</a></div>
-    <h2>지하 3층 조명 2점 일괄 분양 (가라폰, 어항)</h2>
-    <figure class="photo"><img src="img/ai_render.jpg" alt="어항 조명 사진" loading="lazy"></figure>
-    <p>상태: 켜져 있음</p>
-    <ul><li>가라폰 조명 1점</li><li>어항 조명 1점 (물고기 12)</li></ul>
-    <p>분양가 0원. 반품 받지 않습니다. 직접 가지러 오셔야 합니다. 지하 3층.</p>
+    <h2>폐업정리) 해저마을 로비 500원 뽑기기계 급처</h2>
+    <figure class="photo"><img src="img/ai_render.jpg" alt="뽑기 기계와 어항 조명 사진" loading="lazy"></figure>
+    <p>시설팀 철수하면서 로비에 두던 가라폰 정리합니다. 동전투입구 정상.</p>
+    <p>안에 캡슐 12개 그대로 있고 열쇠를 잃어버려 통째로 드립니다.</p>
+    <p>택배 불가, 지하 3층 로비로 직접 가지러 오실 분만 연락주세요.</p>
     <div class="meta"><span>글 번호: <a href="#ad">1741910451</a></span><span>올린 날: 119일 전</span><span>고친 날: 119일 전</span></div>
-    <p class="warn">직거래는 밝을 때 하십시오. 혼자 내려가지 마십시오.</p>
+    <p class="warn">개인 간 거래 피해는 당사에서 책임지지 않습니다.</p>
     <div class="cmts" id="reviews">
       <h3>댓글 3</h3>
-      <div class="cmt"><span class="who">이*리</span>배송 빨라요. 주문한 기억은 없는데 받았어요.<span class="d" data-d="-9"></span></div>
-      <div class="cmt"><span class="who">최*연</span>물고기가 손을 따라와요. 손을 안 댔을 때도 가끔 따라와요.<span class="d" data-d="-3"></span></div>
-      <div class="cmt future"><span class="who">익명</span>내일 받을 예정입니다. 벌써 켜져 있네요.<span class="d" data-d="1"></span></div>
+      <div class="cmt"><span class="who">물생활초보</span>가로 세로 크기 알 수 있을까요? 승용차 뒷좌석에 실릴지 궁금하네요<span class="d" data-d="-9"></span></div>
+      <div class="cmt"><span class="who">동인천상사</span>지하3층 화물엘베 아직 되나요? 계단으로 들고 나오긴 무거울 텐데요<span class="d" data-d="-3"></span></div>
+      <div class="cmt future"><span class="who">미니수조</span>새벽에 갔더니 경비분이 자리 비우셨길래 500원만 넣고 돌아왔어요.<span class="d" data-d="1"></span></div>
     </div>
   </div>
 </section>
 
 <section class="fix" id="fix">
   <div class="eas">
-    <div class="card main" id="rule-last"><p class="hd">채널 B3 정정 안내</p><p class="sm">앞서 이 채널에서 미디어관 관리실의 경보처럼 보이는 방송이 나갔습니다. 확인 결과 장난 방송이었습니다. 채널 B3은 시청자 여러분께 혼란을 드린 점 사과드립니다.</p></div>
-    <div class="card alt"><p class="sm">채널 B3 "장난 방송" 사과 카드<br>2026.12.15 이후 사용 금지<br>관리실 원격 시험 중 실수로 송출된 경우에만 사용<br>카드를 내보내기 전에 지하 3층 전원을 내릴 것</p></div>
+    <div class="card main" id="rule-last"><p class="hd">관내 방송 정정 안내</p><p class="sm">방금 송출된 관내 방송은 장비 점검 중 학생의 장난으로 확인되었습니다. 불편을 드려 죄송하며 시설에는 이상이 없습니다.</p></div>
+    <div class="card alt"><p class="sm">[서식 B3-04] 관내 방송 사고 시 3분 내 게시. 사유는 &#x27;학생 장난&#x27; 고정 표기. (03.03 제정)</p></div>
   </div>
-  <p class="fix-hint">카드를 옆으로 넘겨 보십시오</p>
+  <p class="fix-hint">카드를 옆으로 넘겨 보세요</p>
 </section>
 
 <section class="apply" id="apply">
-  <div class="sched"><h2><span>오늘의 편성</span></h2><table><tbody><tr class="now"><td>03:15</td><td>방송 종료 · 오늘 방송을 모두 마칩니다</td></tr></tbody></table></div>
+  <div class="sched"><h2><span>마감</span></h2><table><tbody><tr class="now"><td>02:41</td><td>해저마을 · 미디어관 B3 · 최종 점검 02:41</td></tr></tbody></table></div>
   <div class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><b></b></div>
   <div class="apply-row">
     <div class="nosig-box"><b>신호 없음</b><span>안테나 케이블이 올바르게 연결되었는지 확인해 주십시오.</span></div>
     <a class="exit" href="../demo/"><span class="qr" id="qr" aria-label="관찰실 QR 코드"></span><span>관찰실 ▶</span></a>
   </div>
-  <p class="stay">귀하는 이 사본을 <b id="stay">00:00</b> 동안 보았습니다.</p>
+  <p class="stay" id="stayLine">귀하는 해저마을에 <b id="stay">00:00</b>째 머물고 있습니다.</p>
 </section>
 
 <div class="mosh" aria-hidden="true"><canvas id="mosh" width="160" height="90"></canvas></div>
@@ -362,6 +416,7 @@
           <tr><td>정보가 꽉 찬 안내문 (명조체, 표와 섹션 제목)</td><td>한 화면에 한 문장, 방송 화면, 픽셀 한글</td><td>정돈되고 친절한 화면은 무섭지 않았다. 정보를 전하려는 티가 나면 안정감이 생긴다. 한국 레퍼런스 33점을 모아 화면 문법을 가져왔다.</td></tr>
           <tr><td>한 화면 한 문장 (v6)</td><td>오래전에 저장된 지역방송 홈페이지 사본 (v8)</td><td>빈 화면만 이어지니 웹이 아니라 슬라이드쇼 같았다. 웹 페이지의 틀은 살리고 글은 적게 두려고, 아날로그 호러 시리즈 LOCAL58TV의 공식 사이트(웹 보관소 사본, 연도별 캐시, 깨진 캐시)와 긴급 경보 화면, 정정 안내 카드 같은 화면 문법을 가져왔다. 이름과 로고, 문구는 우리 것으로 바꿨다. 지난 버전은 왼쪽 아래 설정 버튼에서 모두 볼 수 있다.</td></tr>
           <tr><td>보기만 하는 사본 (v8)</td><td>만지면 반응하는 사본, 휴대폰 기준 (v9)</td><td>전시품처럼 보기만 하면 무섭지 않았다. 휴대폰으로 볼 사람이 많아서 손가락으로 끌기, 흔들기, 진동을 넣었다. 체험판 어항은 조명 UNO에 들어간 물고기 코드를 그대로 돌리고, 가끔 나타나는 열세 번째 물고기가 보일 때 손을 대면 경보 화면이 화면 전체를 덮고 그날은 어항이 다시 켜지지 않는다. 방명록에 이름을 남기면 2003년에 같은 이름으로 쓴 글이 나타난다. 오른쪽 버튼, 자리 비움, 가만히 있기에도 반응한다.</td></tr>
+          <tr><td>방송국 홈페이지 (v9)</td><td>폐장한 지하 수족관 테마파크의 홈페이지를 야간 경비원이 업무용으로 쓰는 화면 (v10)</td><td>사이트여야 하는 이유를 만들었다. 경비원이 로그인한 채로 수조캠 9채널, 층별 안내, 근무 지침, 근무일지를 본다. 로비 뽑기 기계 손잡이를 손가락으로 돌리면 캡슐이 나오고 물고기 카드가 열린다. 처음 몇 마리는 귀엽지만 뒤로 갈수록 이상하게 헤엄치고, 뽑을 때마다 다른 CCTV 화면에 변화가 남는다. 어항 두 번 누르면 먹이, 화면 누르면 확대. 흔들림과 지지직은 줄였다. 방송·지침·근무일지·카드 문구는 Gemini가 썼다.</td></tr>
           <tr><td><span class="tbd">[계획]</span></td><td><span class="tbd">[결과]</span></td><td><span class="tbd">[이유]</span></td></tr>
         </table>
       </div>
@@ -468,7 +523,7 @@
     const glitch = () => {
       document.body.classList.add('tear');
       setTimeout(() => document.body.classList.remove('tear'), 140 + Math.random() * 240);
-      setTimeout(glitch, 8000 + Math.random() * 12000);
+      setTimeout(glitch, 20000 + Math.random() * 25000);
     };
     setTimeout(glitch, 6000);
   }
@@ -550,7 +605,7 @@
       r.classList.toggle('gone', t >= n[0] * 60 + n[1]);
     });
   };
-  sched(); setInterval(sched, 20000);
+  if (rows.length) { sched(); setInterval(sched, 20000); }
 
   // ---------- v8: the emergency card, one card at a time ----------
   const eas = $('#eas'), cards = $$('.card', eas), no = $('#easNo');
