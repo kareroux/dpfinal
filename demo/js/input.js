@@ -1,0 +1,100 @@
+// Lamp input. Reads both lamps over USB serial (Web Serial, desktop Chrome/Edge),
+// with keyboard keys standing in for the lamps while building.
+//
+// Lines understood (115200 baud, one per line):
+//   sensors 0100 ...   어항 firmware as it is now (fish_lamp_v8 debug line, 4 IR sensors left→right)
+//   F 0100             same, short form
+//   G 73               뽑기 light level 0–100
+//   T 1 / T -1 / T 0   뽑기 turning direction; the page ramps the level itself
+//
+// Keys: 1–4 hold = IR sensors, → / ← hold = turn the 뽑기 up / down.
+
+export class Input {
+  constructor() {
+    this.ir = [false, false, false, false];
+    this.level = 0;
+    this.links = { aquarium: false, gacha: false };
+    this.keyIr = [false, false, false, false];
+    this.uiIr = [false, false, false, false];
+    this.lastLine = '';
+    this.serialIr = [false, false, false, false];
+    this.keyDir = 0;
+    this.serialDir = 0;
+    this.serialLevel = null;
+    this.onChange = () => {};
+
+    addEventListener('keydown', (e) => {
+      const i = '1234'.indexOf(e.key);
+      if (i >= 0) this.keyIr[i] = true;
+      if (e.key === 'ArrowRight') this.keyDir = 1;
+      if (e.key === 'ArrowLeft') this.keyDir = -1;
+    });
+    addEventListener('keyup', (e) => {
+      const i = '1234'.indexOf(e.key);
+      if (i >= 0) this.keyIr[i] = false;
+      if (e.key === 'ArrowRight' && this.keyDir === 1) this.keyDir = 0;
+      if (e.key === 'ArrowLeft' && this.keyDir === -1) this.keyDir = 0;
+    });
+    addEventListener('blur', () => { this.keyIr.fill(false); this.keyDir = 0; });
+  }
+
+  get serialSupported() { return 'serial' in navigator; }
+
+  update(dt) {
+    for (let i = 0; i < 4; i++) this.ir[i] = this.keyIr[i] || this.serialIr[i] || this.uiIr[i];
+    const dir = this.keyDir || this.serialDir;
+    if (dir) {
+      this.level = Math.min(1, Math.max(0, this.level + dir * dt * 0.28));
+    } else if (this.serialLevel !== null) {
+      this.level += (this.serialLevel - this.level) * (1 - Math.exp(-dt * 6));
+    }
+  }
+
+  // debug panel slider: sets the level directly, like turning the machine by hand
+  setLevel(v) {
+    this.level = Math.min(1, Math.max(0, v));
+    this.serialLevel = null;
+  }
+
+  parse(line) {
+    if (line) this.lastLine = line;
+    let m;
+    if ((m = line.match(/(?:sensors|^F)\s*([01]{4})/))) {
+      [...m[1]].forEach((c, i) => { this.serialIr[i] = c === '1'; });
+      this.links.aquarium = true;
+    } else if ((m = line.match(/^G\s*(\d{1,3})/))) {
+      this.serialLevel = Math.min(100, +m[1]) / 100;
+      this.links.gacha = true;
+    } else if ((m = line.match(/^T\s*(-?1|0)/))) {
+      this.serialDir = +m[1];
+      this.serialLevel = null;
+      this.links.gacha = true;
+    } else return;
+    this.onChange();
+  }
+
+  async connect() {
+    if (!this.serialSupported) return;
+    const port = await navigator.serial.requestPort();
+    await port.open({ baudRate: 115200 });
+    const reader = port.readable.pipeThrough(new TextDecoderStream()).getReader();
+    let buf = '';
+    (async () => {
+      try {
+        for (;;) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buf += value;
+          let k;
+          while ((k = buf.indexOf('\n')) >= 0) {
+            this.parse(buf.slice(0, k).trim());
+            buf = buf.slice(k + 1);
+          }
+        }
+      } catch (e) { /* unplugged */ }
+      this.serialIr.fill(false);
+      this.serialDir = 0;
+      this.onChange();
+    })();
+  }
+}
