@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>[제품명] · 디자인프로토타이핑 기말</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+
+<nav>
+  <b>[제품명]</b>
+  <a href="#concept">컨셉</a>
+  <a href="#midterm">중간고사</a>
+  <a href="#changes">변경점</a>
+  <a href="#design">하드웨어 디자인</a>
+  <a href="#hardware">구조·회로</a>
+  <a href="#software">소프트웨어</a>
+  <a href="#link">연계</a>
+  <a href="#system">디자인 시스템</a>
+  <a href="#build">제작 도구</a>
+  <a class="go" href="../../../demo/">데모 →</a>
+</nav>
+
+<main>
+
+<!-- 1. HERO: the lamp window is the stage. Live fish simulation (same code as the lamp firmware, via ../demo/fish.js) -->
+<header class="hero" id="top">
+  <div class="giant" aria-hidden="true"><span>FISH</span><span>LAMP</span></div>
+  <p class="readout"><span class="live">LIVE · SIMULATION</span><br>GRID <b>16 × 16</b> · LED <b>256</b><br>SENSOR <b id="roS">0 0 0 0</b></p>
+  <p class="readout r">26-2 DESIGN PROTOTYPING<br>FINAL · TRACK C<br>KOREA UNIV.</p>
+  <div class="lamp" id="lamp">
+    <div class="glow"></div>
+    <div class="frame"></div>
+    <div class="win" id="win" title="창 위에 커서를 올리면 손으로 인식합니다"><canvas id="fishC"></canvas></div>
+    <div class="bowl" id="bowl"><i></i><i></i><i></i><i></i></div>
+    <p class="tag">hover the window · <b>fish gather</b></p>
+  </div>
+  <div class="hero-copy">
+    <p class="eyebrow">Final Project · 제품 + 서비스</p>
+    <h1>[제품명]</h1>
+    <p><span class="tbd">[의도 컨셉: "~~하는 ~~" 한 문장]</span></p>
+    <p class="dim">이보리 · 홍세민</p>
+  </div>
+  <div class="hero-side">
+    <div class="qr">
+      <div id="qr" aria-label="데모 페이지 QR 코드"></div>
+      <p>스마트폰으로 스캔해 조명을 직접 조작해 보세요</p>
+    </div>
+  </div>
+</header>
+
+<!-- 2. CONCEPT: 3 keywords → what each became (Section 2 컨셉 일관성 is judged against these) -->
+<section class="rv" id="concept">
+  <p class="eyebrow">01 · 컨셉</p>
+  <h2>컨셉과 키워드</h2>
+  <p><span class="tbd">[컨셉 설명 2–3문장: 무엇을, 누구를 위해, 어떤 경험으로]</span></p>
+  <div class="kw">
+    <div class="card"><p class="n">KEYWORD 1</p><h3><span class="tbd">[키워드 1]</span></h3>
+      <p class="dim">하드웨어 → <span class="tbd">[이 키워드가 된 요소]</span></p>
+      <p class="dim">소프트웨어 → <span class="tbd">[기능 1]</span></p></div>
+    <div class="card"><p class="n">KEYWORD 2</p><h3><span class="tbd">[키워드 2]</span></h3>
+      <p class="dim">하드웨어 → <span class="tbd">[이 키워드가 된 요소]</span></p>
+      <p class="dim">소프트웨어 → <span class="tbd">[기능 2]</span></p></div>
+    <div class="card"><p class="n">KEYWORD 3</p><h3><span class="tbd">[키워드 3]</span></h3>
+      <p class="dim">하드웨어 → <span class="tbd">[이 키워드가 된 요소]</span></p>
+      <p class="dim">소프트웨어 → <span class="tbd">[기능 3]</span></p></div>
+  </div>
+
+  <h3 id="concept-images">컨셉 이미지</h3>
+  <div class="grid">
+    <div class="slot">[컨셉 이미지 1 · 두 조명 히어로 렌더]</div>
+    <div class="slot">[컨셉 이미지 2 · 사용 장면]</div>
+    <div class="slot">[컨셉 이미지 3 · 무드보드]</div>
+    <div class="slot">[컨셉 이미지 4 · 인스피레이션]</div>
+    <div class="slot">[컨셉 이미지 5 · 하드웨어 + 화면 함께 (컨셉 장표)]</div>
+  </div>
+</section>
+
+<!-- 3. MIDTERM → FINAL: brief recap, development direction, why Track C -->
+<section class="rv" id="midterm">
+  <p class="eyebrow">02 · 출발점</p>
+  <h2>중간고사에서 기말로</h2>
+  <div class="grid">
+    <div class="card">
+      <h3>중간고사: 어항 (Fish Lamp)</h3>
+      <p>곡면 창 뒤의 16×16 LED 패널 속에서 주황색 물고기들이 푸른 물빛 위를 떠다니는 조명. 손을 어항 앞에 가져가면 물고기들이 손 위로 모여들고, 손을 떼면 흩어진다.</p>
+      <p class="dim">188.5 × 90.8 × 242 mm · 3D 프린트 PLA · Arduino UNO + WS2812B 16×16 + IR 센서 4개</p>
+    </div>
+    <div class="card">
+      <h3>발전 방향</h3>
+      <p><span class="tbd">[중간고사에서 무엇을 키웠는가: 조명 1개 → 2개, 화면과의 연결 등]</span></p>
+    </div>
+    <div class="card">
+      <h3>Track C를 선택한 이유</h3>
+      <p><span class="tbd">[하드웨어와 소프트웨어를 한 제품으로 묶는 이유, 2인 분담]</span></p>
+    </div>
+  </div>
+  <div class="grid" style="margin-top: var(--s-3)">
+    <figure><img src="../../img/midterm_model_34.png" alt="중간고사 조명 3D 모델, 3/4 뷰"><figcaption>중간고사 모델 · 3/4 뷰</figcaption></figure>
+    <figure><img src="../../img/midterm_model_front.png" alt="중간고사 조명 3D 모델, 정면"><figcaption>정면</figcaption></figure>
+    <figure><img src="../../img/midterm_model_side.png" alt="중간고사 조명 3D 모델, 측면"><figcaption>측면</figcaption></figure>
+  </div>
+</section>
+
+<!-- 4. PLAN vs RESULT (Section 1 발표와 시연: 계획 대비 변경점) -->
+<section class="rv" id="changes">
+  <p class="eyebrow">03 · 계획 대비 변경점</p>
+  <h2>처음 계획과 달라진 점</h2>
+  <table>
+    <thead><tr><th>계획</th><th>결과</th><th>이유</th></tr></thead>
+    <tbody>
+      <tr><td>2인용 사운드 협동 게임 (데시벨 레이더)</td><td>인터랙티브 조명 쇼케이스</td><td><span class="tbd">[이유]</span></td></tr>
+      <tr><td><span class="tbd">[계획]</span></td><td><span class="tbd">[결과]</span></td><td><span class="tbd">[이유]</span></td></tr>
+      <tr><td><span class="tbd">[계획]</span></td><td><span class="tbd">[결과]</span></td><td><span class="tbd">[이유]</span></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- 5. HARDWARE DESIGN: Mood / Shape / Detail / CMF (need ≥2), AI ideation vs real (≥80%) -->
+<section class="rv" id="design">
+  <p class="eyebrow">04 · 하드웨어 디자인</p>
+  <h2>두 개의 조명</h2>
+  <div class="grid">
+    <div class="card"><h3>Mood</h3><p><span class="tbd">[분위기, 빛의 성격]</span></p></div>
+    <div class="card"><h3>Shape</h3><p>평평한 정면과 곡면 후면, 네 모서리의 프로파일 기둥. 프로파일 밖으로 튀어나오는 것이 없다. <span class="tbd">[조명 2 형태]</span></p></div>
+    <div class="card"><h3>Detail</h3><p>모든 패널이 프로파일 슬롯에 끼워지고, 나사는 바깥에서 보이지 않는다. <span class="tbd">[조명 2 디테일]</span></p></div>
+    <div class="card"><h3>CMF</h3><p>PLA 3D 프린트 프레임 · 투명 PETG 곡면 창 · <span class="tbd">[색, 마감, 조명 2 소재]</span></p></div>
+  </div>
+
+  <h3 id="ideation">AI 아이데이션과 실물</h3>
+  <div class="grid">
+    <div class="slot">[AI 아이데이션 렌더 · 조명 1]</div>
+    <div class="slot">[실물 사진 · 조명 1 (같은 각도)]</div>
+    <div class="slot">[AI 아이데이션 렌더 · 조명 2]</div>
+    <div class="slot">[실물 사진 · 조명 2 (같은 각도)]</div>
+  </div>
+  <p class="dim" style="margin-top: var(--s-2)"><span class="tbd">[사용한 AI 툴 이름]</span></p>
+</section>
+
+<!-- 6. STRUCTURE + CIRCUIT: housing, fastening/joints, wiring -->
+<section class="rv" id="hardware">
+  <p class="eyebrow">05 · 구조와 회로</p>
+  <h2>구조, 체결, 회로</h2>
+  <div class="grid">
+    <div class="card">
+      <h3>하우징</h3>
+      <p>Arduino, 배선, 전원부를 하우징 안에 숨긴다. <span class="tbd">[조명 2 하우징]</span></p>
+    </div>
+    <div class="card">
+      <h3>체결 · 조인트</h3>
+      <p>조명 1: 2020 규격 프로파일 4개(PLA 프린트)가 유일한 모서리. 패널은 프로파일 슬롯에 슬라이드 결합, 상·하단 캡은 M5×20 나사 8개로 프로파일 보어에 고정. 접착제 없음.</p>
+      <p><span class="tbd">[조명 2 체결 방식]</span></p>
+    </div>
+  </div>
+  <div class="grid" style="margin-top: var(--s-3)">
+    <div class="slot">[체결부 디테일 사진 1]</div>
+    <div class="slot">[조인트 디테일 사진 2]</div>
+    <div class="slot">[하우징 내부 사진]</div>
+  </div>
+
+  <h3>부품</h3>
+  <table>
+    <thead><tr><th>부품</th><th>조명 1</th><th>조명 2</th></tr></thead>
+    <tbody>
+      <tr><td>컨트롤러</td><td>Arduino UNO R3 + Sensor Shield V5</td><td><span class="tbd">[ ]</span></td></tr>
+      <tr><td>광원</td><td>WS2812B 16×16 플렉시블 매트릭스 (256 LED)</td><td><span class="tbd">[ ]</span></td></tr>
+      <tr><td>센서</td><td>TCRT5000 IR 근접 센서 × 4</td><td><span class="tbd">[ ]</span></td></tr>
+      <tr><td>전원</td><td>5 V 3 A 어댑터 + USB-B (노트북)</td><td><span class="tbd">[ ]</span></td></tr>
+    </tbody>
+  </table>
+
+  <h3>회로</h3>
+  <div class="grid">
+    <div class="slot">[회로도 · 조명 1]</div>
+    <div class="slot">[회로도 · 조명 2]</div>
+  </div>
+</section>
+
+<!-- 7. SOFTWARE: main UI, theme, features 1/2/3 from keywords, how to use, data flow both ways -->
+<section class="rv" id="software">
+  <p class="eyebrow">06 · 소프트웨어</p>
+  <h2>조명과 연결된 화면</h2>
+  <p>조명을 만지면 화면이 반응하고, 화면에서 조명을 조작할 수 있다. <a href="../../../demo/">데모 열기 →</a></p>
+  <div class="grid">
+    <div class="slot">[메인 UI 스크린샷 · 데스크톱]</div>
+    <div class="slot">[메인 UI 스크린샷 · 모바일]</div>
+  </div>
+
+  <h3>기능</h3>
+  <div class="grid">
+    <div class="card"><h3>기능 1 · <span class="tbd">[이름]</span></h3><p class="dim">키워드 1에서 파생. <span class="tbd">[설명]</span></p></div>
+    <div class="card"><h3>기능 2 · <span class="tbd">[이름]</span></h3><p class="dim">키워드 2에서 파생. <span class="tbd">[설명]</span></p></div>
+    <div class="card"><h3>기능 3 · <span class="tbd">[이름]</span></h3><p class="dim">키워드 3에서 파생. <span class="tbd">[설명]</span></p></div>
+  </div>
+
+  <h3>조작법</h3>
+  <ol>
+    <li>QR을 스캔해 스마트폰에서 데모를 연다.</li>
+    <li>조명 앞에 손을 가져간다. <span class="tbd">[화면 변화]</span></li>
+    <li>화면에서 <span class="tbd">[조작]</span>하면 조명이 <span class="tbd">[변화]</span>.</li>
+  </ol>
+
+  <h3>작동 방식</h3>
+  <p class="dim">조명 → 화면</p>
+  <div class="flow"><span>IR 센서</span>→<span>Arduino</span>→<span>USB 시리얼</span>→<span>노트북 (Web Serial)</span>→<span class="tbd">[실시간 중계]</span>→<span>스마트폰 화면</span></div>
+  <p class="dim" style="margin-top: var(--s-3)">화면 → 조명</p>
+  <div class="flow"><span>스마트폰 조작</span>→<span class="tbd">[실시간 중계]</span>→<span>노트북</span>→<span>USB 시리얼</span>→<span>Arduino</span>→<span>LED</span></div>
+</section>
+
+<!-- 8. HW–SW LINK (Section 2 HW-SW 연계성: need ≥3 boxes + intent) -->
+<section class="rv" id="link">
+  <p class="eyebrow">07 · 하드웨어 – 소프트웨어 연계</p>
+  <h2>하나의 제품으로 보이도록</h2>
+  <p><span class="tbd">[연계 설계 의도 2–3문장]</span></p>
+  <table>
+    <thead><tr><th>연계</th><th>하드웨어</th><th>화면</th></tr></thead>
+    <tbody>
+      <tr><td>색</td><td>조명 색 <span class="swatch" style="background: var(--c-accent)"></span><span class="swatch" style="background: var(--c-accent-2)"></span></td><td>UI 주요 색 계열이 조명과 같다</td></tr>
+      <tr><td>상태</td><td><span class="tbd">[조명 상태 변화]</span></td><td><span class="tbd">[UI에 반영되는 방식]</span></td></tr>
+      <tr><td>움직임</td><td><span class="tbd">[조명의 움직임]</span></td><td><span class="tbd">[대응하는 UI 모션]</span></td></tr>
+      <tr><td>형태 모티프</td><td><span class="tbd">[하드웨어 형태]</span></td><td><span class="tbd">[UI 그래픽에 쓰인 곳]</span></td></tr>
+      <tr><td>이름</td><td colspan="2">제품명 <span class="tbd">[ ]</span>과 기능명이 조명과 화면에서 동일</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- 9. DESIGN SYSTEM: token doc (colour, type, spacing) shared by /info and /demo -->
+<section class="rv" id="system">
+  <p class="eyebrow">08 · 디자인 시스템</p>
+  <h2>디자인 시스템</h2>
+  <p>이 페이지와 데모 페이지는 같은 토큰을 쓴다. <span class="tbd">[Figma 디자인 시스템 링크]</span></p>
+
+  <h3>색</h3>
+  <table id="tok-color">
+    <thead><tr><th>토큰</th><th>값</th><th>용도</th></tr></thead>
+    <tbody></tbody>
+  </table>
+
+  <h3>타이포그래피</h3>
+  <table>
+    <thead><tr><th>토큰</th><th>예시</th></tr></thead>
+    <tbody>
+      <tr><td>--f-display</td><td style="font-size: var(--f-display); line-height: 1.1; font-weight: 700">가나 Aa</td></tr>
+      <tr><td>--f-h2</td><td style="font-size: var(--f-h2); font-weight: 700">가나다 Aa</td></tr>
+      <tr><td>--f-h3</td><td style="font-size: var(--f-h3); font-weight: 700">가나다라 Aa</td></tr>
+      <tr><td>--f-body</td><td style="font-size: var(--f-body)">본문 가나다라마바사 Aa</td></tr>
+      <tr><td>--f-small</td><td style="font-size: var(--f-small)">캡션 가나다라마바사 Aa</td></tr>
+    </tbody>
+  </table>
+  <p class="dim">서체: Pretendard</p>
+
+  <h3>간격</h3>
+  <table id="tok-space">
+    <thead><tr><th>토큰</th><th>값</th><th></th></tr></thead>
+    <tbody></tbody>
+  </table>
+
+  <h3>컴포넌트</h3>
+  <div class="grid">
+    <div class="slot">[컴포넌트 1]</div>
+    <div class="slot">[컴포넌트 2]</div>
+    <div class="slot">[컴포넌트 3]</div>
+  </div>
+</section>
+
+<!-- 10. REFERENCES (from the deck: UI, graphic, environment) -->
+<section class="rv" id="references">
+  <p class="eyebrow">09 · 레퍼런스</p>
+  <h2>레퍼런스</h2>
+  <div class="grid">
+    <div class="slot">[UI 레퍼런스]</div>
+    <div class="slot">[그래픽 레퍼런스]</div>
+    <div class="slot">[환경 레퍼런스]</div>
+    <div class="card"><h3>Jim Campbell</h3><p class="dim">저해상도 LED 작업. 중간고사 조명의 출발점.</p></div>
+  </div>
+</section>
+
+<!-- 11. BUILD: tools (≥2 from class), repo, deploy -->
+<section class="rv" id="build">
+  <p class="eyebrow">10 · 제작</p>
+  <h2>제작 도구와 배포</h2>
+  <table>
+    <thead><tr><th>도구</th><th>용도</th></tr></thead>
+    <tbody>
+      <tr><td>GitHub · GitHub Pages</td><td>코드 저장소, 웹사이트 배포</td></tr>
+      <tr><td><span class="tbd">[수업 툴 2: Supabase / Figma / Python …]</span></td><td><span class="tbd">[용도]</span></td></tr>
+      <tr><td>Arduino · FastLED</td><td>조명 펌웨어</td></tr>
+      <tr><td><span class="tbd">[three.js 등]</span></td><td><span class="tbd">[용도]</span></td></tr>
+      <tr><td><span class="tbd">[AI 아이데이션 툴]</span></td><td>하드웨어 아이데이션</td></tr>
+    </tbody>
+  </table>
+  <p style="margin-top: var(--s-3)">저장소: <a href="https://github.com/kareroux/dpfinal">github.com/kareroux/dpfinal</a><br>
+     웹사이트: <a href="https://kareroux.github.io/dpfinal/info/">kareroux.github.io/dpfinal/info</a><br>
+     데모: <a href="https://kareroux.github.io/dpfinal/demo/">kareroux.github.io/dpfinal/demo</a></p>
+</section>
+
+<!-- 12. IF student award entry screen (+2) -->
+<section class="rv" id="award">
+  <p class="eyebrow">11 · iF Student Award</p>
+  <h2>iF Student Award 출품</h2>
+  <div class="slot">[iF student award 제출 화면 캡처]</div>
+</section>
+
+</main>
+
+<footer>[제품명] · 26-2 디자인프로토타이핑 기말 · 고려대학교 디자인조형학부 · 이보리, 홍세민</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+<script>
+  // QR to the control program (rubric: mobile QR on the presentation page)
+  try {
+    const q = qrcode(0, 'M');
+    q.addData('https://kareroux.github.io/dpfinal/demo/');
+    q.make();
+    document.getElementById('qr').innerHTML = q.createImgTag(4, 0);
+  } catch (e) { document.getElementById('qr').textContent = 'QR'; }
+
+  // Token doc reads the live CSS variables, so it can never drift from what the page uses
+  const css = getComputedStyle(document.documentElement);
+  const colors = [
+    ['--c-bg', '배경'], ['--c-surface', '카드 면'], ['--c-line', '구분선'],
+    ['--c-ink', '본문'], ['--c-dim', '보조 텍스트'],
+    ['--c-accent', '주 색 · 조명 빛'], ['--c-accent-2', '보조 색 · 조명 앰비언트']
+  ];
+  document.querySelector('#tok-color tbody').innerHTML = colors.map(([t, use]) => {
+    const v = css.getPropertyValue(t).trim();
+    return `<tr><td>${t}</td><td><span class="swatch" style="background:${v}"></span>${v}</td><td>${use}</td></tr>`;
+  }).join('');
+  document.querySelector('#tok-space tbody').innerHTML = ['--s-1','--s-2','--s-3','--s-4','--s-5','--s-6'].map(t => {
+    const v = css.getPropertyValue(t).trim();
+    return `<tr><td>${t}</td><td>${v}</td><td><span style="display:inline-block;height:10px;width:${v};background:var(--c-accent-2);border-radius:2px"></span></td></tr>`;
+  }).join('');
+</script>
+<script type="module">
+  // Hero lamp: runs the same fish code as /demo. Pointer over the window = a hand over the matching sensor.
+  import * as F from '../../../demo/fish.js';
+  const win = document.getElementById('win'), cv = document.getElementById('fishC'), ctx = cv.getContext('2d');
+  const dots = [...document.querySelectorAll('#bowl i')], ro = document.getElementById('roS');
+  const glow = document.createElement('canvas'); glow.width = glow.height = 16;
+  const g = glow.getContext('2d'), img = g.createImageData(16, 16), rgb = new Uint8Array(768);
+  const lift = (r, gg, b) => { const m = Math.max(r, gg, b); if (!m) return [0, 0, 0]; const k = 255 * Math.pow(m / 255, .55) / m; return [r * k, gg * k, b * k].map(Math.round); };
+  let Wc = 0, Hc = 0, hand = null, visible = true, last = performance.now(), lastS = '';
+  function size() { const r = cv.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1); Wc = cv.width = Math.round(r.width * d); Hc = cv.height = Math.round(r.height * d); }
+  addEventListener('resize', size); size();
+  const at = e => { const r = win.getBoundingClientRect(); hand = (e.clientX - r.left) / r.width; };
+  win.addEventListener('pointermove', at); win.addEventListener('pointerdown', at);
+  win.addEventListener('pointerleave', () => hand = null);
+  new IntersectionObserver(es => visible = es[0].isIntersecting).observe(win);
+  F.init((Math.random() * 65535) | 1);
+  function frame(now) {
+    requestAnimationFrame(frame);
+    if (!visible || document.hidden) { last = now; return; }
+    let dt = Math.min(200, Math.round(now - last)); last = now;
+    const s = [0, 1, 2, 3].map(i => hand !== null && Math.abs(hand - (i + .5) / 4) < .16 ? 1 : 0);
+    const key = s.join(' ');
+    if (key !== lastS) { lastS = key; dots.forEach((d, i) => d.classList.toggle('on', !!s[i])); ro.textContent = key; }
+    while (dt > 0) { const st = Math.min(dt, 33); F.sense(s, st); F.update(st); dt -= st; }
+    F.render(rgb);
+    const px = Wc / 16, py = Hc / 16;
+    ctx.globalCompositeOperation = 'source-over'; ctx.filter = 'none'; ctx.globalAlpha = 1;
+    ctx.fillStyle = '#04060b'; ctx.fillRect(0, 0, Wc, Hc);
+    for (let row = 0; row < 16; row++) for (let col = 0; col < 16; col++) {
+      const p = 3 * (row * 16 + col), q = 4 * ((15 - row) * 16 + col), c = lift(rgb[p], rgb[p + 1], rgb[p + 2]);
+      img.data[q] = c[0]; img.data[q + 1] = c[1]; img.data[q + 2] = c[2]; img.data[q + 3] = 255;
+    }
+    g.putImageData(img, 0, 0);
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.filter = `blur(${px * .9}px)`; ctx.globalAlpha = .6; ctx.drawImage(glow, 0, 0, Wc, Hc);
+    ctx.filter = `blur(${px * .22}px)`; ctx.globalAlpha = 1;
+    for (let row = 0; row < 16; row++) for (let col = 0; col < 16; col++) {
+      const q = 4 * (row * 16 + col);
+      ctx.fillStyle = `rgb(${img.data[q]},${img.data[q + 1]},${img.data[q + 2]})`;
+      ctx.beginPath(); ctx.arc((col + .5) * px, (row + .5) * py, px * .3, 0, 7); ctx.fill();
+    }
+  }
+  requestAnimationFrame(frame);
+</script>
+<script>
+  // Reveal sections as they come in, and mark the current section in the nav
+  (function () {
+    const secs = [...document.querySelectorAll('section.rv')];
+    if (!('IntersectionObserver' in window)) { secs.forEach(s => s.classList.add('in')); return; }
+    const links = new Map([...document.querySelectorAll('nav a[href^="#"]')].map(a => [a.getAttribute('href').slice(1), a]));
+    const io = new IntersectionObserver(es => es.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('in');
+        links.forEach(a => a.classList.remove('on')); const a = links.get(e.target.id); if (a) a.classList.add('on'); }
+    }), { rootMargin: '0px 0px -35% 0px' });
+    secs.forEach(s => io.observe(s));
+  })();
+</script>
+<script src="../switch.js"></script>
+</body>
+</html>
