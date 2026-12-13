@@ -248,6 +248,7 @@ export function createAquarium(ctx) {
     vel: new THREE.Vector3(), wander: new THREE.Vector3(), q: new THREE.Quaternion(),
     off: new THREE.Vector3((Math.random() - 0.5) * 1.8, (Math.random() - 0.4) * 1.0, -Math.random() * 0.4),
     cruise: 0.3 + Math.random() * 0.2, len: 0.48 + Math.random() * 0.14, mill: Math.random() * 6.3,
+    yaw: Math.random() * PI * 2, pitch: 0, bank: 0, speed: 0.3, e: new THREE.Euler(),
   }));
   const newWander = (f) => f.wander.set((Math.random() - 0.5) * 2 * (CX + 0.6), BY0 + Math.random() * 3.2, -1.8 - Math.random() * 5);
   fishes.forEach(newWander);
@@ -316,44 +317,56 @@ export function createAquarium(ctx) {
       const gathering = n > 0;
       const scattering = !gathering && hadTarget && t - lastSeen < 1.1;
 
+      // Each fish swims forward along its own heading and can only turn so fast, banking into the turn,
+      // so it changes direction in an arc instead of spinning on the spot.
       for (const f of fishes) {
-        let max = f.cruise, rate = 1.2;
+        let speed = f.cruise, turn = 1.3;
         if (gathering) {
-          des.copy(target).add(f.off).sub(f.pos);
-          const d = des.length();
-          max = 1.5 * Math.min(1, d / 0.5); rate = 3.0;
-          if (d < 0.6) { des.x += Math.sin(t * 0.7 + f.mill) * 0.5; des.z += Math.cos(t * 0.5 + f.mill) * 0.12; max = Math.max(max, 0.35); }
+          // come to the glass above the hand, then circle slowly there
+          push.copy(target).add(f.off).sub(f.pos);
+          const d = push.length();
+          if (d > 0.7) { des.copy(push); speed = 1.2; turn = 2.0; }
+          else { des.set(-push.z, 0, push.x).multiplyScalar(f.mill > 3.14 ? 1 : -1).addScaledVector(push, 1.2); speed = 0.32; turn = 1.6; }
         } else if (scattering) {
           des.copy(f.pos).sub(target); des.y += 0.3; des.z -= 0.8;
-          max = 2.4; rate = 4;
+          speed = 2.2; turn = 3.2;
         } else {
-          if (f.pos.distanceTo(f.wander) < 0.4 || Math.random() < dt * 0.1) newWander(f);
+          if (f.pos.distanceTo(f.wander) < 0.6 || Math.random() < dt * 0.08) newWander(f);
           des.copy(f.wander).sub(f.pos);
         }
-        if (des.lengthSq() > 1e-8) des.setLength(max); else des.set(0, 0, 0);
+        if (des.lengthSq() < 1e-8) des.set(Math.sin(f.yaw), 0, Math.cos(f.yaw));
+        des.normalize();
         for (const o of fishes) {
           if (o === f) continue;
           push.copy(f.pos).sub(o.pos);
           const d = push.length();
-          if (d < 0.5 && d > 1e-5) des.addScaledVector(push, (0.5 - d) * 4 / d);
+          if (d < 0.55 && d > 1e-5) des.addScaledVector(push, (0.55 - d) * 2.5 / d);
         }
-        const zf = zFront(f.pos.x) - 0.35;
-        if (f.pos.x > BX) des.x -= 0.6; if (f.pos.x < -BX) des.x += 0.6;
-        if (f.pos.y > BY1) des.y -= 0.5; if (f.pos.y < BY0) des.y += 0.5;
-        if (f.pos.z > zf) des.z -= 0.8; if (f.pos.z < BZ0) des.z += 0.5;
-        const hzD = Math.hypot(des.x, des.z);
-        des.y = THREE.MathUtils.clamp(des.y, -0.45 * hzD - 0.1, 0.45 * hzD + 0.1);
-        f.vel.lerp(des, 1 - Math.exp(-dt * rate));
+        const zf = zFront(f.pos.x) - 0.45;
+        if (f.pos.x > BX) des.x -= 1.2; if (f.pos.x < -BX) des.x += 1.2;
+        if (f.pos.y > BY1) des.y -= 0.8; if (f.pos.y < BY0) des.y += 0.8;
+        if (f.pos.z > zf) des.z -= 1.5; if (f.pos.z < BZ0) des.z += 1.0;
+
+        // steer heading toward the wanted direction at a limited rate
+        const wantYaw = Math.atan2(des.x, des.z);
+        const wantPitch = THREE.MathUtils.clamp(Math.atan2(des.y, Math.hypot(des.x, des.z)), -0.45, 0.45);
+        let dy = wantYaw - f.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy));
+        const yawStep = THREE.MathUtils.clamp(dy, -turn * dt, turn * dt);
+        f.yaw += yawStep;
+        f.pitch += (wantPitch - f.pitch) * (1 - Math.exp(-dt * 2));
+        f.bank += (-(yawStep / Math.max(dt, 1e-3)) * 0.25 - f.bank) * (1 - Math.exp(-dt * 4));
+        // slow down a little in tight turns, like a real fish
+        const target_speed = speed * (1 - Math.min(0.5, Math.abs(dy) * 0.25));
+        f.speed += (target_speed - f.speed) * (1 - Math.exp(-dt * 1.8));
+
+        const cp = Math.cos(f.pitch);
+        f.vel.set(Math.sin(f.yaw) * cp, Math.sin(f.pitch), Math.cos(f.yaw) * cp).multiplyScalar(f.speed);
         f.pos.addScaledVector(f.vel, dt);
-        f.pos.x = THREE.MathUtils.clamp(f.pos.x, -BX - 0.1, BX + 0.1);
-        f.pos.y = THREE.MathUtils.clamp(f.pos.y, BY0 - 0.1, BY1 + 0.1);
-        f.pos.z = THREE.MathUtils.clamp(f.pos.z, BZ0 - 0.1, zf + 0.15);
-        const hz = Math.hypot(f.vel.x, f.vel.z);
-        if (hz > 0.01) {
-          dummy.position.copy(f.pos);
-          dummy.lookAt(f.pos.x + f.vel.x, f.pos.y + THREE.MathUtils.clamp(f.vel.y, -0.35 * hz, 0.35 * hz), f.pos.z + f.vel.z);
-          f.q.slerp(dummy.quaternion, 1 - Math.exp(-dt * 4));
-        }
+        f.pos.x = THREE.MathUtils.clamp(f.pos.x, -BX - 0.3, BX + 0.3);
+        f.pos.y = THREE.MathUtils.clamp(f.pos.y, BY0 - 0.2, BY1 + 0.2);
+        f.pos.z = THREE.MathUtils.clamp(f.pos.z, BZ0 - 0.3, zf + 0.25);
+        f.e.set(-f.pitch, f.yaw, f.bank, 'YXZ');
+        f.q.setFromEuler(f.e);
       }
       if (heroes) {
         fishes.forEach((f, i) => heroes.setMatrixAt(i, m4.compose(f.pos, f.q, sc.setScalar(f.len))));
