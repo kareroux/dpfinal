@@ -4,7 +4,8 @@
    To add a version: snapshot its files into /info/v/<n>/ and add a row to VERSIONS. */
 (() => {
   const VERSIONS = [
-    { id: '10', path: '', date: '12/13', label: '해저마을 야간 경비 홈페이지 (현재)' },
+    { id: '11', path: '', date: '12/14', label: '폐장 후 아쿠아리움 홈페이지 (현재)' },
+    { id: '10', path: 'v/10/', date: '12/13', label: '해저마을 야간 경비 홈페이지' },
     { id: '9', path: 'v/9/', date: '12/13', label: '만지면 반응하는 사본 · 모바일' },
     { id: '8', path: 'v/8/', date: '12/13', label: '캐시된 지역방송 홈페이지' },
     { id: '7', path: 'v/7/', date: '12/13', label: '홈페이지 틀 + 적은 글' },
