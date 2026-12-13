@@ -5,6 +5,7 @@
 // they gather at the glass above the hand, and scatter for 1.1 s when it leaves.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { Reflector } from 'three/addons/objects/Reflector.js';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import * as X from './tex.js?v=3';
 import { box, mesh, newScene, cctvCam } from './rooms.js?v=3';
@@ -28,7 +29,7 @@ function seg(x1, z1, x2, z2, y0, y1, m) {
 }
 
 function rockGeo(r, seed) {
-  const g = new THREE.SphereGeometry(r, 14, 9);          // low-poly, as the console could afford
+  const g = new THREE.SphereGeometry(r, 72, 40);
   const p = g.attributes.position, v = new THREE.Vector3();
   for (let i = 0; i < p.count; i++) {
     v.fromBufferAttribute(p, i).normalize();
@@ -42,56 +43,23 @@ function rockGeo(r, seed) {
 
 
 
-// real photo-scanned surfaces (Poly Haven, CC0), loaded from their CDN and shrunk to PS1 size:
-// small textures, nearest-neighbour, no mipmaps, no normal or roughness maps
+// real photo-scanned surfaces (Poly Haven, CC0), loaded from their CDN
 const PH = (n, m) => `https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/${n}/${n}_${m}_1k.jpg`;
-const TEXSZ = 128;
+const texLoader = new THREE.TextureLoader();
 const phCache = new Map();
-function crunch(t) {
-  t.magFilter = t.minFilter = THREE.NearestFilter; t.generateMipmaps = false;
-  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace;
-  return t;
-}
-function psTex(name) {
-  if (!phCache.has(name)) {
-    const c = document.createElement('canvas'); c.width = c.height = TEXSZ;
-    const t = crunch(new THREE.CanvasTexture(c));
-    const img = new Image(); img.crossOrigin = 'anonymous';
-    img.onload = () => { c.getContext('2d').drawImage(img, 0, 0, TEXSZ, TEXSZ); t.needsUpdate = true; };
-    img.src = PH(name, 'diff');
-    phCache.set(name, t);
-  }
-  return phCache.get(name);
-}
 function photo(name, rx, ry, o = {}) {
-  const map = psTex(name).clone(); map.repeat.set(rx, ry);    // shares the canvas; updates when the image arrives
-  delete o.normalScale;
-  return new THREE.MeshStandardMaterial({ map, roughness: 1, metalness: 0, ...o });
-}
-
-// PS1 rasteriser habits on any built-in material: vertices snap to a coarse screen grid (the wobble),
-// and textures are interpolated in screen space, not perspective-correct (the warp).
-const SNAP = { value: new THREE.Vector2(160, 120) };
-function ps1(m) {
-  if (!m || m.isShaderMaterial || m.userData.ps1) return;
-  m.userData.ps1 = true;
-  const prev = m.onBeforeCompile, prevKey = m.customProgramCacheKey;
-  m.onBeforeCompile = (sh, r) => {
-    if (prev) prev.call(m, sh, r);
-    sh.uniforms.uSnap = SNAP;
-    sh.vertexShader = 'uniform vec2 uSnap;\nvarying float vPsW;\n' + sh.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
-      gl_Position.xy = floor(gl_Position.xy / gl_Position.w * uSnap + 0.5) / uSnap * gl_Position.w;
-      vPsW = gl_Position.w;
-      #ifdef USE_MAP
-      vMapUv *= gl_Position.w;
-      #endif`);
-    sh.fragmentShader = 'varying float vPsW;\n' + sh.fragmentShader.replace('#include <map_fragment>', `#ifdef USE_MAP
-      vec4 sampledDiffuseColor = texture2D( map, vMapUv / vPsW );
-      diffuseColor *= sampledDiffuseColor;
-      #endif`);
+  const load = (m, srgb) => {
+    const key = name + m;
+    if (!phCache.has(key)) {
+      const t = texLoader.load(PH(name, m));
+      t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8;
+      if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+      phCache.set(key, t);
+    }
+    const c = phCache.get(key).clone(); c.repeat.set(rx, ry);   // shares the image; updates when it arrives
+    return c;
   };
-  m.customProgramCacheKey = () => (prevKey ? prevKey.call(m) : '') + 'ps1';
-  m.needsUpdate = true;
+  return new THREE.MeshStandardMaterial({ map: load('diff', true), normalMap: load('nor_gl', false), roughnessMap: load('rough', false), ...o });
 }
 
 // clean surfaces: flat colour with seams, no noise
@@ -139,14 +107,17 @@ function wag(m, uTime, amp, freq) {
 }
 
 export function createAquarium(ctx) {
-  const s = newScene(ctx, 0x0a1c86, 0.045, 0.05);
+  const s = newScene(ctx, 0x2a8fb0, 0.028, 0.25);
 
   // ── the hall ────────────────────────────────────────────
   const navy = (c, r = 0.85) => new THREE.MeshStandardMaterial({ color: c, roughness: r });
-  const floorM = photo('concrete_floor_worn_001', 4, 3, { color: 0x3a4a9a, roughness: 0.6, normalScale: new THREE.Vector2(0.6, 0.6) });
+  const floorM = photo('concrete_floor_worn_001', 4, 3, { color: 0xa8c8d4, roughness: 0.5, normalScale: new THREE.Vector2(0.5, 0.5), transparent: true, opacity: 0.7 });
   const fl = mesh(new THREE.PlaneGeometry(RW * 2, RD - SZ), floorM, 0, 0, (RD + SZ) / 2, { cast: false });
-  fl.rotation.x = -PI / 2; s.add(fl);
-  const wallM = photo('plastered_wall_04', 2, 2, { color: 0x2a3a9a }), darkM = photo('plastered_wall_04', 4, 2, { color: 0x141c60 }), trimM = navy(0x070b26, 0.5);
+  fl.rotation.x = -PI / 2; fl.position.y = 0.004; s.add(fl);
+  // a real mirror under the semi-transparent floor: the tank's glow reflects in the polished concrete
+  const refl = new Reflector(new THREE.PlaneGeometry(RW * 2, RD - SZ), { textureWidth: 1024, textureHeight: 1024, color: 0x8fa8b4, clipBias: 0.003 });
+  refl.rotation.x = -PI / 2; refl.position.set(0, 0, (RD + SZ) / 2); s.add(refl);
+  const wallM = photo('plastered_wall_04', 2, 2, { color: 0x8fb8c4 }), darkM = photo('plastered_wall_04', 4, 2, { color: 0x5a8494 }), trimM = navy(0xc4d6dc, 0.45);
   s.add(seg(-RW, SZ, -SX, SZ, 0, CEIL, wallM), seg(SX, SZ, RW, SZ, 0, CEIL, wallM));
   s.add(seg(-RW, RD, -RW, SZ, 0, CEIL, wallM), seg(RW, SZ, RW, RD, 0, CEIL, wallM), seg(RW, RD, -RW, RD, 0, CEIL, darkM));
   const ceil = mesh(new THREE.PlaneGeometry(RW * 2, RD - SZ), darkM, 0, CEIL, (RD + SZ) / 2, { cast: false });
@@ -159,10 +130,10 @@ export function createAquarium(ctx) {
   ]);
   const platG = new THREE.ExtrudeGeometry(platShape, { depth: PLAT, bevelEnabled: false });
   platG.rotateX(-PI / 2);
-  const platM = photo('painted_concrete', 1, 1, { color: 0x5a6ac8 });
+  const platM = photo('concrete_floor_worn_001', 1, 1, { color: 0xc8dce2 });
   { const uv = platG.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 0.4, uv.getY(i) * 0.4); }
   s.add(mesh(platG, platM, 0, 0, 0, { cast: false }));
-  const poolM = new THREE.MeshBasicMaterial({ map: pool(), color: 0x6f88e0, transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false });
+  const poolM = new THREE.MeshBasicMaterial({ map: pool(), color: 0xbfeeff, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false });
   for (const [x, z, w, d, r] of [[-2.3, 0.45, 2.3, 1.5, 0.1], [0, 0.35, 2.4, 1.5, -0.05], [2.3, 0.45, 2.3, 1.5, -0.1], [-3.9, -0.6, 1.4, 1.0, 0.7], [3.9, -0.6, 1.4, 1.0, -0.7]]) {
     const o = mesh(new THREE.PlaneGeometry(w, d), poolM, x, PLAT + 0.006, z, { cast: false, receive: false });
     o.rotation.set(-PI / 2, 0, r); s.add(o);
@@ -204,18 +175,18 @@ export function createAquarium(ctx) {
   }
   for (const [x, z] of [[-SX, SZ], [-CX, -1], [CX, -1], [SX, SZ]]) s.add(box(0.06, TOP - PLAT, 0.06, trimM, x, (TOP + PLAT) / 2, z, { cast: false }));
   // the tank's side walls run back and disappear into the water
-  const tankWallM = photo('rock_boulder_dry', 8, 2, { color: 0x1c2c90 });
+  const tankWallM = photo('rock_boulder_dry', 8, 2, { color: 0x4a9ab8 });
   s.add(seg(-SX, -40, -SX, SZ, PLAT, TOP, tankWallM), seg(SX, SZ, SX, -40, PLAT, TOP, tankWallM));
 
   // far backdrop: the water's own glow, brighter up where the light comes in
-  s.add(mesh(new THREE.PlaneGeometry(90, 50), new THREE.MeshBasicMaterial({ map: X.vGradient('aqdeep', '#1d8fd8', '#0a1c86'), fog: false }), 0, 12, -42, { cast: false, receive: false }));
+  s.add(mesh(new THREE.PlaneGeometry(90, 50), new THREE.MeshBasicMaterial({ map: X.vGradient('aqairy', '#9cecf0', '#1f86b8'), fog: false }), 0, 12, -42, { cast: false, receive: false }));
 
   // sand that fades into the blue, a few dark rocks low down
   const sg = new THREE.PlaneGeometry(SX * 2, 40, 60, 120);
   sg.rotateX(-PI / 2);
   { const p = sg.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i); p.setY(i, Math.sin(x * 1.8 + Math.sin(z * 0.6) * 2) * 0.03 + Math.sin(x * 0.5 - z * 0.7) * 0.14); } sg.computeVertexNormals(); }
-  s.add(mesh(sg, photo('aerial_beach_01', 4, 16, { color: 0x8a96d8 }), 0, PLAT, -21, { cast: false }));
-  const rockM = photo('rock_boulder_dry', 2, 1, { color: 0x4a5aa8, normalScale: new THREE.Vector2(1.4, 1.4) });
+  s.add(mesh(sg, photo('coast_sand_01', 6, 24, { color: 0xdce8ea }), 0, PLAT, -21, { cast: false }));
+  const rockM = photo('rock_boulder_dry', 2, 1, { color: 0x6a8894, normalScale: new THREE.Vector2(1.4, 1.4) });
   for (const [x, z, r, sd] of [[-2.9, -4.2, 1.0, 1], [-1.8, -3.4, 0.55, 2], [0.2, -6.5, 1.3, 3], [1.1, -4.0, 0.45, 4], [3.1, -5.2, 1.1, 5], [2.2, -3.2, 0.4, 6], [-3.6, -9, 1.6, 7], [3.4, -11, 1.8, 8]]) {
     const rk = mesh(rockGeo(r, sd), rockM, x, PLAT + 0.02, z);
     rk.rotation.y = sd; s.add(rk);
@@ -240,33 +211,33 @@ export function createAquarium(ctx) {
   const camPos = new THREE.Vector3(0.55, 1.05, 4.8);
   const shafts = [];
   for (const [x, z, w, tilt, ph] of [[-0.3, -3.0, 3.2, 0.04, 0], [0.8, -5.5, 3.0, 0.08, 1.7], [-1.6, -7.5, 3.5, 0.05, 3.1], [1.9, -9.5, 3.4, 0.1, 4.4], [0.2, -13, 5, 0.06, 5.2]]) {
-    const m = new THREE.MeshBasicMaterial({ map: shaftTex, color: 0x2fe0d8, transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, side: THREE.DoubleSide });
+    const m = new THREE.MeshBasicMaterial({ map: shaftTex, color: 0xd8fbff, transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, side: THREE.DoubleSide });
     const o = mesh(new THREE.PlaneGeometry(w, 8), m, x, 5.6, z, { cast: false, receive: false });
     o.rotation.y = Math.atan2(camPos.x - x, camPos.z - z); o.rotation.z = tilt;
     shafts.push({ m, ph }); s.add(o);
   }
 
   // fine particles drifting in the water
-  const SNOW = 140, snowP = new Float32Array(SNOW * 3);
+  const SNOW = 500, snowP = new Float32Array(SNOW * 3);
   for (let i = 0; i < SNOW; i++) snowP.set([(Math.random() - 0.5) * SX * 2, PLAT + Math.random() * 6, -1.3 - Math.random() * 12], i * 3);
   const snowG = new THREE.BufferGeometry(); snowG.setAttribute('position', new THREE.BufferAttribute(snowP, 3));
   const snow = new THREE.Points(snowG, new THREE.PointsMaterial({ color: 0xa8c8ff, size: 0.012, transparent: true, opacity: 0.3, depthWrite: false }));
   snow.frustumCulled = false; s.add(snow);
 
   // ── light ───────────────────────────────────────────────
-  const sun = new THREE.SpotLight(0x8fe6ff, 2.0, 0, 0.55, 0.7, 0);
+  const sun = new THREE.SpotLight(0xe6fbff, 3.2, 0, 0.55, 0.7, 0);
   sun.position.set(0.5, 18, -5); sun.target.position.set(0, 0, -4.5);
   sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0004; sun.shadow.camera.near = 8; sun.shadow.camera.far = 24;
   s.add(sun, sun.target);
-  const out = new THREE.RectAreaLight(0x3a5cff, 3.2, CX * 2, 5);
+  const out = new THREE.RectAreaLight(0x7fdcff, 7, CX * 2, 5);
   out.position.set(0, PLAT + 2.5, -0.95); out.lookAt(0, PLAT + 2.5, 5); s.add(out);
   // ceiling spots: soft pools of light on the platform
   for (const x of [-2.3, 0, 2.3]) {
-    const sp = new THREE.SpotLight(0xa8bcff, 2.6, 0, 0.2, 0.9, 0);
+    const sp = new THREE.SpotLight(0xeefaff, 3.5, 0, 0.2, 0.9, 0);
     sp.position.set(x, CEIL - 0.05, 0.4); sp.target.position.set(x * 1.1, 0, 0.2);
     s.add(sp, sp.target);
   }
-  s.add(new THREE.HemisphereLight(0x3050d0, 0x060a28, 0.9));
+  s.add(new THREE.HemisphereLight(0xaee6f0, 0x1a3a48, 1.5));
 
   // ── fish (added once the model arrives) ────────────────
   const uTime = { value: 0 };
@@ -308,29 +279,18 @@ export function createAquarium(ctx) {
     geo.scale(1 / L, 1 / L, 1 / L);
 
     const base = src.material;
-    let fishTex = null;
-    if (base.map && base.map.image) {
-      const c = document.createElement('canvas'); c.width = c.height = 128;
-      c.getContext('2d').drawImage(base.map.image, 0, 0, 128, 128);
-      fishTex = crunch(new THREE.CanvasTexture(c)); fishTex.flipY = base.map.flipY;
-      fishTex.wrapS = fishTex.wrapT = THREE.ClampToEdgeWrapping;
-    }
     const mk = (count, tweak, amp, freq) => {
       const m = wag(base.clone(), uTime, amp, freq);
       m.transparent = false; m.opacity = 1; m.alphaTest = 0; m.depthWrite = true; m.alphaMap = null;
-      m.normalMap = null; m.roughnessMap = null; m.metalnessMap = null; m.metalness = 0; m.roughness = 1;
-      if (fishTex) { m.map = fishTex; }
       tweak(m);
       const g = geo.clone();
       g.setAttribute('aPh', new THREE.InstancedBufferAttribute(new Float32Array(count).map(() => Math.random() * 6.3), 1));
-      if (m.emissiveMap) m.emissiveMap = m.map;
-      ps1(m);
       const im = new THREE.InstancedMesh(g, m, count);
       im.castShadow = true; im.frustumCulled = false;
       s.add(im);
       return im;
     };
-    heroes = mk(FISH, (m) => { m.color = new THREE.Color(1.0, 0.55, 0.12); m.emissive = new THREE.Color(0xff6a00); m.emissiveMap = m.map; m.emissiveIntensity = 1.05; }, 0.07, 9);
+    heroes = mk(FISH, (m) => { m.color = new THREE.Color(1.0, 0.55, 0.12); m.emissive = new THREE.Color(0xff6a00); m.emissiveMap = m.map; m.emissiveIntensity = 0.45; }, 0.07, 9);
     school = mk(NB, (m) => { m.color = new THREE.Color(0.75, 0.82, 0.95); m.metalness = 0.35; m.roughness = 0.4; }, 0.08, 15);
     big = mk(cruisers.length, (m) => { m.color = new THREE.Color(0.6, 0.66, 0.78); }, 0.05, 3);
     fishInfo.loaded = true;
@@ -339,12 +299,10 @@ export function createAquarium(ctx) {
   const target = new THREE.Vector3(), des = new THREE.Vector3(), push = new THREE.Vector3(), dummy = new THREE.Object3D(), m4 = new THREE.Matrix4(), sc = new THREE.Vector3(), p = new THREE.Vector3();
   let lastSeen = -99, hadTarget = false;
 
-  s.traverse((o) => { if (o.material) [].concat(o.material).forEach(ps1); });
-
   const camera = cctvCam(60, camPos.toArray(), [0, 2.85, -2.5], { zoom: 57, zoomLook: [0.1, 2.0, -2.0] });
 
   return {
-    scene: s, camera, exposure: 1.05, fishInfo, lowH: 240, clean: 0.55,
+    scene: s, camera, exposure: 1.1, fishInfo, bloom: 0.35, clean: 1,
     update(dt, t, inp, focused) {
       dt = Math.min(dt, 0.05);
       uTime.value = t;
