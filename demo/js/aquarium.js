@@ -28,9 +28,7 @@ function seg(x1, z1, x2, z2, y0, y1, m) {
 }
 
 function rockGeo(r, seed) {
-  let g = new THREE.IcosahedronGeometry(r, 5);
-  g.deleteAttribute('normal'); g.deleteAttribute('uv');
-  g = mergeVertices(g);
+  const g = new THREE.SphereGeometry(r, 72, 40);
   const p = g.attributes.position, v = new THREE.Vector3();
   for (let i = 0; i < p.count; i++) {
     v.fromBufferAttribute(p, i).normalize();
@@ -42,6 +40,26 @@ function rockGeo(r, seed) {
   return g;
 }
 
+
+
+// real photo-scanned surfaces (Poly Haven, CC0), loaded from their CDN
+const PH = (n, m) => `https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/${n}/${n}_${m}_1k.jpg`;
+const texLoader = new THREE.TextureLoader();
+const phCache = new Map();
+function photo(name, rx, ry, o = {}) {
+  const load = (m, srgb) => {
+    const key = name + m;
+    if (!phCache.has(key)) {
+      const t = texLoader.load(PH(name, m));
+      t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8;
+      if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+      phCache.set(key, t);
+    }
+    const c = phCache.get(key).clone(); c.repeat.set(rx, ry);   // shares the image; updates when it arrives
+    return c;
+  };
+  return new THREE.MeshStandardMaterial({ map: load('diff', true), normalMap: load('nor_gl', false), roughnessMap: load('rough', false), ...o });
+}
 
 // clean surfaces: flat colour with seams, no noise
 const seams = (key, base, line, cols, rows, size = 256) => X.canvasTex(key, size, size, (g, w, h) => {
@@ -88,14 +106,14 @@ function wag(m, uTime, amp, freq) {
 }
 
 export function createAquarium(ctx) {
-  const s = newScene(ctx, 0x1634c4, 0.038, 0.05);
+  const s = newScene(ctx, 0x0a1c86, 0.045, 0.05);
 
   // ── the hall ────────────────────────────────────────────
   const navy = (c, r = 0.85) => new THREE.MeshStandardMaterial({ color: c, roughness: r });
-  const floorM = new THREE.MeshStandardMaterial({ map: X.rep(seams('aqtile', '#1a2470', '#121a58', 2, 2), 7, 5), roughness: 0.35 });
+  const floorM = photo('concrete_floor_worn_001', 4, 3, { color: 0x3a4a9a, roughness: 0.6, normalScale: new THREE.Vector2(0.6, 0.6) });
   const fl = mesh(new THREE.PlaneGeometry(RW * 2, RD - SZ), floorM, 0, 0, (RD + SZ) / 2, { cast: false });
   fl.rotation.x = -PI / 2; s.add(fl);
-  const wallM = new THREE.MeshStandardMaterial({ map: X.rep(seams('aqpanelwall', '#1c2a8c', '#16217a', 1, 3), 3, 2), roughness: 0.8 }), darkM = navy(0x0c1460), trimM = navy(0x0a1050, 0.5);
+  const wallM = photo('plastered_wall_04', 2, 2, { color: 0x2a3a9a }), darkM = photo('plastered_wall_04', 4, 2, { color: 0x141c60 }), trimM = navy(0x070b26, 0.5);
   s.add(seg(-RW, SZ, -SX, SZ, 0, CEIL, wallM), seg(SX, SZ, RW, SZ, 0, CEIL, wallM));
   s.add(seg(-RW, RD, -RW, SZ, 0, CEIL, wallM), seg(RW, SZ, RW, RD, 0, CEIL, wallM), seg(RW, RD, -RW, RD, 0, CEIL, darkM));
   const ceil = mesh(new THREE.PlaneGeometry(RW * 2, RD - SZ), darkM, 0, CEIL, (RD + SZ) / 2, { cast: false });
@@ -108,8 +126,10 @@ export function createAquarium(ctx) {
   ]);
   const platG = new THREE.ExtrudeGeometry(platShape, { depth: PLAT, bevelEnabled: false });
   platG.rotateX(-PI / 2);
-  s.add(mesh(platG, new THREE.MeshStandardMaterial({ color: 0x4658c8, roughness: 0.7 }), 0, 0, 0, { cast: false }));
-  const poolM = new THREE.MeshBasicMaterial({ map: pool(), color: 0x8fa8ff, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false });
+  const platM = photo('painted_concrete', 1, 1, { color: 0x5a6ac8 });
+  { const uv = platG.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 0.4, uv.getY(i) * 0.4); }
+  s.add(mesh(platG, platM, 0, 0, 0, { cast: false }));
+  const poolM = new THREE.MeshBasicMaterial({ map: pool(), color: 0x6f88e0, transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false });
   for (const [x, z, w, d, r] of [[-2.3, 0.45, 2.3, 1.5, 0.1], [0, 0.35, 2.4, 1.5, -0.05], [2.3, 0.45, 2.3, 1.5, -0.1], [-3.9, -0.6, 1.4, 1.0, 0.7], [3.9, -0.6, 1.4, 1.0, -0.7]]) {
     const o = mesh(new THREE.PlaneGeometry(w, d), poolM, x, PLAT + 0.006, z, { cast: false, receive: false });
     o.rotation.set(-PI / 2, 0, r); s.add(o);
@@ -147,22 +167,22 @@ export function createAquarium(ctx) {
   for (const [a, b, c, d] of panes) {
     s.add(seg(a, b, c, d, PLAT, TOP, glassM));
     s.add(seg(a, b, c, d, PLAT, PLAT + 0.05, trimM));
-    s.add(seg(a, b + 0.002, c, d + 0.002, PLAT + 0.05, PLAT + 0.09, new THREE.MeshBasicMaterial({ color: 0x7fe6ff })));
+    s.add(seg(a, b + 0.002, c, d + 0.002, PLAT + 0.05, PLAT + 0.09, new THREE.MeshBasicMaterial({ color: 0x2f8ac0 })));
   }
   for (const [x, z] of [[-SX, SZ], [-CX, -1], [CX, -1], [SX, SZ]]) s.add(box(0.06, TOP - PLAT, 0.06, trimM, x, (TOP + PLAT) / 2, z, { cast: false }));
   // the tank's side walls run back and disappear into the water
-  const tankWallM = navy(0x1a30b0, 1);
+  const tankWallM = photo('rock_boulder_dry', 8, 2, { color: 0x1c2c90 });
   s.add(seg(-SX, -40, -SX, SZ, PLAT, TOP, tankWallM), seg(SX, SZ, SX, -40, PLAT, TOP, tankWallM));
 
   // far backdrop: the water's own glow, brighter up where the light comes in
-  s.add(mesh(new THREE.PlaneGeometry(90, 50), new THREE.MeshBasicMaterial({ map: X.vGradient('aqdeep2', '#2aa8e8', '#1634c4'), fog: false }), 0, 12, -42, { cast: false, receive: false }));
+  s.add(mesh(new THREE.PlaneGeometry(90, 50), new THREE.MeshBasicMaterial({ map: X.vGradient('aqdeep', '#1d8fd8', '#0a1c86'), fog: false }), 0, 12, -42, { cast: false, receive: false }));
 
   // sand that fades into the blue, a few dark rocks low down
   const sg = new THREE.PlaneGeometry(SX * 2, 40, 60, 120);
   sg.rotateX(-PI / 2);
   { const p = sg.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i); p.setY(i, Math.sin(x * 1.8 + Math.sin(z * 0.6) * 2) * 0.03 + Math.sin(x * 0.5 - z * 0.7) * 0.14); } sg.computeVertexNormals(); }
-  s.add(mesh(sg, new THREE.MeshStandardMaterial({ color: 0x7a86d8, roughness: 1 }), 0, PLAT, -21, { cast: false }));
-  const rockM = new THREE.MeshStandardMaterial({ color: 0x18226a, roughness: 0.95 });
+  s.add(mesh(sg, photo('aerial_beach_01', 4, 16, { color: 0x8a96d8 }), 0, PLAT, -21, { cast: false }));
+  const rockM = photo('rock_boulder_dry', 2, 1, { color: 0x4a5aa8, normalScale: new THREE.Vector2(1.4, 1.4) });
   for (const [x, z, r, sd] of [[-2.9, -4.2, 1.0, 1], [-1.8, -3.4, 0.55, 2], [0.2, -6.5, 1.3, 3], [1.1, -4.0, 0.45, 4], [3.1, -5.2, 1.1, 5], [2.2, -3.2, 0.4, 6], [-3.6, -9, 1.6, 7], [3.4, -11, 1.8, 8]]) {
     const rk = mesh(rockGeo(r, sd), rockM, x, PLAT + 0.02, z);
     rk.rotation.y = sd; s.add(rk);
@@ -187,7 +207,7 @@ export function createAquarium(ctx) {
   const camPos = new THREE.Vector3(0.55, 1.05, 4.8);
   const shafts = [];
   for (const [x, z, w, tilt, ph] of [[-0.3, -3.0, 3.2, 0.04, 0], [0.8, -5.5, 3.0, 0.08, 1.7], [-1.6, -7.5, 3.5, 0.05, 3.1], [1.9, -9.5, 3.4, 0.1, 4.4], [0.2, -13, 5, 0.06, 5.2]]) {
-    const m = new THREE.MeshBasicMaterial({ map: shaftTex, color: 0x3ff6e6, transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, side: THREE.DoubleSide });
+    const m = new THREE.MeshBasicMaterial({ map: shaftTex, color: 0x2fe0d8, transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, side: THREE.DoubleSide });
     const o = mesh(new THREE.PlaneGeometry(w, 8), m, x, 5.6, z, { cast: false, receive: false });
     o.rotation.y = Math.atan2(camPos.x - x, camPos.z - z); o.rotation.z = tilt;
     shafts.push({ m, ph }); s.add(o);
@@ -197,7 +217,7 @@ export function createAquarium(ctx) {
   const SNOW = 500, snowP = new Float32Array(SNOW * 3);
   for (let i = 0; i < SNOW; i++) snowP.set([(Math.random() - 0.5) * SX * 2, PLAT + Math.random() * 6, -1.3 - Math.random() * 12], i * 3);
   const snowG = new THREE.BufferGeometry(); snowG.setAttribute('position', new THREE.BufferAttribute(snowP, 3));
-  const snow = new THREE.Points(snowG, new THREE.PointsMaterial({ color: 0xa8c8ff, size: 0.01, transparent: true, opacity: 0.18, depthWrite: false }));
+  const snow = new THREE.Points(snowG, new THREE.PointsMaterial({ color: 0xa8c8ff, size: 0.012, transparent: true, opacity: 0.3, depthWrite: false }));
   snow.frustumCulled = false; s.add(snow);
 
   // ── light ───────────────────────────────────────────────
@@ -266,7 +286,7 @@ export function createAquarium(ctx) {
       s.add(im);
       return im;
     };
-    heroes = mk(FISH, (m) => { m.color = new THREE.Color(1.0, 0.55, 0.12); m.emissive = new THREE.Color(0xff6a00); m.emissiveMap = m.map; m.emissiveIntensity = 1.1; m.fog = false; }, 0.07, 9);
+    heroes = mk(FISH, (m) => { m.color = new THREE.Color(1.0, 0.55, 0.12); m.emissive = new THREE.Color(0xff6a00); m.emissiveMap = m.map; m.emissiveIntensity = 0.75; }, 0.07, 9);
     school = mk(NB, (m) => { m.color = new THREE.Color(0.75, 0.82, 0.95); m.metalness = 0.35; m.roughness = 0.4; }, 0.08, 15);
     big = mk(cruisers.length, (m) => { m.color = new THREE.Color(0.6, 0.66, 0.78); }, 0.05, 3);
     fishInfo.loaded = true;
@@ -278,12 +298,12 @@ export function createAquarium(ctx) {
   const camera = cctvCam(60, camPos.toArray(), [0, 2.85, -2.5], { zoom: 57, zoomLook: [0.1, 2.0, -2.0] });
 
   return {
-    scene: s, camera, exposure: 1.1, fishInfo, res: 0.5, bloom: 1, clean: 0.85,
+    scene: s, camera, exposure: 1.05, fishInfo, bloom: 0.5,
     update(dt, t, inp, focused) {
       dt = Math.min(dt, 0.05);
       uTime.value = t;
       causFloor.uniforms.uTime.value = t;
-      shafts.forEach((sh) => { sh.m.opacity = 0.34 + 0.14 * Math.sin(t * 0.4 + sh.ph) + 0.05 * Math.sin(t * 1.3 + sh.ph * 2); });
+      shafts.forEach((sh) => { sh.m.opacity = 0.24 + 0.12 * Math.sin(t * 0.4 + sh.ph) + 0.05 * Math.sin(t * 1.3 + sh.ph * 2); });
 
       // sensors → a point at the centre pane at eye height, left to right seen from the hall
       let sum = 0, n = 0;
