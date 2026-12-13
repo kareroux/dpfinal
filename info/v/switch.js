@@ -37,6 +37,9 @@
   .vsw a[aria-current]{background:#fff;font-weight:700}
   .vsw small{opacity:.6}
   .vsw .n{padding:4px 8px 6px;font-size:11px;color:#444;border-top:1px solid #a0a0a0}
+  .vsw .r{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 8px;border-top:1px solid #a0a0a0}
+  .vsw .r button{all:unset;cursor:pointer;padding:3px 10px;background:#d4d0c8;border:2px solid;border-color:#fff #404040 #404040 #fff}
+  .vsw .r button:active{border-color:#404040 #fff #fff #404040}
   .vsw[hidden]{display:none}`;
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
@@ -47,12 +50,19 @@
     <div class="p" id="vsw-p" hidden>
       <div class="h"><span>버전 바꾸기</span><button type="button" aria-label="닫기">×</button></div>
       <ul>${VERSIONS.map((v) => `<li><a href="${new URL(v.path, base).href}"${v === cur ? ' aria-current="page"' : ''}><b>v${v.id}</b><span>${v.label}</span><small>${v.date}</small></a></li>`).join('')}</ul>
+      <div class="r"><span>어항·뽑기·방명록 기록</span><button type="button" data-reset>초기화</button></div>
       <div class="n">지난 버전은 비교용으로 남겨 둔 사본입니다.</div>
     </div>`;
   const [btn, panel] = [box.querySelector('button'), box.querySelector('.p')];
   const set = (open) => { panel.hidden = !open; btn.setAttribute('aria-expanded', String(open)); };
   btn.addEventListener('click', () => set(panel.hidden));
   box.querySelector('.h button').addEventListener('click', () => set(false));
+  // reset: clears what the page remembers (lamp off after a breach, gacha pulls, name, guestbook) and reloads
+  box.querySelector('[data-reset]').addEventListener('click', () => {
+    try { Object.keys(localStorage).filter((k) => k.startsWith('b3.')).forEach((k) => localStorage.removeItem(k)); } catch (e) {}
+    try { Object.keys(sessionStorage).filter((k) => k.startsWith('b3.')).forEach((k) => sessionStorage.removeItem(k)); } catch (e) {}
+    const u = new URL(location.href); u.searchParams.delete('b3'); location.replace(u.href);
+  });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') set(false); });
   document.addEventListener('click', (e) => { if (!box.contains(e.target)) set(false); });
   const add = () => document.body.appendChild(box);
