@@ -192,6 +192,50 @@ export function createAquarium(ctx) {
     const rk = mesh(rockGeo(r, sd), rockM, x, PLAT + 0.02, z);
     rk.rotation.y = sd; s.add(rk);
   }
+  // ── plants: tall kelp that sways (Mohabins "Seaweed", CC0) and low coral clumps (MiniPoly "Coral Reef Set", CC0), via poly.pizza
+  const KELP_URL = 'https://static.poly.pizza/4286d87e-1ebd-45d5-9863-cc39d845799a.glb';
+  const CORAL_URL = 'https://static.poly.pizza/82f664e7-bfae-4e17-a85c-c352db1a9b16.glb';
+  const uSway = { value: 0 };
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const plantSpots = (n, front) => Array.from({ length: n }, () => {
+    const side = Math.random() < 0.5 ? -1 : 1;
+    return Math.random() < front ? [side * rnd(1.8, SX - 0.3), rnd(-5.5, -2.3)] : [rnd(-SX + 0.3, SX - 0.3), rnd(-14, -5.5)];
+  });
+  const upright = (g) => { g.computeBoundingBox(); const b = g.boundingBox, c = b.getCenter(new THREE.Vector3()); g.translate(-c.x, -b.min.y, -c.z); g.computeBoundingBox(); const h = g.boundingBox.max.y; g.scale(1 / h, 1 / h, 1 / h); return g; };
+  const placeAll = (geo, mat, spots, size) => {
+    const im = new THREE.InstancedMesh(geo, mat, spots.length); const o = new THREE.Object3D();
+    spots.forEach(([x, z], i) => { const h = size(); o.position.set(x, PLAT - 0.02, z); o.rotation.set(0, Math.random() * PI * 2, 0); o.scale.set(h * rnd(0.8, 1.2), h, h * rnd(0.8, 1.2)); o.updateMatrix(); im.setMatrixAt(i, o.matrix); });
+    im.castShadow = true; im.frustumCulled = false; s.add(im); return im;
+  };
+  const pl = new GLTFLoader();
+  pl.load(KELP_URL, (g) => {
+    g.scene.updateMatrixWorld(true); let src = null; g.scene.traverse((o) => { if (o.isMesh && !src) src = o; }); if (!src) return;
+    const geo = upright(src.geometry.clone().applyMatrix4(src.matrixWorld));
+    const spots = plantSpots(34, 0.45);
+    geo.setAttribute('aPh', new THREE.InstancedBufferAttribute(new Float32Array(spots.length).map(() => Math.random() * 6.3), 1));
+    const m = new THREE.MeshStandardMaterial({ color: 0x7aae4a, roughness: 0.7, side: THREE.DoubleSide, emissive: 0x3a6a20, emissiveIntensity: 0.9 });
+    m.onBeforeCompile = (sh) => {
+      sh.uniforms.uTime = uSway;
+      sh.vertexShader = 'attribute float aPh;\nuniform float uTime;\n' + sh.vertexShader.replace('#include <begin_vertex>',
+        `#include <begin_vertex>
+        float hh = transformed.y * transformed.y;
+        transformed.x += sin(uTime * 0.7 + aPh + transformed.y * 2.2) * 0.22 * hh;
+        transformed.z += cos(uTime * 0.5 + aPh * 1.3 + transformed.y * 1.7) * 0.14 * hh;`);
+    };
+    m.customProgramCacheKey = () => 'kelp';
+    placeAll(geo, m, spots, () => rnd(1.4, 4.6));
+  });
+  pl.load(CORAL_URL, (g) => {
+    g.scene.updateMatrixWorld(true);
+    const grey = new THREE.Color(0x8a9aa0);
+    g.scene.traverse((o) => {
+      if (!o.isMesh) return;
+      const geo = upright(o.geometry.clone().applyMatrix4(o.matrixWorld));
+      const m = o.material.clone(); m.color.lerp(grey, 0.45).multiplyScalar(0.85); m.roughness = 0.8;
+      placeAll(geo, m, plantSpots(4, 0.55), () => rnd(0.35, 0.85));
+    });
+  });
+
   const causFloor = X.causticMaterial(0x6fb8ff, 0.28, 5);
   const cf = mesh(new THREE.PlaneGeometry(SX * 2, 10), causFloor, 0, PLAT + 0.16, -6, { cast: false, receive: false });
   cf.rotation.x = -PI / 2; s.add(cf);
@@ -261,6 +305,15 @@ export function createAquarium(ctx) {
   const cruisers = [{ r: 3.2, rz: 1.8, y: 2.6, c: -7, sp: 0.07, ph: 0, len: 1.6 }, { r: 2.6, rz: 1.4, y: 4.4, c: -8.5, sp: -0.055, ph: 2.5, len: 1.3 }, { r: 3.6, rz: 2.2, y: 1.6, c: -10, sp: 0.045, ph: 4.4, len: 1.9 },
     { r: 4.2, rz: 2.0, y: 6.2, c: -9, sp: -0.05, ph: 1.0, len: 1.5 }, { r: 3.0, rz: 1.6, y: 7.0, c: -6.5, sp: 0.06, ph: 3.6, len: 1.2 }, { r: 4.8, rz: 2.6, y: 5.4, c: -12, sp: 0.035, ph: 5.5, len: 2.1 }];
 
+  // stray fish everywhere: ambient, never react to the sensors
+  const NS = 48;
+  let strayIM = null;
+  const strayGoal = (f) => f.goal.set((Math.random() - 0.5) * 2 * (SX - 0.4), BY0 + Math.random() * 7, -2.6 - Math.random() * 11);
+  const strays = Array.from({ length: NS }, () => {
+    const f = { pos: new THREE.Vector3((Math.random() - 0.5) * 7, BY0 + Math.random() * 7, -2.6 - Math.random() * 11), goal: new THREE.Vector3(),
+      yaw: Math.random() * PI * 2, pitch: 0, bank: 0, speed: 0.4, cruise: 0.35 + Math.random() * 0.5, len: 0.22 + Math.random() * 0.3, q: new THREE.Quaternion(), e: new THREE.Euler() };
+    strayGoal(f); return f;
+  });
   const fishInfo = {};
   new GLTFLoader().load(FISH_URL, (gltf) => {
     let src = null;
@@ -296,6 +349,10 @@ export function createAquarium(ctx) {
     heroes = mk(FISH, (m) => { m.color = new THREE.Color(1.0, 0.55, 0.12); m.emissive = new THREE.Color(0xff6a00); m.emissiveMap = m.map; m.emissiveIntensity = 0.7; }, 0.07, 9);
     school = mk(NB, (m) => { m.color = new THREE.Color(0.75, 0.82, 0.95); m.metalness = 0.35; m.roughness = 0.4; }, 0.08, 15);
     big = mk(cruisers.length, (m) => { m.color = new THREE.Color(0.6, 0.66, 0.78); }, 0.05, 3);
+    strayIM = mk(NS, (m) => { m.color = new THREE.Color(1, 1, 1); m.metalness = 0.1; m.roughness = 0.45; m.emissive = new THREE.Color(0x3a4650); m.emissiveIntensity = 1; }, 0.07, 11);
+    const pal = [0xf2c640, 0xe8eef4, 0xb8c8d8, 0x5a86d8, 0xd8743a, 0x9ad0c0, 0xf0e0b0];
+    strays.forEach((f, i) => strayIM.setColorAt(i, new THREE.Color(pal[i % pal.length])));
+    strayIM.instanceColor.needsUpdate = true;
     fishInfo.loaded = true;
   }, undefined, (e) => { fishInfo.error = String(e); });
 
@@ -445,6 +502,29 @@ export function createAquarium(ctx) {
         big.instanceMatrix.needsUpdate = true;
       }
 
+      uSway.value = t;
+      if (strayIM) {
+        for (let i = 0; i < NS; i++) {
+          const f = strays[i];
+          if (f.pos.distanceTo(f.goal) < 0.8 || Math.random() < dt * 0.05) strayGoal(f);
+          des.copy(f.goal).sub(f.pos);
+          if (f.pos.x > SX - 0.4) des.x -= 3; if (f.pos.x < -SX + 0.4) des.x += 3;
+          if (f.pos.z > zFront(f.pos.x) - 0.5) des.z -= 3;
+          if (f.pos.y < BY0) des.y += 2;
+          const wantYaw = Math.atan2(des.x, des.z), wantPitch = THREE.MathUtils.clamp(Math.atan2(des.y, Math.hypot(des.x, des.z)), -0.4, 0.4);
+          let dy = wantYaw - f.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy));
+          const step = THREE.MathUtils.clamp(dy, -1.1 * dt, 1.1 * dt);
+          f.yaw += step;
+          f.pitch += (wantPitch - f.pitch) * (1 - Math.exp(-dt * 1.5));
+          f.bank += (-(step / Math.max(dt, 1e-3)) * 0.25 - f.bank) * (1 - Math.exp(-dt * 4));
+          f.speed += (f.cruise * (1 - Math.min(0.5, Math.abs(dy) * 0.25)) - f.speed) * (1 - Math.exp(-dt * 1.5));
+          const cp = Math.cos(f.pitch);
+          f.pos.x += Math.sin(f.yaw) * cp * f.speed * dt; f.pos.y += Math.sin(f.pitch) * f.speed * dt; f.pos.z += Math.cos(f.yaw) * cp * f.speed * dt;
+          f.e.set(-f.pitch, f.yaw, f.bank, 'YXZ'); f.q.setFromEuler(f.e);
+          strayIM.setMatrixAt(i, m4.compose(f.pos, f.q, sc.setScalar(f.len)));
+        }
+        strayIM.instanceMatrix.needsUpdate = true;
+      }
       for (const w of swimmers) {
         w.mixer.update(dt);
         w.path(t, p); w.path(t + 0.25, des);
