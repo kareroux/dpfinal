@@ -6,6 +6,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { Reflector } from 'three/addons/objects/Reflector.js';
+import { clone as skClone } from 'three/addons/utils/SkeletonUtils.js';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import * as X from './tex.js?v=3';
 import { box, mesh, newScene, cctvCam } from './rooms.js?v=3';
@@ -257,7 +258,8 @@ export function createAquarium(ctx) {
   const shoal = Array.from({ length: NB }, () => { const r = 0.3 + Math.pow(Math.random(), 0.5) * 1.1; return { r, a: Math.random() * PI * 2, h: (Math.random() - 0.5) * 2 * Math.sqrt(Math.max(0.05, 1 - (r / 1.45) ** 2)) * 0.9, ph: Math.random() * 6, k: 0.17 + Math.random() * 0.05 }; });
   const ballC = new THREE.Vector3(1.6, 3.6, -5.5), ballGoal = ballC.clone();
   let ballSquash = 1;
-  const cruisers = [{ r: 3.2, rz: 1.8, y: 2.6, c: -7, sp: 0.07, ph: 0, len: 1.6 }, { r: 2.6, rz: 1.4, y: 4.4, c: -8.5, sp: -0.055, ph: 2.5, len: 1.3 }, { r: 3.6, rz: 2.2, y: 1.6, c: -10, sp: 0.045, ph: 4.4, len: 1.9 }];
+  const cruisers = [{ r: 3.2, rz: 1.8, y: 2.6, c: -7, sp: 0.07, ph: 0, len: 1.6 }, { r: 2.6, rz: 1.4, y: 4.4, c: -8.5, sp: -0.055, ph: 2.5, len: 1.3 }, { r: 3.6, rz: 2.2, y: 1.6, c: -10, sp: 0.045, ph: 4.4, len: 1.9 },
+    { r: 4.2, rz: 2.0, y: 6.2, c: -9, sp: -0.05, ph: 1.0, len: 1.5 }, { r: 3.0, rz: 1.6, y: 7.0, c: -6.5, sp: 0.06, ph: 3.6, len: 1.2 }, { r: 4.8, rz: 2.6, y: 5.4, c: -12, sp: 0.035, ph: 5.5, len: 2.1 }];
 
   const fishInfo = {};
   new GLTFLoader().load(FISH_URL, (gltf) => {
@@ -296,6 +298,47 @@ export function createAquarium(ctx) {
     big = mk(cruisers.length, (m) => { m.color = new THREE.Color(0.6, 0.66, 0.78); }, 0.05, 3);
     fishInfo.loaded = true;
   }, undefined, (e) => { fishInfo.error = String(e); });
+
+  // ── ambient life up top: never reacts to the sensors ──
+  // shark and manta rays: Quaternius models (CC0) via poly.pizza, with their own swim animations
+  const SHARK_URL = 'https://static.poly.pizza/840dac4f-e6b5-4015-88d7-ceb940a4b90e.glb';
+  const MANTA_URL = 'https://static.poly.pizza/32b4e08e-4605-4356-8bd3-e0cf32335a0f.glb';
+  const swimmers = [];   // { obj, mixer, path(t) -> position }
+  const fitLen = (obj, len) => { obj.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(obj), sz = b.getSize(new THREE.Vector3()); obj.scale.setScalar(len / Math.max(sz.x, sz.y, sz.z)); };
+  const addSwimmer = (gltf, len, path, speedAnim, tint) => {
+    const obj = skClone(gltf.scene);
+    const wrap = new THREE.Group(); fitLen(obj, len); wrap.add(obj); s.add(wrap);
+    obj.traverse((o) => { if (o.isMesh) { o.castShadow = false; o.frustumCulled = false; if (tint) { o.material = o.material.clone(); o.material.color.multiply(tint); } } });
+    const mixer = new THREE.AnimationMixer(obj);
+    const clip = gltf.animations.find((c) => /Swim$/.test(c.name) || /\|Swim$/.test(c.name)) || gltf.animations[gltf.animations.length - 1];
+    if (clip) { const act = mixer.clipAction(clip); act.timeScale = speedAnim; act.time = Math.random() * clip.duration; act.play(); }
+    swimmers.push({ obj: wrap, mixer, path });
+  };
+  const loop = (cx, y, cz, rx, rz, sp, ph, bob) => (t, out) => { const a = t * sp + ph; return out.set(cx + Math.cos(a) * rx, y + Math.sin(a * 0.7) * bob, cz + Math.sin(a) * rz); };
+  const gl = new GLTFLoader();
+  gl.load(SHARK_URL, (g) => addSwimmer(g, 3.6, loop(0.5, 6.6, -10, 6.0, 3.2, 0.045, 0.6, 0.35), 0.45));
+  gl.load(MANTA_URL, (g) => {
+    addSwimmer(g, 2.6, loop(-1.0, 7.6, -7.5, 4.0, 2.2, -0.06, 2.0, 0.5), 0.5, new THREE.Color(0.85, 0.9, 1));
+    addSwimmer(g, 2.0, loop(2.0, 5.8, -13, 5.0, 2.6, 0.05, 4.2, 0.4), 0.6, new THREE.Color(0.85, 0.9, 1));
+  });
+
+  // jellyfish: translucent glowing bells that pulse and drift upward, trailing tentacles
+  const JELLY = 8, TENT = 10, TSEG = 14;
+  const bellProfile = []; for (let i = 0; i <= 16; i++) { const a = (i / 16) * PI / 2; bellProfile.push(new THREE.Vector2(Math.sin(a) * 0.5, Math.cos(a) * 0.42 - 0.05 * Math.sin(a * 2))); }
+  const bellG = new THREE.LatheGeometry(bellProfile, 40);
+  const bellM = new THREE.MeshStandardMaterial({ color: 0xcfe8ff, emissive: 0x9fd0ff, emissiveIntensity: 0.55, transparent: true, opacity: 0.32, roughness: 0.15, side: THREE.DoubleSide, depthWrite: false });
+  const coreM = new THREE.MeshBasicMaterial({ color: 0xffd8f0, transparent: true, opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending });
+  const tentM = new THREE.LineBasicMaterial({ color: 0xbfe0ff, transparent: true, opacity: 0.4, depthWrite: false });
+  const jellies = Array.from({ length: JELLY }, (_, j) => {
+    const grp = new THREE.Group();
+    const bell = new THREE.Mesh(bellG, bellM); bell.renderOrder = 3; grp.add(bell);
+    const core = new THREE.Mesh(new THREE.SphereGeometry(0.16, 16, 10, 0, PI * 2, 0, PI / 2), coreM); core.position.y = 0.02; core.scale.y = 0.8; grp.add(core);
+    const tg = new THREE.BufferGeometry(); tg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(TENT * TSEG * 2 * 3), 3));
+    const tl = new THREE.LineSegments(tg, tentM); tl.frustumCulled = false; grp.add(tl);
+    const k = 0.35 + Math.random() * 0.35; grp.scale.setScalar(k);
+    s.add(grp);
+    return { grp, bell, core, tg, k, x: (Math.random() - 0.5) * 7, z: -3.5 - Math.random() * 9, y: 4 + Math.random() * 5, ph: Math.random() * 6.3, rise: 0.05 + Math.random() * 0.05, len: 1.4 + Math.random() * 1.0 };
+  });
 
   const target = new THREE.Vector3(), des = new THREE.Vector3(), push = new THREE.Vector3(), dummy = new THREE.Object3D(), m4 = new THREE.Matrix4(), sc = new THREE.Vector3(), p = new THREE.Vector3();
   let lastSeen = -99, hadTarget = false;
@@ -400,6 +443,34 @@ export function createAquarium(ctx) {
           big.setMatrixAt(i, m4.compose(p, dummy.quaternion, sc.setScalar(c.len)));
         });
         big.instanceMatrix.needsUpdate = true;
+      }
+
+      for (const w of swimmers) {
+        w.mixer.update(dt);
+        w.path(t, p); w.path(t + 0.25, des);
+        w.obj.position.copy(p); w.obj.lookAt(des);
+      }
+      for (const jf of jellies) {
+        const beat = Math.max(0, Math.sin(t * 1.6 + jf.ph));        // contract, then glide
+        jf.y += dt * (jf.rise + beat * 0.12);
+        if (jf.y > 9.5) { jf.y = 3.2; jf.x = (Math.random() - 0.5) * 7; jf.z = -3.5 - Math.random() * 9; }
+        jf.x += Math.sin(t * 0.13 + jf.ph) * dt * 0.05;
+        jf.grp.position.set(jf.x, jf.y, jf.z);
+        jf.grp.rotation.z = Math.sin(t * 0.3 + jf.ph) * 0.15;
+        jf.bell.scale.set(1 - beat * 0.16, 1 + beat * 0.1, 1 - beat * 0.16);
+        jf.core.scale.set(1 - beat * 0.16, 0.8, 1 - beat * 0.16);
+        const pa = jf.tg.attributes.position.array; let n = 0;
+        for (let i = 0; i < TENT; i++) {
+          const a = (i / TENT) * PI * 2, r0 = 0.44 * (1 - beat * 0.16);
+          let px = Math.cos(a) * r0, py = 0, pz = Math.sin(a) * r0;
+          for (let k = 0; k < TSEG; k++) {
+            const u = (k + 1) / TSEG, sw = Math.sin(t * 1.2 - u * 5 + i + jf.ph) * 0.12 * u;
+            const nx = Math.cos(a) * r0 * (1 - u * 0.5) + sw, ny = -u * jf.len / jf.k * 0.55, nz = Math.sin(a) * r0 * (1 - u * 0.5) + Math.cos(t * 0.9 - u * 4 + i) * 0.08 * u;
+            pa[n++] = px; pa[n++] = py; pa[n++] = pz; pa[n++] = nx; pa[n++] = ny; pa[n++] = nz;
+            px = nx; py = ny; pz = nz;
+          }
+        }
+        jf.tg.attributes.position.needsUpdate = true;
       }
 
       const sp2 = snowG.attributes.position;
