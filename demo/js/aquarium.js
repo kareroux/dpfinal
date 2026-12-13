@@ -274,10 +274,10 @@ export function createAquarium(ctx) {
     // long axis → z
     if (size.x >= size.y && size.x >= size.z) geo.rotateY(PI / 2);
     else if (size.y >= size.x && size.y >= size.z) geo.rotateX(PI / 2);
-    geo.rotateY(PI);                                    // the model's nose is at its −z end
+    // the model's nose is already at +z (checked: the thin, tall tail fin sits at −z after normalising)
     geo.computeBoundingBox();
     const L = geo.boundingBox.max.z - geo.boundingBox.min.z;
-    geo.scale(1 / L, 1 / L, 1 / L);
+    geo.scale(1.75 / L, 1.1 / L, 1 / L);                 // fuller-bodied than the lean scan
 
     const base = src.material;
     const mk = (count, tweak, amp, freq) => {
