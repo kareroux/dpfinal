@@ -13,11 +13,13 @@ export function makePost() {
       uDim: { value: 1 },
       uSeed: { value: 0 },
       uRes: { value: new THREE.Vector2(1, 1) },
+      uBloom: { value: 0 },
+      uClean: { value: 0 },
     },
     vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
     fragmentShader: `
       uniform sampler2D tDiffuse;
-      uniform float uTime, uSat, uExposure, uGlitch, uLost, uDim, uSeed;
+      uniform float uTime, uSat, uExposure, uGlitch, uLost, uDim, uSeed, uBloom, uClean;
       uniform vec2 uRes;
       varying vec2 vUv;
       float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
@@ -33,8 +35,17 @@ export function makePost() {
         float tear = step(0.992 - uGlitch * 0.25, hash(vec2(floor(uTime * 12.0) + uSeed, floor(uv.y * 18.0))));
         uv.x += jit * 0.0014 + tear * jit * (0.02 + 0.08 * uGlitch);
 
-        float ca = 0.0010 + 0.004 * r2 + uGlitch * 0.006;
+        float ca = (0.0010 + 0.004 * r2) * (1.0 - uClean * 0.8) + uGlitch * 0.006;
         vec3 col = vec3(tap(uv + vec2(ca, 0.0)).r, tap(uv).g, tap(uv - vec2(ca, 0.0)).b);
+        if (uBloom > 0.0) {                               // soft glow around bright areas
+          vec3 b = vec3(0.0);
+          for (int i = 0; i < 24; i++) {
+            float a = float(i) * 2.39996, rr = sqrt(float(i) + 0.5) / 4.9;
+            vec2 o = vec2(cos(a), sin(a)) * rr * vec2(0.05, 0.08);
+            b += max(tap(uv + o) - 0.8, 0.0);
+          }
+          col += b / 24.0 * uBloom * 3.0;
+        }
         col = aces(col * uExposure);
         col = pow(col, vec3(1.0 / 2.2));
 
@@ -43,10 +54,11 @@ export function makePost() {
         col = mix(mono, col, uSat);
 
         float band = 1.0 - smoothstep(0.0, 0.06, abs(fract(vUv.y - uTime * 0.045 + uSeed) - 0.5));
-        col += band * 0.035;
-        col *= 0.92 + 0.08 * sin(gl_FragCoord.y * 1.5708);
+        float k = 1.0 - uClean * 0.75;
+        col += band * 0.035 * k;
+        col *= 1.0 - 0.08 * k + 0.08 * k * sin(gl_FragCoord.y * 1.5708);
         float n = hash(gl_FragCoord.xy + fract(uTime * 7.13) * 917.0);
-        col += (n - 0.5) * (0.06 + 0.05 * (1.0 - uSat));
+        col += (n - 0.5) * (0.06 + 0.05 * (1.0 - uSat)) * k;
         col *= 1.0 - smoothstep(0.32, 0.9, length(c * vec2(1.0, 0.92)) * 1.2);
         col = mix(col, vec3(n * 0.8), uLost);
         col *= uDim;

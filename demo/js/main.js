@@ -1,9 +1,9 @@
 import * as THREE from 'three';
 import { RectAreaLightUniformsLib } from 'three/addons/lights/RectAreaLightUniformsLib.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { makePost } from './fx.js?v=3';
+import { makePost } from './fx.js?v=14';
 import * as rooms from './rooms.js?v=3';
-import { createAquarium } from './aquarium.js?v=9';
+import { createAquarium } from './aquarium.js?v=14';
 import { createGacha } from './gacha.js?v=3';
 import { Input } from './input.js?v=3';
 
@@ -58,7 +58,7 @@ function sizeTargets() {
   for (const f of feeds) {
     const r = f.el.getBoundingClientRect();
     const big = f.el.classList.contains('big');
-    const scale = big ? PR : Math.min(PR, 1) * 0.8;
+    const scale = (big ? PR : Math.min(PR, 1) * 0.8) * (big && f.res ? f.res : 1);
     const w = Math.max(64, Math.round(r.width * scale)), h = Math.max(48, Math.round(r.height * scale));
     f.aspect = r.width / Math.max(1, r.height);
     if (!f.rt || f.rt.width !== w || f.rt.height !== h) {
@@ -209,6 +209,8 @@ function frame() {
     u.uLost.value = f.lost > 0 ? 0.85 : 0;
     u.uDim.value = focus && !isBig ? 0.72 : 1;
     u.uSeed.value = f.seed;
+    u.uBloom.value = (f.bloom || 0) * f.sat;
+    u.uClean.value = (f.clean || 0) * f.sat;
     u.uRes.value.set(r.width * PR, r.height * PR);
     renderer.setRenderTarget(null);
     renderer.setViewport(r.left, H - r.bottom, r.width, r.height);
