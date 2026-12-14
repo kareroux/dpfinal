@@ -4,7 +4,7 @@
 // computer (/demo). Here everything stays at the first night: 12 orange fish, a machine you can turn but that
 // sends its capsules to the exhibition, a broadcast that comes on once, a camera that walks its first rounds.
 // Nothing here talks to the lamps; that is /demo's job. Words live in copy.js.
-import { COPY } from './copy.js?v=15f';   // versioned so a phone never mixes an old copy.js with this file
+import { COPY } from './copy.js?v=15g';   // versioned so a phone never mixes an old copy.js with this file
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -470,3 +470,21 @@ const idle = () => {
 };
 ['pointerdown', 'keydown', 'scroll', 'touchstart'].forEach((ev) => addEventListener(ev, idle, { passive: true }));
 idle();
+
+// v15g: on a computer the first block (title, nav, tank, gacha) fills the screen like a hero.
+// The whole page is scaled with CSS zoom, so the v13 look stays exactly the same, only bigger.
+// Phones and narrow windows are left alone.
+function fitHero() {
+  const m = document.querySelector('main'), col = document.querySelector('#lamps'), grid = document.querySelector('.aq-grid.main2');
+  if (!m || !col || !grid) return;
+  m.style.zoom = '';
+  if (innerWidth < 1024) return;
+  const top = m.getBoundingClientRect().top + scrollY;
+  const heroH = grid.getBoundingClientRect().bottom + scrollY - top + 20;
+  const z = Math.min((innerWidth - 48) / col.offsetWidth, (innerHeight - top) / heroH);
+  m.style.zoom = String(Math.max(1, Math.min(1.6, Math.floor(z * 100) / 100)));
+}
+let fitT = 0;
+addEventListener('resize', () => { clearTimeout(fitT); fitT = setTimeout(fitHero, 120); });
+fitHero();
+if (document.fonts) document.fonts.ready.then(fitHero);
