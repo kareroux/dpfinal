@@ -813,3 +813,49 @@ button.login:focus-visible { outline: 2px dashed #f0c020; }
   .pop .ptitle { font-size: 22px; }
 }
 @media (prefers-reduced-motion: reduce) { .pop-in { animation: none; } }
+
+/* ================= v15e: the record below the closing, in the homepage's own boxes ================= */
+/* same .box / .bh as the tank and the guestbook; the old light "?" panel styles are recoloured with the site's own navy-teal */
+.record { padding-top: 26px; }
+.record .recnote { max-width: none; margin: 0 0 4px; font: 12px/1.6 var(--f-gulim); color: #8a8a8a; text-align: center; }
+.record .bh small { color: #8c8ca0; }
+.record p { margin: 0 0 12px; max-width: 48em; font-size: 14px; line-height: 1.65; color: #ccc; }
+.record .intent { font: clamp(20px, 2.4vw, 28px)/1.4 var(--f-pixel); margin-bottom: 16px; color: #ffe08a; }
+.record a { color: #9ec6c0; }
+.record .tbd { opacity: 1; color: #a3aebc; }
+.record code { color: #ffe08a; }
+.record .kw div { background: #0f1622; border-color: #3a4a60; }
+.record .kw small { color: #9ec6c0; }
+.record .kw b { color: #fff; }
+.record .kw span { color: #ccc; }
+.record .item { background: #0f1622; border-color: #3a4a60; }
+.record .item .head { border-bottom: 1px dashed #2c3a4e; }
+.record .item h3 { margin: 0; color: #ffe08a; }
+.record .item .code { color: #9ec6c0; }
+.record .item .one { color: #ccc; }
+.record .stamp { background: rgba(10, 15, 24, .85); }
+.record .spec th, .record .spec td, .record .tab th, .record .tab td { border-color: #2c3a4e; color: #ddd; }
+.record .spec th, .record .tab thead th, .record .tab tbody th { background: #0f1622; color: #9ec6c0; }
+.record .spec td.link { color: #ff8a80; }
+.record .fine { color: #a3aebc; }
+.record .plates figure { background: #0f1622; border-color: #3a4a60; }
+.record .plates figcaption, .record .pair figcaption, .record .shots figcaption { color: #a3aebc; }
+.record .shots img { border-color: #3a4a60; }
+.record .slots div { border-color: #3a4a60; color: #a3aebc; }
+.record .steps { color: #ccc; font-size: 14px; line-height: 1.65; }
+.record .sw { border-color: #9ec6c0; }
+
+/* readability on a computer: body text of 관람 안내, the guestbook and the record at 15px. phones keep their sizes */
+.visit .bh small, .gb .bh small { color: #8c8ca0; }
+@media (min-width: 1024px) {
+  .hrs th, .hrs td { font-size: 15px; line-height: 1.6; }
+  .rules { font-size: 15px; line-height: 1.65; }
+  .signs li { font-size: 15px; line-height: 1.6; }
+  .gb label { font-size: 13px; }
+  .gb input { font-size: 15px; }
+  .gb .gh { font-size: 13px; }
+  .gb li p { font-size: 15px; line-height: 1.65; }
+  .record p, .record .steps, .record .item .one, .record .kw span { font-size: 15px; line-height: 1.65; }
+  .record .tab, .record .spec { font-size: 15px; line-height: 1.6; }
+  .record .plates figcaption, .record .pair figcaption, .record .shots figcaption, .record .fine, .record .slots div { font-size: 13px; }
+}
