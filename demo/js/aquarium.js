@@ -912,7 +912,7 @@ export function createAquarium(ctx) {
         isVisible: () => v.state !== 'wait' && v.state !== 'gone',
         depart: () => {
           v.departed = true;
-          if (v.state === 'gone') continue;
+          if (v.state === 'gone') return;
         if (v.state === 'wait') { v.state = 'gone'; v.wrap.visible = false; }
           else sendExit(v);
         },

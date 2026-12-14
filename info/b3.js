@@ -4,7 +4,7 @@
 // computer (/demo). Here everything stays at the first night: 12 orange fish, a machine you can turn but that
 // sends its capsules to the exhibition, a broadcast that comes on once, a camera that walks its first rounds.
 // Nothing here talks to the lamps; that is /demo's job. Words live in copy.js.
-import { COPY } from './copy.js?v=16l';   // versioned so a phone never mixes an old copy.js with this file
+import { COPY } from './copy.js?v=16m';   // versioned so a phone never mixes an old copy.js with this file
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -44,7 +44,7 @@ function dialog(title, msg, buttons = ['확인'], icon = '!') {
     $('.wf button', dlgRoot).focus();
   });
 }
-const T = '해저마을 아쿠아리움';
+const T = '랜선아쿠아리움';
 
 // ---------- the night: always the first one ----------
 // older versions kept the turn count and the hand print; clear them so a returning visitor is not stuck mid-story
