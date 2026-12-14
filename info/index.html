@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=VT323&display=swap">
-<link rel="stylesheet" href="style.css?v=15e">
+<link rel="stylesheet" href="style.css?v=15f">
 </head>
 <body>
 
@@ -52,9 +52,9 @@
       <h2 class="bh">오늘의 수조<small>B1 대형 수조</small></h2>
       <div class="today-in">
         <div class="tank" id="tank">
-          <div class="wt">대형수조 체험판.exe<span>_ □ ×</span></div>
+          <div class="wt">대형수조 녹화보기.exe<span>_ □ ×</span></div>
           <div class="tank-in">
-            <canvas id="led" width="16" height="16" aria-label="16 곱하기 16 LED 수조. 손가락을 대면 물고기가 따라옵니다. 두 번 누르면 먹이가 떨어집니다."></canvas>
+            <canvas id="led" width="16" height="16" aria-label="16 곱하기 16 LED 수조 녹화 화면. 물고기들이 천천히 헤엄칩니다."></canvas>
             <div class="sensors" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
             <p class="hudN"><span class="o">주황 <b id="nO">12</b></span><span class="p">하양 <b id="nP">0</b></span></p>
           </div>
@@ -222,7 +222,7 @@
           <thead><tr><th>항목</th><th>조명</th><th>화면</th></tr></thead>
           <tr><th>색</th><td>주황 물고기와 푸른 물빛, 나중에 들어오는 하얀 물고기</td><td>흑백 CCTV에 돌아오는 색은 이 셋뿐. 강조색 <code>--c-accent</code>, <code>--c-accent-2</code>, <code>--c-pale</code></td></tr>
           <tr><th>상태</th><td>손을 댐과 뗌, 뽑기 단계, 단계별 물고기 구성</td><td>실시간 수조캠(/demo)의 물고기와 남은 캡슐, 안내 방송 문구, 순환 카메라의 장소</td></tr>
-          <tr><th>움직임</th><td>물고기가 손 위로 모였다 흩어짐, 먹이에 몰려듦, 위로 떠올라 꺼짐</td><td>같은 규칙의 물고기(조명 펌웨어 코드를 웹으로 옮김). 이 웹사이트의 수조 체험판도 같은 규칙</td></tr>
+          <tr><th>움직임</th><td>물고기가 손 위로 모였다 흩어짐, 먹이에 몰려듦, 위로 떠올라 꺼짐</td><td>같은 규칙의 물고기(조명 펌웨어 코드를 웹으로 옮김). 이 웹사이트의 수조 녹화보기는 같은 물고기가 혼자 헤엄치는 모습만 보여 준다</td></tr>
           <tr><th>형태 모티프</th><td>어항의 상자형 수조, 뽑기의 유리구와 캡슐</td><td>수조캠 속 수조와 뽑기 기계, 이 페이지의 뽑기 기계와 캡슐</td></tr>
           <tr><th>이름</th><td>어항, 뽑기</td><td>CAM 01 대형 수조, CAM 02 로비 뽑기</td></tr>
           <tr><th>화면에서 조명으로</th><td><span class="tbd">[먹이, 하얀 물고기 추가, 주황 물고기 휴식, 손 따라오기]</span></td><td><span class="tbd">[수조캠의 단계 진행]</span></td></tr>
@@ -313,7 +313,7 @@
           <tr><td>경비원 설정 (v10)</td><td>폐장 후 아쿠아리움의 2003년 홈페이지 (v11)</td><td>세계관을 팀에서 하나로 정했다. 뽑기를 돌릴수록 수조 속 물고기가 바뀌고, 마지막에 화면 속 아이가 관람객이었음을 알게 되는 이야기. 웹사이트의 뽑기, 수조 체험판, 수조캠, 안내 방송이 실시간 수조캠과 같은 10단계를 따른다. 조명과 직접 이어지는 기능은 실시간 수조캠에만 두고, 이 페이지는 휴대폰에서 혼자 돌려 볼 수 있게 했다. 문구 일부는 Gemini가 쓰고 팀이 골랐다.</td></tr>
           <tr><td>수조캠 9칸과 층별 안내 (v11)</td><td>평범한 아쿠아리움 홈페이지 (v12)</td><td>v10 경비원 화면의 뼈대가 남아 있었다. 보리 컨셉의 네 화면(수조, 뽑기, 돌보기 방송, 순환 카메라)을 홈페이지 코너 넷으로 옮기고, 아무것도 잘못되지 않은 평범한 안내 페이지로 만들었다.</td></tr>
           <tr><td>네 코너가 나란히 (v12)</td><td>수조와 뽑기만 고정, 방송과 순환 카메라는 팝업 창 (v13)</td><td>네 칸이 같은 무게로 놓여서 무엇을 만져야 하는지 흐렸다. 손으로 만지는 둘(수조, 뽑기)만 페이지에 두고, 저절로 바뀌는 둘(방송, 카메라)은 2003년식 팝업 창으로 스스로 열리고 닫히게 했다. 창은 제목줄을 끌어 옮긴다.</td></tr>
-          <tr><td>수조와 뽑기를 휴대폰에서 열 번 돌려 보는 페이지 (v13)</td><td>체험은 /demo, 이 페이지는 구경과 소개 (v15)</td><td>체험(뽑기 진행·수조 변화)은 /demo로, 이 페이지는 구경과 소개만. 만든 기록을 아래로 펼침</td></tr>
+          <tr><td>수조와 뽑기를 휴대폰에서 열 번 돌려 보는 페이지 (v13)</td><td>체험은 /demo, 이 페이지는 구경과 소개 (v15)</td><td>체험(뽑기 진행, 수조 변화, 손을 따라오는 물고기)은 /demo로, 이 페이지는 구경과 소개만. 수조는 녹화보기로 바꾸고 만든 기록을 아래로 펼침</td></tr>
           <tr><td><span class="tbd">[계획]</span></td><td><span class="tbd">[결과]</span></td><td><span class="tbd">[이유]</span></td></tr>
         </table>
       </div>
@@ -464,7 +464,7 @@
 
 })();
 </script>
-<script type="module" src="b3.js?v=15e"></script>
+<script type="module" src="b3.js?v=15f"></script>
 <script src="v/switch.js"></script>
 </body>
 </html>

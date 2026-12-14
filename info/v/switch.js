@@ -1,10 +1,16 @@
 /* Version switcher for /info. Temporary, for comparing design passes before the 12/15 review.
    Every page under /info (the live one and the snapshots in /info/v/<n>/) loads this file.
    It adds a small "설정" button in the bottom-left corner that lists every version and links to it.
-   To add a version: snapshot its files into /info/v/<n>/ and add a row to VERSIONS. */
+   To add a version: run `python tools/snapshot_info.py <n> [commit]` and add a row to VERSIONS.
+   Every change to /info gets its own small version, so any earlier state can be opened again. */
 (() => {
   const VERSIONS = [
-    { id: '15', path: '', date: '12/15', label: '정보 중심 해저마을 소개 (현재)' },
+    { id: '15f', path: '', date: '12/15', label: '수조를 녹화보기로(손 따라오기는 /demo) (현재)' },
+    { id: '15e', path: 'v/15e/', date: '12/15', label: 'v13으로 돌아가 스토리만 빼고 기록을 아래로' },
+    { id: '15d', path: 'v/15d/', date: '12/15', label: '2001 방송국 홈 구조, 타원 사진과 입체 버튼 (거절)' },
+    { id: '15c', path: 'v/15c/', date: '12/15', label: '메인 배너 슬라이드와 공지사항 칸 (거절)' },
+    { id: '15b', path: 'v/15b/', date: '12/15', label: '파란 VHS 재생 첫 화면 (거절)' },
+    { id: '15', path: 'v/15/', date: '12/15', label: '수조·뽑기 빼고 정보 중심, 하얀 기록 (거절)' },
     { id: '13', path: 'v/13/', date: '12/15', label: '수조와 뽑기, 방송과 순환카메라는 팝업' },
     { id: '12', path: 'v/12/', date: '12/14', label: '폐장 후 아쿠아리움, 네 코너 홈페이지' },
     { id: '11', path: 'v/11/', date: '12/14', label: '폐장 후 아쿠아리움, 수조캠 9칸' },

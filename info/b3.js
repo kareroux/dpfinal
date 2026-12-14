@@ -4,7 +4,7 @@
 // computer (/demo). Here everything stays at the first night: 12 orange fish, a machine you can turn but that
 // sends its capsules to the exhibition, a broadcast that comes on once, a camera that walks its first rounds.
 // Nothing here talks to the lamps; that is /demo's job. Words live in copy.js.
-import { COPY } from './copy.js?v=15e';   // versioned so a phone never mixes an old copy.js with this file
+import { COPY } from './copy.js?v=15f';   // versioned so a phone never mixes an old copy.js with this file
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -69,6 +69,10 @@ function pointAt(e) {
   if (s !== Math.floor(tx / 4)) buzz(10);
   tx = nx * N; ty = (1 - ny) * N;
 }
+// The hand-follow and feeding are the exhibition demo's job (/demo, with the real lamp).
+// Here the tank is only a recording: the fish swim on their own and nothing reacts to touch.
+const TANK_INTERACTIVE = false;
+if (TANK_INTERACTIVE) {
 cv.addEventListener('pointerdown', (e) => { touching = true; cv.setPointerCapture(e.pointerId); pointAt(e); });
 cv.addEventListener('pointermove', (e) => { if (touching || e.pointerType === 'mouse') { if (e.pointerType === 'mouse') touching = true; pointAt(e); shakeByHand(e); } });
 const lift = () => { if (touching) scatter(tx, ty); touching = false; };
@@ -81,6 +85,7 @@ cv.addEventListener('pointerup', (e) => {
   if (now - lastTap < 320 && foods.length < 4) { const r = cv.getBoundingClientRect(); dropFood(((e.clientX - r.left) / r.width) * N); }
   lastTap = now;
 });
+}
 function dropFood(x) { foods.push({ x: Math.max(.5, Math.min(14.5, x)), y: 15.5 }); buzz(10); }
 
 function scatter(x, y) {
