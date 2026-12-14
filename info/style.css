@@ -1367,3 +1367,10 @@ button.login:focus-visible { outline: 2px dashed #f0c020; }
   .cam-stage .screen { aspect-ratio: auto; flex: 1; min-height: 260px; }
   .tank-col .notice-strip p { white-space: normal; overflow: visible; text-overflow: clip; }
 }
+
+/* v16e: one big CCTV screen and a single quiet notice; the fact table was too busy for the mood */
+@media (min-width: 981px) {
+  .hero-stage { grid-template-columns: minmax(0, 1fr); }
+}
+.cam-stage .notice-strip { margin-top: 6px; }
+.cam-stage .notice-strip p { white-space: normal; overflow: visible; text-overflow: clip; }
