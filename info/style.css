@@ -863,19 +863,26 @@ button.login:focus-visible { outline: 2px dashed #f0c020; }
 /* ================= v16: 2003 analog-horror aquarium portal & archival CCTV hub ================= */
 /* preserves v13 palette, fonts, archive bar, masthead, .box/.bh and Win98 chrome while composing a dense 1:1 desktop first screen */
 .archive .in { max-width: 1160px; }
-.aq { width: min(1160px, 100%); padding: 12px 12px 36px; }
-.aq-head { margin: 0 0 10px; }
-.welcome { margin: 0 0 8px; }
-.toprow { margin: 0 0 8px; }
-.ticker { margin: 0 0 8px; }
-.gnb > a { min-height: 36px; }
+.aq { width: min(1160px, 100%); padding: 8px 12px 34px; }
+.aq-head { margin: 0 0 8px; }
+.welcome { margin: 0 0 5px; }
+.toprow { margin: 0 0 6px; }
+.ticker { margin: 0 0 6px; }
+.gnb > a { min-height: 32px; }
+
+/* subtle 2003 portal frame bevel and classic square bullet on box headers */
+.box { box-shadow: inset 1px 1px 0 rgba(158, 198, 192, .08); }
+.bh::before { content: '▪ '; color: #f0c020; font-size: 11px; margin-right: 2px; }
+.bh small { margin-left: auto; }
 
 .v16-hero {
   display: grid;
-  grid-template-columns: minmax(0, 1.54fr) minmax(0, 1fr);
-  gap: 12px;
+  grid-template-columns: minmax(0, 1.56fr) minmax(0, 1fr);
+  gap: 10px;
   align-items: stretch;
 }
+.v16-hero .box { padding: 8px 10px 9px; }
+.v16-hero .bh { margin: 0 0 7px; padding: 0 0 5px; }
 .v16-side {
   display: flex;
   flex-direction: column;
@@ -887,28 +894,28 @@ button.login:focus-visible { outline: 2px dashed #f0c020; }
 .hero-tank { display: flex; flex-direction: column; }
 .hero-stage {
   display: grid;
-  grid-template-columns: minmax(0, 1.62fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.88fr) minmax(0, 1fr);
   gap: 10px;
   align-items: start;
 }
 .cam-stage { margin: 0; display: flex; flex-direction: column; min-width: 0; }
 .cam-stage .screen {
   position: relative;
-  aspect-ratio: 16 / 10;
+  aspect-ratio: 16 / 9.8;
   width: 100%;
   background: #000;
   border: 2px solid;
   border-color: #4a5c73 #161d28 #161d28 #4a5c73;
   box-shadow: inset 0 0 0 1px #000;
 }
-/* subtle L03-style dark oval CRT vignette + faint scanlines */
+/* deeper L03-style dark oval CRT vignette + faint scanlines */
 .cam-stage .screen::before {
   content: '';
   position: absolute;
   inset: 0;
   z-index: 3;
   pointer-events: none;
-  background: radial-gradient(ellipse 68% 66% at 50% 50%, transparent 48%, rgba(0, 0, 0, .42) 76%, rgba(0, 0, 0, .86) 100%);
+  background: radial-gradient(ellipse 64% 62% at 50% 50%, transparent 44%, rgba(0, 0, 0, .52) 74%, rgba(0, 0, 0, .92) 100%);
 }
 .cam-stage .screen::after {
   content: '';
@@ -916,23 +923,26 @@ button.login:focus-visible { outline: 2px dashed #f0c020; }
   inset: 0;
   z-index: 3;
   pointer-events: none;
-  background: repeating-linear-gradient(0deg, rgba(0, 0, 0, .22) 0 1px, transparent 1px 3px);
+  background:
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, .24) 0 1px, transparent 1px 3px),
+    linear-gradient(180deg, rgba(158, 198, 192, .05) 0%, transparent 18%, transparent 86%, rgba(0, 0, 0, .28) 100%);
 }
 .cam-stage .screen.ch-switch img { opacity: .15; filter: contrast(2.2) brightness(1.4); }
 .cam-stage .osd { font-size: 16px; }
-.cam-stage .osd.br { bottom: 8px; right: 12px; font-size: 14px; color: rgba(233, 236, 243, .75); }
-.cam-stage .fishcam { left: 35%; top: 45%; z-index: 2; }
+.cam-stage .osd.br { bottom: 8px; right: 12px; font-size: 14px; color: rgba(233, 236, 243, .74); }
+/* align orange LED fish pixels strictly inside the dark tank glass in cam03.jpg */
+.cam-stage .fishcam { left: 38%; top: 41%; width: 23%; height: 18%; z-index: 2; }
 .cam-cap {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 8px;
-  margin-top: 6px;
+  margin-top: 5px;
   padding: 4px 7px;
   background: #070b12;
   border: 1px solid #243044;
   font-size: 11px;
-  line-height: 1.35;
+  line-height: 1.3;
   color: #9ec6c0;
 }
 .broken-ico {
@@ -955,29 +965,73 @@ button.login:focus-visible { outline: 2px dashed #f0c020; }
   background: #0c121c;
 }
 
+/* 2003 single-line aquarium notice strip directly beneath CAM 01 */
+.notice-strip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 5px;
+  padding: 4px 7px;
+  background: #0c131e;
+  border: 1px solid #2c3a4e;
+  border-left: 3px solid #f0c020;
+  font-size: 11px;
+  line-height: 1.35;
+}
+.notice-strip .nbadge {
+  flex: none;
+  padding: 1px 4px;
+  background: #1a2840;
+  border: 1px solid #4a6280;
+  color: #ffe08a;
+  font-weight: 700;
+  font-size: 10px;
+}
+.notice-strip .ndate {
+  flex: none;
+  font: 13px/1 var(--f-mono);
+  color: #8c96a8;
+}
+.notice-strip p {
+  margin: 0;
+  color: #d6dce6;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.notice-strip .nnew {
+  flex: none;
+  margin-left: auto;
+  padding: 0 3px;
+  background: #c4101c;
+  color: #fff;
+  font: 700 9px/13px Arial, sans-serif;
+}
+
 /* compact Win98 recording window + tank metadata table */
-.tank-col { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.tank-col { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
 .tank-col .tank { width: 100%; margin: 0; }
 .tank-col .tank .wt { font-size: 11px; padding: 2px 5px; }
-.tank-col .tank-in { margin: 5px; }
+.tank-col .tank-in { margin: 4px; }
 .tank-col .hudN { font-size: 14px; left: 6px; top: 4px; gap: 8px; }
-.tank-col .tank-msg { min-height: 0; padding: 3px 6px 5px; font-size: 11px; line-height: 1.4; color: #111; }
+.tank-col .tank-msg { min-height: 0; padding: 3px 6px 4px; font-size: 11px; line-height: 1.35; color: #111; }
 .tank-meta {
   width: 100%;
   border-collapse: collapse;
   background: #070b12;
   border: 1px solid #2c3a4e;
   font-size: 11px;
-  line-height: 1.4;
+  line-height: 1.35;
 }
 .tank-meta th, .tank-meta td {
-  padding: 4px 6px;
+  padding: 3px 6px;
   border-top: 1px dashed #243044;
   text-align: left;
   vertical-align: middle;
 }
 .tank-meta tr:first-child th, .tank-meta tr:first-child td { border-top: 0; }
-.tank-meta th { width: 3.4em; font-weight: 400; color: #9ec6c0; background: #0c131e; }
+.tank-meta th { width: 3.2em; font-weight: 400; color: #9ec6c0; background: #0c131e; }
 .tank-meta td { color: #d6dce6; }
 .tank-meta a { color: #ffe08a; text-decoration: none; }
 .tank-meta a:hover { text-decoration: underline; }
@@ -985,7 +1039,7 @@ button.login:focus-visible { outline: 2px dashed #f0c020; }
 /* L03-style double-bordered 4CH CCTV thumbnail strip */
 .cctv-bar {
   margin-top: auto;
-  padding-top: 10px;
+  padding-top: 8px;
   border-top: 1px dashed #2c3a4e;
 }
 .subh {
@@ -993,7 +1047,7 @@ button.login:focus-visible { outline: 2px dashed #f0c020; }
   justify-content: space-between;
   align-items: baseline;
   gap: 8px;
-  margin: 0 0 6px;
+  margin: 0 0 5px;
   font-size: 11px;
 }
 .subh b { font-size: 12px; color: #9ec6c0; }
@@ -1009,6 +1063,7 @@ button.login:focus-visible { outline: 2px dashed #f0c020; }
 .cam-btn {
   all: unset;
   box-sizing: border-box;
+  position: relative;
   display: flex;
   flex-direction: column;
   border: 1px solid #4d6b68;
@@ -1017,9 +1072,19 @@ button.login:focus-visible { outline: 2px dashed #f0c020; }
   min-width: 0;
   overflow: hidden;
 }
+.cam-btn::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 20px;
+  pointer-events: none;
+  background: repeating-linear-gradient(0deg, rgba(0, 0, 0, .28) 0 1px, transparent 1px 3px);
+}
 .cam-btn img {
   width: 100%;
-  aspect-ratio: 16 / 10;
+  aspect-ratio: 16 / 9.5;
   object-fit: cover;
   filter: grayscale(.65) contrast(1.25) brightness(.72);
 }
@@ -1041,65 +1106,85 @@ button.login:focus-visible { outline: 2px dashed #f0c020; }
 .cam-btn.on img { filter: contrast(1.15) brightness(.95); }
 .cam-btn.on .ctag { background: #141c28; }
 .cam-btn.on .ctag b { color: #ffe08a; }
+.cam-btn.on .ctag b::before { content: '● '; color: #ff4a3d; font-size: 9px; vertical-align: 1px; }
 .cam-btn:focus-visible { outline: 2px dashed #f0c020; outline-offset: -2px; }
 
 /* right column top: compact gacha machine + CAM 02 lobby photo */
 .v16-side .box.gacha .gbox {
   display: grid;
-  grid-template-columns: 146px minmax(0, 1fr);
-  gap: 12px;
+  grid-template-columns: 142px minmax(0, 1fr);
+  gap: 11px;
   align-items: start;
   justify-items: stretch;
   text-align: left;
 }
 .v16-side .box.gacha .machine {
-  width: 142px;
+  width: 138px;
   margin: 0 auto;
   transform: none;
   filter: drop-shadow(2px 3px 0 rgba(0, 0, 0, .65));
 }
 .v16-side .globe {
-  height: 108px;
+  height: 94px;
   border-width: 2px;
   background:
     radial-gradient(ellipse 38% 22% at 32% 22%, rgba(255, 255, 255, .36), transparent 72%),
-    radial-gradient(circle at 50% 60%, rgba(120, 180, 220, .1), rgba(6, 12, 24, .78));
-  box-shadow: inset 0 0 14px rgba(0, 0, 0, .6);
+    radial-gradient(circle at 50% 60%, rgba(120, 180, 220, .1), rgba(6, 12, 24, .8));
+  box-shadow: inset 0 0 14px rgba(0, 0, 0, .65);
 }
-.v16-side .globe i { width: 24px; height: 24px; }
+.v16-side .globe i { width: 23px; height: 23px; }
 .v16-side .globe i:nth-child(1){left:6px;bottom:4px}
-.v16-side .globe i:nth-child(2){left:32px;bottom:2px}
-.v16-side .globe i:nth-child(3){left:58px;bottom:4px}
-.v16-side .globe i:nth-child(4){left:84px;bottom:2px}
-.v16-side .globe i:nth-child(5){left:108px;bottom:4px}
-.v16-side .globe i:nth-child(6){left:19px;bottom:25px}
-.v16-side .globe i:nth-child(7){left:46px;bottom:24px}
-.v16-side .globe i:nth-child(8){left:73px;bottom:25px}
-.v16-side .globe i:nth-child(9){left:98px;bottom:24px}
-.v16-side .globe i:nth-child(10){left:58px;bottom:45px}
+.v16-side .globe i:nth-child(2){left:31px;bottom:2px}
+.v16-side .globe i:nth-child(3){left:56px;bottom:4px}
+.v16-side .globe i:nth-child(4){left:81px;bottom:2px}
+.v16-side .globe i:nth-child(5){left:105px;bottom:4px}
+.v16-side .globe i:nth-child(6){left:18px;bottom:24px}
+.v16-side .globe i:nth-child(7){left:44px;bottom:23px}
+.v16-side .globe i:nth-child(8){left:70px;bottom:24px}
+.v16-side .globe i:nth-child(9){left:95px;bottom:23px}
+.v16-side .globe i:nth-child(10){left:56px;bottom:42px}
 .v16-side .mbody {
-  height: 112px;
+  height: 104px;
   border-width: 2px;
   background: linear-gradient(180deg, #cf261f 0%, #9b1614 68%, #6d0d0d 100%);
   box-shadow: inset 1px 1px 0 rgba(255, 190, 170, .28), inset -2px -2px 0 rgba(0, 0, 0, .4);
 }
-.v16-side .price { left: 7px; top: 7px; font-size: 10px; padding: 2px 4px; }
-.v16-side .sticker { top: 6px; right: 5px; font-size: 9px; padding: 1px 3px; }
+.v16-side .price {
+  left: 50%;
+  top: 5px;
+  transform: translateX(-50%);
+  font-size: 10px;
+  padding: 2px 6px;
+  white-space: nowrap;
+  border: 1px solid #8a5f00;
+}
 .v16-side .knob {
-  top: 24px;
-  width: 48px;
-  height: 48px;
-  margin-left: -24px;
+  top: 25px;
+  width: 42px;
+  height: 42px;
+  margin-left: -21px;
   border: 2px solid #353535;
   box-shadow: 0 2px 0 rgba(0, 0, 0, .55), inset 1px 1px 0 #fff;
 }
-.v16-side .knob b { width: 10px; margin-left: -5px; top: 5px; bottom: 5px; }
-.v16-side .chute { width: 44px; height: 28px; margin-left: -22px; bottom: 6px; }
+.v16-side .knob b { width: 9px; margin-left: -4.5px; top: 4px; bottom: 4px; }
+.v16-side .chute { width: 42px; height: 24px; margin-left: -21px; bottom: 6px; }
+/* taped paper label below the gacha stand: zero overlap with nameplate or knob */
+.m-sticker {
+  display: block;
+  margin: 5px auto 0;
+  padding: 2px 5px;
+  background: #fff4b8;
+  color: #8c1212;
+  border: 1px solid #c9b56a;
+  font: 700 10px/1.3 var(--f-gulim);
+  text-align: center;
+  box-shadow: 1px 1px 0 #000;
+}
 .v16-side .gside { max-width: none; min-width: 0; }
-.gcam { margin: 0 0 7px; }
+.gcam { margin: 0 0 6px; }
 .gcam-scr {
   position: relative;
-  aspect-ratio: 16 / 10;
+  aspect-ratio: 16 / 9.8;
   background: #000;
   border: 1px solid #3a4a60;
   overflow: hidden;
@@ -1119,12 +1204,12 @@ button.login:focus-visible { outline: 2px dashed #f0c020; }
 .gcam-scr .osd { font-size: 13px; }
 .gcam-scr .osd.tl { top: 4px; left: 6px; }
 .gcam-scr .osd.bl { bottom: 4px; left: 6px; }
-.v16-side .gintro { font-size: 12px; line-height: 1.45; margin: 0 0 6px; }
-.v16-side .left { margin: 0 0 5px; font-size: 12px; }
+.v16-side .gintro { font-size: 12px; line-height: 1.4; margin: 0 0 5px; }
+.v16-side .left { margin: 0 0 4px; font-size: 12px; }
 .v16-side .left span { color: #8c96a8; }
 .gspec {
   margin: 0;
-  padding-top: 5px;
+  padding-top: 4px;
   border-top: 1px dotted #2c3a4e;
   font-size: 11px;
   color: #9ec6c0;
@@ -1140,14 +1225,14 @@ button.login:focus-visible { outline: 2px dashed #f0c020; }
   background: #070b12;
 }
 .floors-v16 th, .floors-v16 td {
-  padding: 5px 7px;
+  padding: 4px 7px;
   border-bottom: 1px dashed #243044;
   text-align: left;
   vertical-align: middle;
 }
 .floors-v16 tr:last-child th, .floors-v16 tr:last-child td { border-bottom: 0; }
 .floors-v16 th {
-  width: 34px;
+  width: 32px;
   font: 15px/1 var(--f-mono);
   color: #f0c020;
   background: #0c131e;
@@ -1157,7 +1242,7 @@ button.login:focus-visible { outline: 2px dashed #f0c020; }
 .floors-v16 td.st { text-align: right; font-size: 11px; color: #8c96a8; white-space: nowrap; }
 .floors-v16 tr.lit td.st { color: #ffaa5a; font-weight: 700; }
 .floors-v16 tr.nofloor { cursor: pointer; }
-.floors-v16 tr.nofloor th, .floors-v16 tr.nofloor td { color: #6e788a; }
+.floors-v16 tr.nofloor th, .floors-v16 tr.nofloor td { color: #7a8496; }
 .floors-v16 tr.nofloor.lit th, .floors-v16 tr.nofloor.lit td { color: #ff8a80; background: #1c0b0e; }
 .floors-v16 tr.nofloor:focus-visible { outline: 2px dashed #f0c020; outline-offset: -2px; }
 
@@ -1166,8 +1251,8 @@ button.login:focus-visible { outline: 2px dashed #f0c020; }
   justify-content: space-between;
   align-items: center;
   gap: 8px;
-  margin-top: 8px;
-  padding: 6px 8px;
+  margin-top: 6px;
+  padding: 5px 8px;
   background: #06090f;
   border: 1px solid #2c3a4e;
   font-size: 11px;
@@ -1179,7 +1264,7 @@ button.login:focus-visible { outline: 2px dashed #f0c020; }
   padding: 2px 6px;
   background: #000;
   color: #ffaa5a;
-  font: 19px/1 var(--f-mono);
+  font: 18px/1 var(--f-mono);
   letter-spacing: 2px;
   border: 2px solid;
   border-color: #1c2430 #506074 #506074 #1c2430;
@@ -1189,7 +1274,7 @@ button.login:focus-visible { outline: 2px dashed #f0c020; }
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 6px;
-  margin-top: 8px;
+  margin-top: 6px;
 }
 .wbtn {
   all: unset;
@@ -1213,8 +1298,8 @@ button.login:focus-visible { outline: 2px dashed #f0c020; }
 
 .broken-banner {
   margin: auto 0 0;
-  padding: 6px 7px;
-  margin-top: 8px;
+  padding: 5px 7px;
+  margin-top: 6px;
   border: 1px dashed #3a4a60;
   background: #070b12;
   display: flex;
@@ -1255,10 +1340,12 @@ button.login:focus-visible { outline: 2px dashed #f0c020; }
   .cam-stage .osd { font-size: 13px; }
   .cam-stage .osd.br { display: none; }
   .cam-cap { flex-wrap: wrap; }
-  .v16-side .box.gacha .gbox { grid-template-columns: 136px minmax(0, 1fr); gap: 10px; }
-  .v16-side .box.gacha .machine { width: 132px; }
-  .v16-side .globe i:nth-child(5) { left: 100px; }
-  .v16-side .globe i:nth-child(9) { left: 90px; }
+  .broken-tag { display: none; }
+  .notice-strip p { white-space: normal; }
+  .v16-side .box.gacha .gbox { grid-template-columns: 134px minmax(0, 1fr); gap: 10px; }
+  .v16-side .box.gacha .machine { width: 130px; }
+  .v16-side .globe i:nth-child(5) { left: 97px; }
+  .v16-side .globe i:nth-child(9) { left: 88px; }
   .portal-acts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .wbtn { font-size: 11px; padding: 6px 3px; }
 }
