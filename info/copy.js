@@ -1,7 +1,8 @@
-// Words for /info v12 (폐장 후 아쿠아리움).
+// Words for /info v15e (폐장 후 아쿠아리움). The ten-turn story copy (capsules, stage tank lines, later tour places)
+// moved out with the story; /demo keeps its own words.
 // "care" lines are Bori's, copied from the team concept doc (폐장 후 아쿠아리움 컨셉, CH 03 안내 방송).
 // Everything else was written by Gemini (gemini-4-neon-high via agy) from Claude's brief, then checked by Claude:
-// one typo fixed. "tour" (the wandering camera's places and signs) was written by Claude from Bori's stage table:
+// one typo fixed. "tour" (the wandering camera's first-round places and signs) was written by Claude from Bori's stage table:
 // ordinary aquarium signage, nothing odd on its own. Edit the words here; b3.js reads this file.
 export const COPY = {
   "ticker": [
@@ -11,55 +12,12 @@ export const COPY = {
     "폐장 후에도 혼자 남으신 분은 수조 앞을 천천히 둘러보세요.",
     "로비 기념품점 옆 뽑기 기계가 새 캡슐로 가득 채워졌어요!"
   ],
-  "capsules": [
-    {
-      "label": "노란 먹이",
-      "card": "축하해요! 주황 물고기들이 좋아하는 먹이예요. 물에 넣으면 반짝이며 모여들어요^^"
-    },
-    {
-      "label": "영양 알갱이",
-      "card": "잘 돌봐주셔서 고마워요! 배부른 물고기들은 빛이 한층 더 맑아진답니다."
-    },
-    {
-      "label": "칭찬 간식",
-      "card": "세 번이나 챙겨주셨네요^^ 착한 손길을 기억한 물고기들이 금방 알아봐요!"
-    },
-    {
-      "label": "하얀 새 친구",
-      "card": "반가워요! 수조에 하얀 물고기가 새로 왔어요. 아직 낯설어서 조용히 헤엄친답니다."
-    },
-    {
-      "label": "하얀 친구 둘",
-      "card": "하얀 친구가 한 마리 더 늘었어요^^ 손을 내밀어도 조금만 기다려 주세요."
-    },
-    {
-      "label": "깨끗한 새 식구",
-      "card": "말갛고 얌전한 하얀 물고기예요. 수조가 전보다 훨씬 단정해 보이지 않나요?"
-    },
-    {
-      "label": "새 식구 도착",
-      "card": "하얀 친구가 들어오면 주황 물고기 하나가 위로 올라가 쉬어요. 배려심이 깊죠^^"
-    },
-    {
-      "label": "차례로 휴식",
-      "card": "수조 자리는 열두 칸이 딱 맞아요. 새 친구가 온 만큼 먼저 있던 애들은 쉬어야죠."
-    },
-    {
-      "label": "빈자리 채움",
-      "card": "하얀 물고기가 또 왔어요. 오래 수고한 친구 대신 이제 이쪽이 자리를 채워요."
-    },
-    {
-      "label": "빈 캡슐",
-      "card": "오늘 몫을 다 뽑으셨어요! 안은 비어 있지만 수조 유리에 손을 대 보세요^^"
-    }
-  ],
-  "tank_msgs": [
-    "유리에 손가락을 대 보세요! 주황 물고기들이 반갑게 따라와요^^",
-    "먹이를 잘 받아먹어 빛이 환해졌어요! 손끝을 따라 신나게 몰려들어요.",
-    "하얀 새 물고기는 아직 수줍음이 많아요. 조금만 더 지켜봐 주세요^^",
-    "위에 떠 있는 주황 물고기는 쉬고 있어요. 조용히 두어 주세요.",
-    "이제 하얀 물고기들이 손을 알아보네요^^ 새로 맞이한 열두 마리예요!"
-  ],
+  "tank_msg": "유리에 손가락을 대 보세요! 주황 물고기들이 반갑게 따라와요^^",
+  "gacha": {
+    "title": "로비 뽑기",
+    "msg": "로비 뽑기는 전시장에서 직접 돌려 주세요. 뽑은 캡슐 속 물고기는 전시장 대형 수조로 들어갑니다^^",
+    "buttons": ["전시장 화면 보기", "확인"]
+  },
   "rules": [
     "관람 중에는 사진 플래시를 꺼 주세요. 물고기들이 놀랄 수 있어요.",
     "수조 유리를 세게 두드리지 마시고 손바닥만 살며시 대어 주세요.",
@@ -103,16 +61,8 @@ export const COPY = {
     "stay": "오늘 해저마을에 {t} 동안 머물러 주셨어요. 다음에도 꼭 다시 놀러 오세요!"
   },
   "tour": [
-    { "stage": 0, "cam": "CAM 04", "place": "정문", "img": "cam02", "sign": "오늘 관람이 끝났습니다" },
-    { "stage": 0, "cam": "CAM 07", "place": "직원 통로", "img": "cam09", "sign": "관계자 외 출입금지" },
-    { "stage": 1, "cam": "CAM 05", "place": "기념품점", "img": "cam05", "sign": "계산은 정문 옆 카운터에서" },
-    { "stage": 1, "cam": "CAM 12", "place": "해저 터널", "img": "ai_porthole", "sign": "유리에 기대지 마세요", "low": true },
-    { "stage": 2, "cam": "CAM 09", "place": "비상계단", "img": "cam07", "sign": "비상구 →" },
-    { "stage": 2, "cam": "CAM 11", "place": "B2 주차장", "img": "cam08", "sign": "먹이를 주지 마십시오" },
-    { "stage": 3, "cam": "CAM 14", "place": "수조 관리실", "img": "cam09", "sign": "수조 관리실 문을 닫아 주세요" },
-    { "stage": 3, "cam": "CAM 16", "place": "미아 보호소", "img": "cam01", "sign": "보호자를 찾는 어린이는 이곳에서 기다립니다" },
-    { "stage": 3, "cam": "CAM 12", "place": "해저 터널", "img": "cam04", "sign": "대형 수조 →", "low": true },
-    { "stage": 4, "cam": "CAM 01", "place": "대형 수조", "img": "cam03", "sign": "손바닥만 살며시 대어 주세요", "low": true, "tank": true }
+    { "cam": "CAM 04", "place": "정문", "img": "cam02", "sign": "오늘 관람이 끝났습니다" },
+    { "cam": "CAM 07", "place": "직원 통로", "img": "cam09", "sign": "관계자 외 출입금지" }
   ],
   "care": [
     "오늘도 와 주셔서 감사합니다.",

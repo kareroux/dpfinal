@@ -1,12 +1,10 @@
-// /info v13: 폐장 후 아쿠아리움, as the aquarium's own ordinary homepage. the tank and the machine are the page;
-// the broadcast and the wandering camera are pop-up windows. The same night as the live tank cameras (/demo), on a phone, by finger.
-// Ten turns of the lobby 뽑기 move the night along (Bori's concept doc):
-//   turns 1-3  food. the orange fish rush to it and glow.
-//   turns 4-6  a pale fish joins. it does not follow your hand.
-//   turns 7-9  another pale fish, and one orange fish drifts to the top and dims ("resting").
-//   turn 10    the globe is empty. only pale fish are left, and now they follow your hand.
+// /info v15e: 폐장 후 아쿠아리움, as the aquarium's own ordinary homepage. the tank and the machine are the page;
+// the broadcast and the wandering camera are pop-up windows.
+// The ten-turn story (food, pale fish, resting fish, the hand on the glass) now plays only at the exhibition
+// computer (/demo). Here everything stays at the first night: 12 orange fish, a machine you can turn but that
+// sends its capsules to the exhibition, a broadcast that comes on once, a camera that walks its first rounds.
 // Nothing here talks to the lamps; that is /demo's job. Words live in copy.js.
-import { COPY } from './copy.js?v=13';   // versioned so a phone never mixes an old copy.js with this file
+import { COPY } from './copy.js?v=15e';   // versioned so a phone never mixes an old copy.js with this file
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -18,7 +16,7 @@ const store = {
 };
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const name = () => store.get('name') || '';
-const TURNS = COPY.capsules.length;   // 10
+const TURNS = 10;   // the machine always shows a full globe
 
 // ---------- feedback: vibrate where the phone can, a small nudge where it cannot ----------
 function buzz(pattern = 20) {
@@ -48,47 +46,19 @@ function dialog(title, msg, buttons = ['확인'], icon = '!') {
 }
 const T = '해저마을 아쿠아리움';
 
-// ---------- the night ----------
-// ?b3=p7 jumps to turn 7 (for the presentation); the settings panel's reset clears everything
-const q = new URLSearchParams(location.search).get('b3');
-if (q && /^p\d+$/.test(q)) { store.set('pulls', String(Math.min(TURNS, Number(q.slice(1))))); store.set('hand', ''); }
-let pulls = Math.min(TURNS, Number(store.get('pulls') || 0));
-const stageOf = (p) => (p === 0 ? 0 : p <= 3 ? 1 : p <= 6 ? 2 : p < TURNS ? 3 : 4);
-const paleFor = (p) => (p <= 3 ? 0 : p < TURNS ? p - 3 : 12);
-const restFor = (p) => (p <= 6 ? 0 : p < TURNS ? p - 6 : 12);
-let stage = stageOf(pulls);
+// ---------- the night: always the first one ----------
+// older versions kept the turn count and the hand print; clear them so a returning visitor is not stuck mid-story
+['pulls', 'hand'].forEach((k) => { try { localStorage.removeItem('b3.' + k); } catch { /* private mode */ } });
 
 // ---------- the tank: 16x16, row 0 at the bottom, like the lamp ----------
 const N = 16;
 const cv = $('#led'), g = cv.getContext('2d'), img = g.createImageData(N, N);
-const tankMsg = $('#tankMsg'), nO = $('#nO'), nP = $('#nP');
+const tankMsg = $('#tankMsg'), nO = $('#nO');
 const fish = [], foods = [];
 const rnd = (a, b) => a + Math.random() * (b - a);
-function addFish(kind, from) {
-  const f = { kind, x: rnd(2, 13), y: rnd(2, 12), vx: rnd(-1, 1), vy: rnd(-.5, .5), rest: 0, glow: 0 };
-  if (from === 'top') { f.y = 15; f.x = rnd(5, 10); f.vy = -1.5; }
-  fish.push(f); return f;
-}
-function restOne(instant) {
-  const o = fish.filter((f) => f.kind === 'o' && !f.rest);
-  if (!o.length) return;
-  const f = o[Math.floor(Math.random() * o.length)];
-  f.rest = instant ? 1 : 0.001;
-  if (instant) { f.y = rnd(14.4, 15); f.vx = 0; f.vy = 0; }
-}
-// rebuild tonight from the saved turn count
-for (let i = 0; i < 12; i++) addFish('o');
-for (let i = 0; i < paleFor(pulls); i++) addFish('p');
-for (let i = 0; i < restFor(pulls); i++) restOne(true);
-
-const setMsg = () => { tankMsg.textContent = COPY.tank_msgs[stage] || ''; };
-setMsg();
-let hudO = -1, hudP = -1;
-function hud() {
-  const o = fish.filter((f) => f.kind === 'o' && !f.rest).length, p = fish.filter((f) => f.kind === 'p').length;
-  if (o !== hudO) { hudO = o; nO.textContent = o; }
-  if (p !== hudP) { hudP = p; nP.textContent = p; }
-}
+for (let i = 0; i < 12; i++) fish.push({ x: rnd(2, 13), y: rnd(2, 12), vx: rnd(-1, 1), vy: rnd(-.5, .5), glow: 0 });
+tankMsg.textContent = COPY.tank_msg;
+nO.textContent = String(fish.length);
 
 // your finger is the hand. the lamp has 4 sensors along the bottom; here the whole glass counts.
 let touching = false, tx = -1, ty = -1;
@@ -99,7 +69,7 @@ function pointAt(e) {
   if (s !== Math.floor(tx / 4)) buzz(10);
   tx = nx * N; ty = (1 - ny) * N;
 }
-cv.addEventListener('pointerdown', (e) => { touching = true; cv.setPointerCapture(e.pointerId); pointAt(e); handOnGlass(); });
+cv.addEventListener('pointerdown', (e) => { touching = true; cv.setPointerCapture(e.pointerId); pointAt(e); });
 cv.addEventListener('pointermove', (e) => { if (touching || e.pointerType === 'mouse') { if (e.pointerType === 'mouse') touching = true; pointAt(e); shakeByHand(e); } });
 const lift = () => { if (touching) scatter(tx, ty); touching = false; };
 cv.addEventListener('pointerup', lift); cv.addEventListener('pointercancel', lift); cv.addEventListener('pointerleave', (e) => e.pointerType === 'mouse' && lift());
@@ -115,40 +85,28 @@ function dropFood(x) { foods.push({ x: Math.max(.5, Math.min(14.5, x)), y: 15.5 
 
 function scatter(x, y) {
   for (const f of fish) {
-    if (f.rest) continue;
     const dx = f.x - x, dy = f.y - y, d = Math.hypot(dx, dy) || 1;
     if (d < 5) { f.vx += (dx / d) * 4; f.vy += (dy / d) * 2; }
   }
 }
 
 function step(dt) {
-  const s = dt / 1000, follows = (f) => f.kind === 'o' || stage === 4;
+  const s = dt / 1000;
   for (let k = foods.length - 1; k >= 0; k--) { foods[k].y -= 1.6 * s; if (foods[k].y < 0.2) foods.splice(k, 1); }
   for (const f of fish) {
-    if (f.rest) {   // drifting up, dimming, then still
-      f.rest = Math.min(1, f.rest + s / 4);
-      f.vx *= 0.9; f.vy = 0; f.x += f.vx * s; f.y += (14.7 - f.y) * Math.min(1, s * 0.9);
-      continue;
-    }
     let ax = rnd(-3, 3), ay = rnd(-1.5, 1.5), rush = false;
-    if (touching && tx >= 0) {
+    if (touching && tx >= 0) {   // the orange fish come to your finger
       const dx = tx - f.x, dy = Math.min(ty, 4) - f.y, d = Math.hypot(dx, dy) || 1;
-      if (follows(f)) { if (d < (stage === 4 ? 24 : 11)) { ax += (dx / d) * 10; ay += (dy / d) * 10; rush = true; f.glow = Math.min(1, f.glow + s * 1.2); } }
-      else if (d < 4) { ax -= (dx / d) * 6; ay -= (dy / d) * 6; }      // the new ones keep away from your hand
+      if (d < 11) { ax += (dx / d) * 10; ay += (dy / d) * 10; rush = true; f.glow = Math.min(1, f.glow + s * 1.2); }
     }
-    if (f.kind === 'o' && foods.length) {
+    if (foods.length) {
       let best = null, bd = 99;
       for (const fd of foods) { const d = Math.hypot(fd.x - f.x, fd.y - f.y); if (d < bd) { bd = d; best = fd; } }
       ax += ((best.x - f.x) / (bd || 1)) * 12; ay += ((best.y - f.y) / (bd || 1)) * 12; rush = true;
       if (bd < .8) { foods.splice(foods.indexOf(best), 1); f.glow = 1; }
     }
-    if (f.kind === 'p' && stage < 4) {   // they stay near the orange ones
-      let near = null, nd = 99;
-      for (const o of fish) { if (o.kind !== 'o' || o.rest) continue; const d = Math.hypot(o.x - f.x, o.y - f.y); if (d < nd) { nd = d; near = o; } }
-      if (near && nd > 1.6) { ax += ((near.x - f.x) / nd) * 2.5; ay += ((near.y - f.y) / nd) * 2.5; }
-    }
     for (const o of fish) {
-      if (o === f || o.rest) continue;
+      if (o === f) continue;
       const dx = f.x - o.x, dy = f.y - o.y, d = Math.hypot(dx, dy);
       if (d > 0 && d < 1) { ax += (dx / d) * 5; ay += (dy / d) * 5; }
     }
@@ -168,9 +126,7 @@ function render() {
   const sh = 0.13 + 0.03 * Math.sin(clock / 2200);
   for (let i = 0; i < N * N; i++) { buf[3 * i] = 40 * sh; buf[3 * i + 1] = 90 * sh; buf[3 * i + 2] = 255 * sh; }
   for (const f of fish) {
-    const pale = f.kind === 'p';
-    const b = f.rest ? Math.max(0.16, 1 - f.rest) : (pale ? (stage === 4 ? 0.9 : 0.68) : 0.8) + 0.2 * f.glow;
-    const [R, G, B] = pale ? [214, 228, 255] : [255, 170, 90];
+    const b = 0.8 + 0.2 * f.glow, R = 255, G = 170, B = 90;
     for (let r = Math.floor(f.y) - 2; r <= Math.floor(f.y) + 2; r++) for (let c = Math.floor(f.x) - 2; c <= Math.floor(f.x) + 2; c++) {
       if (r < 0 || r >= N || c < 0 || c >= N) continue;
       const d = Math.hypot(c - f.x, r - f.y); if (d > 1.7) continue;
@@ -193,9 +149,8 @@ function camFish(now) {
   if (now - camLast < 120) return; camLast = now;   // CCTV frame rate
   for (const [c, x] of camCanvases) {
     x.clearRect(0, 0, c.width, c.height);
+    x.fillStyle = 'rgba(255,170,90,.85)';
     for (const f of fish) {
-      const a = f.rest ? Math.max(.08, 1 - f.rest) * .8 : .85;
-      x.fillStyle = f.kind === 'p' ? `rgba(214,228,255,${a})` : `rgba(255,170,90,${a})`;
       const px = Math.round((f.x / 15) * (c.width - 3)), py = Math.round(((15 - f.y) / 15) * (c.height - 2));
       x.fillRect(px, py, 2, 1); x.fillRect(px + (f.vx < 0 ? 2 : -1), py, 1, 1);
     }
@@ -212,17 +167,17 @@ let onScreen = true, last = performance.now();
 function frame(now) {
   if (!onScreen || document.hidden || now - last < 32) { if (!onScreen || document.hidden) last = now; requestAnimationFrame(frame); return; }
   const dt = Math.min(60, now - last); last = now; clock += dt;
-  step(dt); render(); camFish(now); hud();
+  step(dt); render(); camFish(now);
   requestAnimationFrame(frame);
 }
-hud(); render(); requestAnimationFrame(frame);
+render(); requestAnimationFrame(frame);
 
 // ---------- shaking: the phone, or the mouse going back and forth over the tank ----------
 let lastShake = 0, shakeTold = false;
 async function shaken() {
   const now = Date.now(); if (now - lastShake < 900) return; lastShake = now;
   buzz([60, 40, 60]);
-  for (const f of fish) if (!f.rest) { f.vx += rnd(-5, 5); f.vy += rnd(-3, 3); }
+  for (const f of fish) { f.vx += rnd(-5, 5); f.vy += rnd(-3, 3); }
   $('#tank').classList.add('slosh'); setTimeout(() => $('#tank').classList.remove('slosh'), 600);
   if (!shakeTold && !dlgOpen) { shakeTold = true; await dialog(T, esc(COPY.dialogs.shake)); }
 }
@@ -333,20 +288,17 @@ $$('[data-open]').forEach((a) => a.addEventListener('click', (e) => {
 // snow, until something happens in the tank; then the programme is on for a few seconds.
 const ch3 = $('#ch3'), ch3t = $('#ch3t'), careNo = $('#careNo'), eps = $('#eps');
 let ch3T;
-function cutIn(k = stage, ms = 6500) {
+function cutIn(k = 0, ms = 6500) {
   openPop('care', ms + 2500);
   ch3t.textContent = COPY.care[k]; careNo.textContent = String(k + 1);
   ch3.classList.remove('on'); void ch3.offsetWidth; ch3.classList.add('on');
   $$('button', eps).forEach((b, i) => b.classList.toggle('now', i === k));
   clearTimeout(ch3T); ch3T = setTimeout(() => { ch3.classList.remove('on'); $$('button', eps).forEach((b) => b.classList.remove('now')); }, ms);
 }
-// 다시 보기: one button per episode aired so far
-function careUpdate() {
-  eps.innerHTML = COPY.care.map((_, k) => `<button type="button" data-k="${k}"${k > stage ? ' disabled' : ''} aria-label="${k + 1}회 다시 보기">${k + 1}</button>`).join('');
-}
+// 다시 보기: one button per episode; only the first has aired here (the rest air at the exhibition)
+eps.innerHTML = COPY.care.map((_, k) => `<button type="button" data-k="${k}"${k > 0 ? ' disabled' : ''} aria-label="${k + 1}회 다시 보기">${k + 1}</button>`).join('');
 eps.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b && !b.disabled) { buzz(10); cutIn(Number(b.dataset.k)); } });
 ch3.addEventListener('click', () => cutIn());
-careUpdate();
 // shortly after you arrive, today's episode comes on once, so you know what this window is
 setTimeout(() => { if (!document.hidden) cutIn(); }, 3500);
 // snow on the empty channel, only while the window is open
@@ -365,85 +317,47 @@ setTimeout(() => { if (!document.hidden) cutIn(); }, 3500);
 }
 
 // ---------- 순환 카메라: the wandering camera ----------
-// it opens every so often (more often as the night goes on), shows one place after another every 6-10 s, then
-// closes. the places open up with the night; from the tunnel on it sometimes drops to a child's eye height (about 1 m),
-// always a little closer to the tank. at the end it stays in front of the tank.
+// it opens every so often, shows one place after another every 6-10 s, then closes. always its first rounds.
 const tourCam = $('#tourCam'), tourImg = $('#tourImg'), tourSign = $('#tourSign'), tourPlace = $('#tourPlace'), tourNote = $('#tourNote'), signsUl = $('#signs');
 const srcOf = (t) => (t.img.startsWith('cam') ? `img/cam/${t.img}.jpg` : `img/${t.img}.jpg`);
 let tourAt = -1, tourT, tourOpenT;
-const placesNow = () => COPY.tour.filter((t) => t.stage <= stage && (stage === 4 ? t.tank : !t.tank));
+const places = COPY.tour;
 function showPlace(t) {
   tourCam.classList.add('switch');
   setTimeout(() => {
     tourImg.src = srcOf(t); tourImg.alt = `${t.place} CCTV 화면`;
     tourSign.textContent = t.sign; tourPlace.textContent = `${t.cam} ${t.place}`;
-    tourCam.classList.toggle('low', !!t.low);
-    tourCam.classList.toggle('tankview', !!t.tank);
-    tourNote.textContent = t.tank ? '대형 수조 앞, 높이 1m.' : t.low ? `${t.place}, 높이 1m.` : '관내를 차례로 비춥니다.';
+    tourNote.textContent = '관내를 차례로 비춥니다.';
     tourCam.classList.remove('switch');
   }, calm ? 0 : 160);
 }
 function nextPlace() {
-  const ps = placesNow();
-  const fresh = ps.filter((t) => t.stage === stage);   // the newest places come up more often
-  const pool = fresh.length && Math.random() < 0.6 ? fresh : ps;
-  let i = COPY.tour.indexOf(pool[Math.floor(Math.random() * pool.length)]);
-  if (i === tourAt && ps.length > 1) i = COPY.tour.indexOf(ps[(ps.indexOf(COPY.tour[i]) + 1) % ps.length]);
-  tourAt = i; showPlace(COPY.tour[i]);
-  clearTimeout(tourT); if (stage < 4 && !pops.tour.hidden) tourT = setTimeout(nextPlace, 6000 + Math.random() * 4000);
+  let i = Math.floor(Math.random() * places.length);
+  if (i === tourAt && places.length > 1) i = (i + 1) % places.length;
+  tourAt = i; showPlace(places[i]);
+  clearTimeout(tourT); if (!pops.tour.hidden) tourT = setTimeout(nextPlace, 6000 + Math.random() * 4000);
 }
 function scheduleTour(first) {
   clearTimeout(tourOpenT);
-  if (stage === 4) return;
-  const wait = first ? 14000 : [38000, 30000, 24000, 18000][stage] + Math.random() * 8000;
+  const wait = first ? 14000 : 38000 + Math.random() * 8000;
   tourOpenT = setTimeout(() => {
     if (document.hidden || !pops.care.hidden && narrow.matches) return scheduleTour();
     openPop('tour', 13000 + Math.random() * 5000); nextPlace();
   }, wait);
 }
-function signsUpdate() {
-  const seen = []; COPY.tour.forEach((t) => { if (t.stage <= stage && !seen.includes(t.sign)) seen.push(t.sign); });
-  signsUl.innerHTML = seen.map((s) => `<li>${esc(s)}</li>`).join('');
-}
-// a new stage: once the broadcast has had its say, the camera goes to look
-function tourAfterStage() {
-  clearTimeout(tourOpenT);
-  tourOpenT = setTimeout(() => {
-    if (stage === 4) { pops.tour.dataset.keep = '1'; openPop('tour'); nextPlace(); }
-    else { openPop('tour', 15000); nextPlace(); }
-  }, narrow.matches ? 9500 : 2500);
-}
-tourCam.addEventListener('click', () => { if (stage < 4) nextPlace(); });
-signsUpdate(); showPlace(placesNow()[0] || COPY.tour[0]);
-if (stage === 4) { pops.tour.dataset.keep = '1'; setTimeout(() => { openPop('tour'); nextPlace(); }, 5000); } else scheduleTour(true);
-
-// the ending: at turn 10 the camera reaches the tank at child height. a small hand on the glass,
-// where your hand is.
-const feedState = $('#feedState');
-function showHand(col) {
-  const left = `${50 + (col / 16) * 22}%`;   // on the tank's glass, in both pictures
-  [$('#feed'), tourCam].forEach((el) => {
-    let h = $('.hand', el); if (!h) { h = document.createElement('i'); h.className = 'hand'; el.appendChild(h); }
-    h.style.left = left;
-  });
-  feedState.textContent = '관람객 1';
-}
-function handOnGlass() {
-  if (stage !== 4 || store.get('hand')) return;
-  store.set('hand', String(Math.round(tx)));
-  showHand(tx); buzz([40, 80, 40]);
-  pops.tour.dataset.keep = '1'; openPop('tour'); showPlace(COPY.tour.find((t) => t.tank));
-}
+tourCam.addEventListener('click', nextPlace);
+signsUl.innerHTML = [...new Set(places.map((t) => t.sign))].map((s) => `<li>${esc(s)}</li>`).join('');
+showPlace(places[0]);
+scheduleTour(true);
 
 // ---------- the lobby 뽑기 ----------
-const knob = $('#knob'), chute = $('#chute'), left = $('#gLeft'), card = $('#gCard');
-const CAP_COL = ['#ff9a4a', '#ffb347', '#ffc861', '#e8eefc', '#e8eefc', '#e8eefc', '#e8eefc', '#e8eefc', '#e8eefc', '#cfd3da'];
-const setLeft = () => { left.textContent = String(TURNS - pulls); $('#gacha').classList.toggle('empty', pulls >= TURNS); $$('.globe i').forEach((b, i) => (b.hidden = i < pulls)); };
-setLeft();
+// the knob turns as before, but the capsules come out only at the exhibition: a full turn shows a notice instead.
+const knob = $('#knob');
+$('#gLeft').textContent = String(TURNS);
 let turning = false, acc = 0, lastA = 0, nextTick = 90, ready = true;
 const angle = (e) => { const r = knob.getBoundingClientRect(); return Math.atan2(e.clientY - (r.top + r.height / 2), e.clientX - (r.left + r.width / 2)) * 180 / Math.PI; };
 let accAtDown = 0;
-knob.addEventListener('pointerdown', (e) => { if (pulls >= TURNS || !ready) return; turning = true; accAtDown = acc; knob.setPointerCapture(e.pointerId); lastA = angle(e); });
+knob.addEventListener('pointerdown', (e) => { if (!ready) return; turning = true; accAtDown = acc; knob.setPointerCapture(e.pointerId); lastA = angle(e); });
 knob.addEventListener('pointermove', (e) => {
   if (!turning) return;
   let a = angle(e), d = a - lastA; if (d > 180) d -= 360; if (d < -180) d += 360; lastA = a;
@@ -452,7 +366,7 @@ knob.addEventListener('pointermove', (e) => {
   if (acc >= nextTick) { nextTick += 90; buzz(18); }
   if (acc >= 360) { turning = false; dispense(); }
 });
-// a tap (no real turning) also works: each tap is a quarter turn, four taps and the capsule drops
+// a tap (no real turning) also works: each tap is a quarter turn, four taps make a full turn
 const stop = () => {
   if (turning && ready && acc - accAtDown < 12) {
     acc = (Math.floor(acc / 90) + 1) * 90; nextTick = acc + 90;
@@ -462,51 +376,16 @@ const stop = () => {
   turning = false;
 };
 knob.addEventListener('pointerup', stop); knob.addEventListener('pointercancel', stop);
-knob.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && ready && pulls < TURNS) { e.preventDefault(); acc = 360; knob.style.setProperty('--a', '360deg'); dispense(); } });
+knob.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && ready) { e.preventDefault(); acc = 360; knob.style.setProperty('--a', '360deg'); dispense(); } });
 
-function dispense() {
+async function dispense() {
   ready = false; acc = 0; nextTick = 90;
   setTimeout(() => knob.style.setProperty('--a', '0deg'), 400);
   buzz([30, 30, 60]);
-  const i = pulls;
-  const cap = document.createElement('button'); cap.type = 'button'; cap.className = 'capsule'; cap.setAttribute('aria-label', '캡슐 열기');
-  cap.style.setProperty('--c', CAP_COL[i]);
-  chute.innerHTML = ''; chute.appendChild(cap);
-  card.hidden = true; $('#gTip').hidden = false;
-  cap.addEventListener('click', () => openCap(i, cap), { once: true });
-  cap.focus({ preventScroll: true });
+  const v = await dialog(COPY.gacha.title, esc(COPY.gacha.msg), COPY.gacha.buttons);
+  ready = true;
+  if (v === 0) location.href = '../demo/';
 }
-function openCap(i, cap) {
-  cap.classList.add('open'); buzz(25); $('#gTip').hidden = true;
-  pulls = i + 1; store.set('pulls', String(pulls)); setLeft();
-  const prev = stage; stage = stageOf(pulls);
-  const c = COPY.capsules[i];
-  setTimeout(() => {
-    chute.innerHTML = '';
-    card.hidden = false;
-    card.className = 'gcard' + (i >= 3 ? ' pale' : '') + (i === TURNS - 1 ? ' empty' : '');
-    card.innerHTML = `<canvas width="12" height="8" aria-hidden="true"></canvas><b>${esc(c.label)}</b><p>${esc(c.card)}</p>`;
-    sprite($('canvas', card), i);
-    // what the capsule does to the tank
-    if (i < 3) { [6, 8, 10].forEach((x, k) => setTimeout(() => dropFood(x + rnd(-1, 1)), k * 260)); }
-    else if (i < TURNS - 1) { addFish('p', 'top'); if (i >= 6) setTimeout(() => restOne(false), 1200); }
-    else { while (fish.filter((f) => f.kind === 'p').length < 12) addFish('p', 'top'); fish.forEach((f) => { if (f.kind === 'o' && !f.rest) f.rest = 0.001; }); }
-    setMsg(); cutIn(); careUpdate(); hud(); setTimeout(hud, 1300);
-    if (stage !== prev) { signsUpdate(); tourAfterStage(); }
-    ready = true;
-  }, 450);
-}
-function sprite(c, i) {
-  const x = c.getContext('2d');
-  if (i === TURNS - 1) { x.fillStyle = '#9aa0aa'; x.fillRect(2, 2, 8, 1); x.fillRect(2, 5, 6, 1); return; }   // a slip of paper, nothing else
-  if (i < 3) { x.fillStyle = '#c98a3a'; [[3, 3], [5, 4], [7, 3], [4, 5], [6, 6], [8, 5]].forEach(([a, b]) => x.fillRect(a, b, 1, 1)); return; }
-  const px = ['..........', '..####..#.', '.######.##', '#.######..', '.######.##', '..####..#.'];
-  x.fillStyle = 'rgb(214,228,255)';
-  px.forEach((row, y) => [...row].forEach((ch, xx) => { if (ch === '#') x.fillRect(xx + 1, y + 1, 1, 1); }));
-  x.fillStyle = '#000'; x.fillRect(3, 3, 1, 1);
-}
-
-if (store.get('hand')) showHand(Number(store.get('hand')));
 
 // ---------- words on the page ----------
 $('#ticker').textContent = [...COPY.ticker, ...COPY.ticker].join('  ─  ');

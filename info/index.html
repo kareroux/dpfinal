@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=VT323&display=swap">
-<link rel="stylesheet" href="style.css?v=13">
+<link rel="stylesheet" href="style.css?v=15e">
 </head>
 <body>
 
@@ -81,17 +81,14 @@
           <div class="globe" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
           <div class="mbody">
             <span class="price">수조 선물</span>
-            <div class="knob" id="knob" tabindex="0" role="button" aria-label="손잡이. 한 바퀴 돌리거나 네 번 누르면 캡슐이 나옵니다."><b></b></div>
+            <div class="knob" id="knob" tabindex="0" role="button" aria-label="손잡이. 한 바퀴 돌리거나 네 번 눌러 보세요. 진짜 캡슐은 전시장에서 나옵니다."><b></b></div>
             <span class="sticker">돌리거나 톡톡 네 번</span>
             <div class="chute" id="chute"></div>
           </div>
         </div>
         <div class="gside">
-          <p class="gintro">손잡이를 한 바퀴 돌리면(톡톡 네 번 눌러도 됩니다) 캡슐이 하나 나옵니다. 캡슐 속 선물은 대형 수조로 들어갑니다.</p>
+          <p class="gintro">손잡이를 돌려 보세요. 진짜 캡슐은 전시장에서 나옵니다</p>
           <p class="left">남은 캡슐 <b id="gLeft">10</b><span>하루 10개</span></p>
-          <p class="gtip" id="gTip" hidden>캡슐이 나왔습니다. 눌러서 열어 주세요.</p>
-          <p class="gempty">오늘 준비한 캡슐이 모두 나갔습니다.</p>
-          <div class="gcard" id="gCard" hidden></div>
         </div>
       </div>
     </section>
@@ -476,7 +473,7 @@
   $$('a[href="#about"]').forEach((a) => a.addEventListener('click', () => { about.open = true; }));
 })();
 </script>
-<script type="module" src="b3.js?v=13b"></script>
+<script type="module" src="b3.js?v=15e"></script>
 <script src="v/switch.js"></script>
 </body>
 </html>
