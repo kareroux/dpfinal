@@ -862,8 +862,12 @@ button.login:focus-visible { outline: 2px dashed #f0c020; }
 
 /* ================= v16: 2003 analog-horror aquarium portal & archival CCTV hub ================= */
 /* preserves v13 palette, fonts, archive bar, masthead, .box/.bh and Win98 chrome while composing a dense 1:1 desktop first screen */
-.archive .in { max-width: 1160px; }
-.aq { width: min(1160px, 100%); padding: 8px 12px 34px; }
+.archive .in { max-width: 1056px; }
+.aq { width: min(1056px, 100%); padding: 8px 12px 34px; }
+@media (min-width: 1380px) {
+  .archive .in { max-width: 1160px; }
+  .aq { width: min(1160px, 100%); }
+}
 .aq-head { margin: 0 0 8px; }
 .welcome { margin: 0 0 5px; }
 .toprow { margin: 0 0 6px; }
@@ -877,7 +881,7 @@ button.login:focus-visible { outline: 2px dashed #f0c020; }
 
 .v16-hero {
   display: grid;
-  grid-template-columns: minmax(0, 1.56fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.52fr) minmax(0, 1fr);
   gap: 10px;
   align-items: stretch;
 }
@@ -894,21 +898,24 @@ button.login:focus-visible { outline: 2px dashed #f0c020; }
 .hero-tank { display: flex; flex-direction: column; }
 .hero-stage {
   display: grid;
-  grid-template-columns: minmax(0, 1.88fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.78fr) minmax(0, 1fr);
   gap: 10px;
   align-items: start;
 }
 .cam-stage { margin: 0; display: flex; flex-direction: column; min-width: 0; }
 .cam-stage .screen {
   position: relative;
-  aspect-ratio: 16 / 9.8;
+  aspect-ratio: 16 / 10.6;
   width: 100%;
   background: #000;
   border: 2px solid;
   border-color: #4a5c73 #161d28 #161d28 #4a5c73;
-  box-shadow: inset 0 0 0 1px #000;
+  box-shadow: inset 0 0 0 1px #000, inset 0 0 18px rgba(0, 0, 0, .75);
 }
-/* deeper L03-style dark oval CRT vignette + faint scanlines */
+.cam-stage .screen:hover, .cam-stage .screen.lit {
+  border-color: #7fa8a2 #1a2832 #1a2832 #7fa8a2;
+}
+/* deeper L03-style dark oval CRT vignette + faint scanlines + subtle corner viewfinder reticles */
 .cam-stage .screen::before {
   content: '';
   position: absolute;
@@ -924,6 +931,7 @@ button.login:focus-visible { outline: 2px dashed #f0c020; }
   z-index: 3;
   pointer-events: none;
   background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M2 10V2h8M90 2h8v8M98 90v8h-8M10 98H2v-8' fill='none' stroke='%239ec6c0' stroke-opacity='.38' stroke-width='.7' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat,
     repeating-linear-gradient(0deg, rgba(0, 0, 0, .24) 0 1px, transparent 1px 3px),
     linear-gradient(180deg, rgba(158, 198, 192, .05) 0%, transparent 18%, transparent 86%, rgba(0, 0, 0, .28) 100%);
 }
@@ -969,9 +977,9 @@ button.login:focus-visible { outline: 2px dashed #f0c020; }
 .notice-strip {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   margin-top: 5px;
-  padding: 4px 7px;
+  padding: 4px 6px;
   background: #0c131e;
   border: 1px solid #2c3a4e;
   border-left: 3px solid #f0c020;
@@ -1112,14 +1120,14 @@ button.login:focus-visible { outline: 2px dashed #f0c020; }
 /* right column top: compact gacha machine + CAM 02 lobby photo */
 .v16-side .box.gacha .gbox {
   display: grid;
-  grid-template-columns: 142px minmax(0, 1fr);
-  gap: 11px;
+  grid-template-columns: 138px minmax(0, 1fr);
+  gap: 10px;
   align-items: start;
   justify-items: stretch;
   text-align: left;
 }
 .v16-side .box.gacha .machine {
-  width: 138px;
+  width: 134px;
   margin: 0 auto;
   transform: none;
   filter: drop-shadow(2px 3px 0 rgba(0, 0, 0, .65));
