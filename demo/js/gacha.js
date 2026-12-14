@@ -3,10 +3,31 @@
 // drops a capsule, and the capsule rolls out and opens.
 import * as THREE from 'three';
 import * as X from './tex.js?v=3';
-import { mat, box, mesh, newScene, cctvCam } from './rooms.js?v=3';
+import { Reflector } from 'three/addons/objects/Reflector.js';
+import { box, mesh, newScene, cctvCam } from './rooms.js?v=3';
 
 const PI = Math.PI;
+const WARM = [0xffe2b0, 0xffd08a, 0xfff0d0];
 const PALETTE = [0xff4d6d, 0xffd166, 0x2ec4b6, 0x4cc9f0, 0xff8fab, 0xffaa5a, 0x9b5de5];
+
+// real photo-scanned surfaces (Poly Haven, CC0), the same ones the tank feed uses
+const PH = (n, m) => `https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/${n}/${n}_${m}_1k.jpg`;
+const texLoader = new THREE.TextureLoader();
+const phCache = new Map();
+function photo(name, rx, ry, o = {}) {
+  const load = (m, srgb) => {
+    const key = name + m;
+    if (!phCache.has(key)) {
+      const t = texLoader.load(PH(name, m));
+      t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8;
+      if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+      phCache.set(key, t);
+    }
+    const c = phCache.get(key).clone(); c.repeat.set(rx, ry);
+    return c;
+  };
+  return new THREE.MeshStandardMaterial({ map: load('diff', true), normalMap: load('nor_gl', false), roughnessMap: load('rough', false), ...o });
+}
 
 function catenary(a, b, sag, n) {
   const pts = [];
@@ -18,31 +39,56 @@ function catenary(a, b, sag, n) {
 }
 
 export function createGacha(ctx) {
-  const s = newScene(ctx, 0x07040a, 0.07, 0.18);
+  const s = newScene(ctx, 0x0b2a38, 0.085, 0.15);
 
-  // ground and striped tent
-  const ground = mesh(new THREE.PlaneGeometry(14, 14), mat(X.wood('boards', [96, 70, 48]), 6, 6, { roughness: 0.7 }), 0, 0, 0, { cast: false });
-  ground.rotation.x = -PI / 2; s.add(ground);
-  const tentTex = X.stripes('tent', '#b3141f', '#efe3cf', 16);
-  const tent = mesh(new THREE.CylinderGeometry(4.2, 4.2, 4.2, 64, 1, true, PI / 2, PI),
-    new THREE.MeshStandardMaterial({ map: X.rep(tentTex, 3, 1), side: THREE.BackSide, roughness: 0.95 }), 0, 2.1, 0.6, { cast: false });
-  s.add(tent);
-  const roof = mesh(new THREE.ConeGeometry(4.25, 1.6, 64, 1, true, PI / 2, PI),
-    new THREE.MeshStandardMaterial({ map: X.rep(tentTex, 3, 1), side: THREE.BackSide, roughness: 0.95 }), 0, 5.0, 0.6, { cast: false });
-  s.add(roof);
-
-  // bunting
-  const flagG = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-0.09, 0, 0), new THREE.Vector3(0.09, 0, 0), new THREE.Vector3(0, -0.2, 0)]);
-  flagG.computeVertexNormals();
-  catenary(new THREE.Vector3(-3.4, 3.4, -2.2), new THREE.Vector3(3.4, 3.4, -2.2), 0.7, 22).forEach((p, i) => {
-    const f = mesh(flagG, new THREE.MeshStandardMaterial({ color: PALETTE[i % PALETTE.length], side: THREE.DoubleSide, roughness: 0.8 }), p.x, p.y, p.z, { cast: false });
-    s.add(f);
-  });
+  // ── the hallway: one of the aquarium's corridors after closing, tank windows glowing down both walls ──
+  const HW = 2.4, HH = 3.6, HBACK = -16, HFRONT = 5;
+  const floorM = photo('concrete_floor_worn_001', 3, 8, { color: 0x5e7e8c, roughness: 0.5, normalScale: new THREE.Vector2(0.5, 0.5), transparent: true, opacity: 0.72 });
+  const fl = mesh(new THREE.PlaneGeometry(HW * 2, HFRONT - HBACK), floorM, 0, 0.004, (HFRONT + HBACK) / 2, { cast: false });
+  fl.rotation.x = -PI / 2; s.add(fl);
+  // a real mirror under the semi-transparent floor, as in the tank feed: the bulbs and tank glow reflect in the concrete
+  const refl = new Reflector(new THREE.PlaneGeometry(HW * 2, HFRONT - HBACK), { textureWidth: 1024, textureHeight: 1024, color: 0x8fa8b4, clipBias: 0.003 });
+  refl.rotation.x = -PI / 2; refl.position.set(0, 0, (HFRONT + HBACK) / 2); s.add(refl);
+  const wallM = photo('plastered_wall_04', 6, 1.2, { color: 0x3e6474 });
+  const darkM = photo('plastered_wall_04', 2, 6, { color: 0x1e3640 });
+  for (const sx of [-1, 1]) {
+    const w = mesh(new THREE.PlaneGeometry(HFRONT - HBACK, HH), wallM, sx * HW, HH / 2, (HFRONT + HBACK) / 2, { cast: false });
+    w.rotation.y = -sx * PI / 2; s.add(w);
+  }
+  const ceil = mesh(new THREE.PlaneGeometry(HW * 2, HFRONT - HBACK), darkM, 0, HH, (HFRONT + HBACK) / 2, { cast: false });
+  ceil.rotation.x = PI / 2; s.add(ceil);
+  const endWall = mesh(new THREE.PlaneGeometry(HW * 2, HH), darkM, 0, HH / 2, HBACK, { cast: false }); s.add(endWall);
+  // green exit sign at the far end
+  s.add(box(0.5, 0.18, 0.04, new THREE.MeshBasicMaterial({ color: new THREE.Color(0.2, 1.6, 0.6) }), 0, 2.9, HBACK + 0.05, { cast: false }));
+  // skirting and a ceiling trim line, like the hall
+  const trimM = new THREE.MeshStandardMaterial({ color: 0x7f98a2, roughness: 0.45 });
+  for (const sx of [-1, 1]) {
+    s.add(box(0.03, 0.1, HFRONT - HBACK, trimM, sx * (HW - 0.015), 0.05, (HFRONT + HBACK) / 2, { cast: false }));
+  }
+  // tank windows: blue glow that fades into the dark down the corridor
+  const tankTex = X.vGradient('ghtank', '#9cecf0', '#1f86b8');
+  const winM = new THREE.MeshBasicMaterial({ map: tankTex });
+  const frameM = new THREE.MeshStandardMaterial({ color: 0x0c1a22, roughness: 0.6 });
+  for (const z of [-1.6, -6.2, -10.8]) {
+    for (const sx of [-1, 1]) {
+      const w = mesh(new THREE.PlaneGeometry(3.2, 2.3), winM, sx * (HW - 0.02), 1.65, z, { cast: false, receive: false });
+      w.rotation.y = -sx * PI / 2; s.add(w);
+      s.add(box(0.06, 2.45, 0.08, frameM, sx * (HW - 0.03), 1.65, z - 1.64, { cast: false }));
+      s.add(box(0.06, 2.45, 0.08, frameM, sx * (HW - 0.03), 1.65, z + 1.64, { cast: false }));
+      s.add(box(0.06, 0.08, 3.36, frameM, sx * (HW - 0.03), 0.46, z, { cast: false }));
+      s.add(box(0.06, 0.08, 3.36, frameM, sx * (HW - 0.03), 2.84, z, { cast: false }));
+    }
+  }
+  // the nearest pair of windows actually light the corridor (and the machine) blue
+  for (const sx of [-1, 1]) {
+    const l = new THREE.RectAreaLight(0x7fdcff, 3.2, 3.2, 2.3);
+    l.position.set(sx * (HW - 0.05), 1.65, -1.6); l.lookAt(0, 1.65, -1.6); s.add(l);
+  }
 
   // ── machine ──
   const machine = new THREE.Group();
   s.add(machine);
-  const red = new THREE.MeshStandardMaterial({ color: 0xc8102e, metalness: 0.35, roughness: 0.3 });
+  const red = new THREE.MeshPhysicalMaterial({ color: 0xb00d24, metalness: 0.15, roughness: 0.32, clearcoat: 1, clearcoatRoughness: 0.06 });
   const gold = new THREE.MeshStandardMaterial({ color: 0xd4a640, metalness: 1, roughness: 0.25 });
   const chrome = new THREE.MeshStandardMaterial({ color: 0xdadde2, metalness: 1, roughness: 0.15 });
   machine.add(mesh(new THREE.CylinderGeometry(0.36, 0.41, 0.74, 48), red, 0, 0.37, 0));
@@ -73,7 +119,7 @@ export function createGacha(ctx) {
 
   // capsules inside the globe
   const CAPS = 46, CR = 0.06;
-  const capsMesh = new THREE.InstancedMesh(new THREE.SphereGeometry(CR, 20, 14), new THREE.MeshStandardMaterial({ roughness: 0.22, metalness: 0 }), CAPS);
+  const capsMesh = new THREE.InstancedMesh(new THREE.SphereGeometry(CR, 20, 14), new THREE.MeshPhysicalMaterial({ roughness: 0.18, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.05 }), CAPS);
   capsMesh.castShadow = true;
   const caps = [];
   const col = new THREE.Color();
@@ -95,30 +141,32 @@ export function createGacha(ctx) {
     addBulb(new THREE.Vector3(Math.cos(a) * 0.39, 0.62, Math.sin(a) * 0.39), i % 2 ? 0xffe2a8 : 0xff9f7a);
   }
   // sign
-  const sign = new THREE.Group(); sign.position.set(0, 2.35, -1.1);
+  const sign = new THREE.Group(); sign.position.set(0, 2.55, -0.9);
   const signTex = X.label('gsign', '뽑기', { w: 512, h: 192, bg: '#7c0c18', fg: '#ffe3a3', font: 'bold 120px Pretendard, sans-serif' });
   const signM = new THREE.MeshStandardMaterial({ map: signTex, emissiveMap: signTex, emissive: 0xffffff, emissiveIntensity: 0.05, roughness: 0.5 });
   sign.add(box(1.5, 0.56, 0.06, [gold, gold, gold, gold, signM, gold], 0, 0, 0, { cast: false }));
   s.add(sign);
+  const cableM = new THREE.MeshStandardMaterial({ color: 0x111111, roughness: 0.6 });
+  for (const x of [-0.6, 0.6]) s.add(box(0.008, HH - 2.83, 0.008, cableM, x, (HH + 2.83) / 2, -0.9, { cast: false }));
   const sw = 0.8, sh = 0.34;
   const border = [];
   for (let i = 0; i <= 10; i++) border.push([-sw + i * 0.16, sh]);
   for (let i = 1; i <= 4; i++) border.push([sw, sh - i * 0.136]);
   for (let i = 1; i <= 10; i++) border.push([sw - i * 0.16, -sh]);
   for (let i = 1; i <= 3; i++) border.push([-sw, -sh + i * 0.136]);
-  border.forEach(([x, y]) => addBulb(new THREE.Vector3(x, 2.35 + y, -1.06), 0xfff0c8));
+  border.forEach(([x, y]) => addBulb(new THREE.Vector3(x, 2.55 + y, -0.86), 0xfff0c8));
   // string lights
   const strings = [
-    [new THREE.Vector3(-3.4, 3.0, -1.6), new THREE.Vector3(3.4, 3.0, -1.6), 0.55, 20],
-    [new THREE.Vector3(-3.2, 3.15, 0.4), new THREE.Vector3(3.2, 3.15, 0.4), 0.7, 18],
-    [new THREE.Vector3(-3.6, 2.8, -0.6), new THREE.Vector3(0.2, 3.6, -2.8), 0.35, 12],
-    [new THREE.Vector3(3.6, 2.8, -0.6), new THREE.Vector3(-0.2, 3.6, -2.8), 0.35, 12],
+    [new THREE.Vector3(-HW + 0.05, 3.45, 0.6), new THREE.Vector3(HW - 0.05, 3.45, 0.6), 0.45, 14],
+    [new THREE.Vector3(-HW + 0.05, 3.45, -2.6), new THREE.Vector3(HW - 0.05, 3.45, -2.6), 0.45, 14],
+    [new THREE.Vector3(-HW + 0.08, 3.4, 2.4), new THREE.Vector3(-HW + 0.08, 3.4, -9), 0.3, 22],
+    [new THREE.Vector3(HW - 0.08, 3.4, 2.4), new THREE.Vector3(HW - 0.08, 3.4, -9), 0.3, 22],
   ];
   const wireM = new THREE.LineBasicMaterial({ color: 0x15110c });
   strings.forEach(([a, b, sag, n], si) => {
     const pts = catenary(a, b, sag, n);
     s.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), wireM));
-    pts.slice(1, -1).forEach((p, i) => addBulb(p.clone().add(new THREE.Vector3(0, -0.05, 0)), PALETTE[(i + si) % PALETTE.length]));
+    pts.slice(1, -1).forEach((p, i) => addBulb(p.clone().add(new THREE.Vector3(0, -0.05, 0)), WARM[(i + si) % WARM.length]));
   });
   const NB = bulbPos.length;
   const bulbs = new THREE.InstancedMesh(new THREE.SphereGeometry(0.022, 12, 8), new THREE.MeshBasicMaterial(), NB);
@@ -131,7 +179,7 @@ export function createGacha(ctx) {
   s.add(halos);
 
   // lights
-  s.add(new THREE.HemisphereLight(0x3a2448, 0x050305, 0.3));
+  s.add(new THREE.HemisphereLight(0x7fc8dc, 0x0a1c24, 0.35));
   const inner = new THREE.PointLight(0xffc27a, 0, 2.5, 2); inner.position.set(0, GY, 0); machine.add(inner);
   const key = new THREE.SpotLight(0xffe0b8, 0, 7, 0.55, 0.7, 1.6);
   key.position.set(0.6, 3.6, 1.6); key.target.position.set(0, 0.7, 0);
@@ -140,7 +188,12 @@ export function createGacha(ctx) {
   const fills = [[-2.2, 2.7, 0.2, 0xff8a5a], [2.2, 2.7, 0.2, 0xffd28a], [0, 1.7, 0.9, 0xffe6b0]].map(([x, y, z, c]) => {
     const l = new THREE.PointLight(c, 0, 6, 2); l.position.set(x, y, z); s.add(l); return l;
   });
-  const night = new THREE.PointLight(0x5a6cff, 0.6, 6, 2); night.position.set(-1.5, 2.5, 2); s.add(night);
+  // a cool downlight always on the machine, so it stands out in the dark corridor even before anyone turns it
+  const down = new THREE.SpotLight(0xd8f2ff, 1.4, 0, 0.32, 0.65, 0);
+  down.position.set(0, HH - 0.05, 0.4); down.target.position.set(0, 0.6, 0);
+  down.castShadow = true; down.shadow.mapSize.set(1024, 1024); down.shadow.bias = -0.0006;
+  s.add(down, down.target);
+  s.add(box(0.36, 0.04, 0.36, new THREE.MeshBasicMaterial({ color: new THREE.Color(1.4, 1.5, 1.6) }), 0, HH - 0.02, 0.4, { cast: false }));
 
   // prize capsule, confetti, orb
   const prize = new THREE.Group();
@@ -158,7 +211,7 @@ export function createGacha(ctx) {
   const CONF = 240;
   const conf = new THREE.InstancedMesh(new THREE.PlaneGeometry(0.03, 0.016), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }), CONF);
   const cf = Array.from({ length: CONF }, (_, i) => ({ p: new THREE.Vector3(), v: new THREE.Vector3(), r: new THREE.Euler(), w: new THREE.Vector3(Math.random() * 12, Math.random() * 12, Math.random() * 12) }));
-  cf.forEach((c, i) => conf.setColorAt(i, new THREE.Color(PALETTE[i % PALETTE.length]).multiplyScalar(1.6)));
+  cf.forEach((c, i) => conf.setColorAt(i, new THREE.Color(PALETTE[i % PALETTE.length]).multiplyScalar(0.8)));
   conf.visible = false; s.add(conf);
 
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), one = new THREE.Vector3(1, 1, 1), v3 = new THREE.Vector3(), cc = new THREE.Color();
@@ -185,10 +238,10 @@ export function createGacha(ctx) {
     });
   }
 
-  const camera = cctvCam(54, [0.95, 2.35, 3.3], [0, 1.05, 0], { zoom: 46, zoomLook: [0, 1.15, 0.1] });
+  const camera = cctvCam(56, [1.0, 1.7, 3.4], [-0.1, 1.15, -1.0], { zoom: 48, zoomLook: [0, 1.35, -0.2] });
 
   return {
-    scene: s, camera, exposure: 1.15,
+    scene: s, camera, exposure: 1.0, bloom: 0.6, clean: 1, vignette: 1.3,
     get busy() { return jt >= 0 && jt < 7; },
     update(dt, t, inp, focused) {
       dt = Math.min(dt, 0.05);
