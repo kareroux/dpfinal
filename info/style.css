@@ -1405,3 +1405,11 @@ footer.archive { border-bottom: 0; border-top: 1px solid #bbb; margin-top: 24px;
   .toprow .logo span { font-size: 15px; }
   .lmark { width: 72px; height: 45px; }
 }
+
+/* 16n: opening hours box with weekday and weekend hours, and a 예약하기 button that only looks like one */
+.hours { display: grid; justify-items: end; gap: 2px; padding: 6px 10px; }
+.hours b { font-size: 13px; }
+.hours .hrow { font: 11px/1.5 var(--f-gulim); color: #9ec6c0; }
+.hours .rsv { all: unset; margin-top: 4px; padding: 2px 10px; font: 700 11px/1.6 var(--f-gulim); color: #000; background: var(--c-board); border: 2px solid; border-color: #fff #404040 #404040 #fff; cursor: pointer; }
+.hours .rsv:active { border-color: #404040 #fff #fff #404040; }
+@media (max-width: 640px) { .hours { justify-items: center; } }

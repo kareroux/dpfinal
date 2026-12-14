@@ -449,7 +449,6 @@ if (b3Row) {
 // ---------- words on the page ----------
 $('#ticker').textContent = [...COPY.ticker, ...COPY.ticker].join('  ─  ');
 $('#rules').innerHTML = COPY.rules.map((r) => `<li>${esc(r)}</li>`).join('');
-$('#hours').addEventListener('click', () => dialog(T, esc(COPY.dialogs.closed)));
 $('#closeT').textContent = COPY.closing.title;
 $('#closeLine').textContent = COPY.closing.line;
 
