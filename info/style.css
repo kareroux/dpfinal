@@ -813,3 +813,36 @@ button.login:focus-visible { outline: 2px dashed #f0c020; }
   .pop .ptitle { font-size: 22px; }
 }
 @media (prefers-reduced-motion: reduce) { .pop-in { animation: none; } }
+
+/* ================= v15: information first. the play moved to /demo ================= */
+.box.demo { margin-top: 0; }
+.demo-in { display: grid; grid-template-columns: minmax(0, 190px) minmax(0, 1fr); gap: 16px; align-items: center; text-decoration: none; color: #ddd; }
+.demo-in:hover .dl { text-decoration: underline; }
+.dpic { width: 100%; height: auto; display: block; image-rendering: pixelated; border: 1px solid #2a3145; background: #000; }
+.dtxt { display: grid; gap: 8px; justify-items: start; }
+.dtxt .dl { font: 400 clamp(16px, 2.2vw, 20px)/1.4 var(--f-pixel); color: #f4f4f4; }
+.dtxt > span:not(.btn) { color: #aab; }
+.demo-in:focus-visible { outline: 2px dashed #f0c020; outline-offset: 2px; }
+@media (max-width: 480px) { .demo-in { grid-template-columns: minmax(0, 1fr); } .dpic { max-width: 220px; } }
+.tolog { margin: 0; padding: 14px var(--gut) 18px; text-align: center; font: 12px/1.6 var(--f-gulim); background: #000; }
+.tolog a { color: #9ec6c0; }
+
+/* the break: the old site ends, and its record begins */
+.recbreak { margin: 0; padding: 36px var(--gut) 28px; background: #000; text-align: center; }
+.recbreak hr { max-width: var(--w); margin: 0 auto 12px; border: 0; border-top: 1px dotted #556; }
+.recbreak p { margin: 0; color: #889; font: 12px/1.6 var(--f-gulim); }
+#record { scroll-margin-top: 0; padding-top: 0; }
+.manual { border-top: 0; }
+.rechead { display: flex; align-items: center; gap: 12px; max-width: var(--w); margin: 0 auto; padding: 8px var(--gut); font-size: 12px; color: #fff; background: linear-gradient(90deg, #000080, #1084d0); }
+.rechead span:last-child { color: #dfe6ff; }
+.rectoc { max-width: var(--w); margin: 0 auto; padding: 8px var(--gut); display: flex; flex-wrap: wrap; gap: 4px 14px; background: #f2f2f2; border: 1px solid #808080; border-top: 0; border-bottom: 0; font-size: 12px; }
+.manual .man a:not(.btn), .rectoc a { color: #0645ad; }
+.man section { scroll-margin-top: 8px; }
+@media (max-width: 760px) {
+  .man section { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .kw, .items, .pair, .shots, .plates, .slots { grid-template-columns: minmax(0, 1fr); }
+  .plates, .slots { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .rechead span:last-child { display: none; }
+}
+.gnb { grid-template-columns: repeat(4, 1fr); }
+@media (max-width: 620px) { .menu { grid-template-columns: repeat(4, 1fr); } }
