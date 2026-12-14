@@ -778,3 +778,38 @@ button.login:focus-visible { outline: 2px dashed #f0c020; }
 .chute .capsule { animation: drop .5s cubic-bezier(.3,1.6,.6,1), nudge 1.2s .6s ease-in-out infinite; }
 @keyframes nudge { 50% { transform: translateY(-3px) rotate(-8deg); } }
 @media (prefers-reduced-motion: reduce) { .chute .capsule { animation: none; } }
+
+/* ================= v13: the tank and the machine are the page; the broadcast and the camera are pop-ups ================= */
+.main2 { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); }
+.main2 .today-in { grid-template-columns: minmax(0, 1fr) 30%; align-items: end; }
+.main2 .gbox { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; }
+.main2 .gbox .machine { transform: scale(1.12); transform-origin: 50% 0; margin-bottom: 30px; }
+.main2 .gside { max-width: 300px; }
+.main2 .gcard { text-align: left; }
+.pop { position: fixed; z-index: 60; width: 300px; background: #d4d0c8; color: #000; border: 2px solid; border-color: #fff #404040 #404040 #fff; box-shadow: 3px 3px 0 #000; font: 12px/1.5 var(--f-gulim); }
+.pop[hidden] { display: none; }
+#popCare { right: 16px; top: 96px; }
+#popTour { left: 16px; bottom: 16px; width: 330px; }
+.pop .wt { display: flex; align-items: center; gap: 8px; padding: 3px 4px 3px 6px; background: linear-gradient(90deg, #000080, #1084d0); color: #fff; font: 700 12px/1.3 var(--f-gulim); cursor: move; touch-action: none; user-select: none; }
+.pop.dragging .wt { background: linear-gradient(90deg, #808080, #b0b0b0); }
+.pop .wt .live { font-weight: 400; font-size: 11px; color: #ffb0a8; animation: blink 1s steps(1) infinite; }
+.pop .x { all: unset; box-sizing: border-box; margin-left: auto; width: 18px; height: 16px; text-align: center; font: 700 12px/12px Arial; color: #000; background: #d4d0c8; border: 2px solid; border-color: #fff #404040 #404040 #fff; cursor: pointer; }
+.pop .x:active { border-color: #404040 #fff #fff #404040; }
+.pop .wb { display: block; padding: 6px; }
+.pop .tvscreen { border: 2px solid; border-color: #404040 #fff #fff #404040; }
+.pop .tvbar { color: #333; }
+.pop .tourcam { border: 2px solid; border-color: #404040 #fff #fff #404040; }
+.pop .tnote { margin: 4px 0 0; font-size: 11px; color: #333; }
+.pop-in { animation: popin .18s steps(3); }
+@keyframes popin { from { transform: scale(.85); opacity: .4; } }
+@media (max-width: 760px) {
+  .main2 { grid-template-columns: minmax(0, 1fr); }
+  .main2 .today-in { grid-template-columns: minmax(0, 1fr); }
+  .main2 .cam01 { width: 62%; justify-self: end; }
+  .main2 .cam01 .osd { font-size: 11px; } .main2 .cam01 .osd.tl, .main2 .cam01 .osd.tr { top: 4px; } .main2 .cam01 .osd.bl { bottom: 4px; }
+  .main2 .cam01 .osd.tr { display: none; }
+  .pop, #popTour { left: 8px; right: 8px; width: auto; }
+  #popCare, #popTour { top: auto; bottom: 8px; }
+  .pop .ptitle { font-size: 22px; }
+}
+@media (prefers-reduced-motion: reduce) { .pop-in { animation: none; } }

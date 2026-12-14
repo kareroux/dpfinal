@@ -1,11 +1,12 @@
-// /info v12: 폐장 후 아쿠아리움, as the aquarium's own ordinary homepage. The same night as the live tank cameras (/demo), on a phone, by finger.
+// /info v13: 폐장 후 아쿠아리움, as the aquarium's own ordinary homepage. the tank and the machine are the page;
+// the broadcast and the wandering camera are pop-up windows. The same night as the live tank cameras (/demo), on a phone, by finger.
 // Ten turns of the lobby 뽑기 move the night along (Bori's concept doc):
 //   turns 1-3  food. the orange fish rush to it and glow.
 //   turns 4-6  a pale fish joins. it does not follow your hand.
 //   turns 7-9  another pale fish, and one orange fish drifts to the top and dims ("resting").
 //   turn 10    the globe is empty. only pale fish are left, and now they follow your hand.
 // Nothing here talks to the lamps; that is /demo's job. Words live in copy.js.
-import { COPY } from './copy.js?v=12b';   // versioned so a phone never mixes an old copy.js with this file
+import { COPY } from './copy.js?v=13';   // versioned so a phone never mixes an old copy.js with this file
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -254,11 +255,86 @@ ax.addEventListener('click', async () => {
   catch { ax.hidden = true; }
 });
 
+// ---------- the two pop-up windows ----------
+// the tank and the machine never change place. the care programme and the wandering camera open by themselves
+// as 2003 pop-up windows, close by themselves, and can be dragged by the title bar or closed with ×.
+const narrow = matchMedia('(max-width: 760px)');
+const pops = { care: $('#popCare'), tour: $('#popTour') };
+// they sit outside <main>: main shakes with a CSS transform, and a fixed window inside a transformed box would scroll away.
+document.body.append(pops.care, pops.tour);
+const popT = {};
+function openPop(name, ms) {
+  const w = pops[name];
+  if (narrow.matches) Object.entries(pops).forEach(([n, o]) => { if (n !== name && !o.hidden && !o.dataset.keep) closePop(n); });   // a phone shows one at a time
+  if (w.hidden) { w.hidden = false; w.classList.remove('pop-in'); void w.offsetWidth; w.classList.add('pop-in'); buzz(12); }
+  raise(w); dodge(w);
+  clearTimeout(popT[name]); if (ms) popT[name] = setTimeout(() => closePop(name), ms);
+}
+function closePop(name) {
+  const w = pops[name]; clearTimeout(popT[name]);
+  if (w.dataset.keep) return;
+  w.hidden = true;
+  if (name === 'tour') { clearTimeout(tourT); scheduleTour(); }
+}
+// a window that opens by itself never sits on the machine: it moves to the other side (or, on a phone, the other end)
+const hits = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+function dodge(w) {
+  if (w.dataset.moved) return;   // you put it there yourself
+  // try the four corners and keep the one that covers least of the machine and the tank
+  const keep = ['#gacha .machine', '#gacha .gside', '#led', '#chute'].map((s) => $(s).getBoundingClientRect());
+  const cover = (r) => keep.reduce((s, k) => s + Math.max(0, Math.min(r.right, k.right) - Math.max(r.left, k.left)) * Math.max(0, Math.min(r.bottom, k.bottom) - Math.max(r.top, k.top)), 0);
+  const top0 = narrow.matches ? 8 : 70;
+  const spots = [['auto', '8px', '8px', 'auto'], [`${top0}px`, '8px', 'auto', 'auto'], [`${top0}px`, 'auto', 'auto', '8px'], ['auto', 'auto', '8px', '8px']];   // top right bottom left
+  const pref = w === pops.care ? [1, 0, 2, 3] : [3, 2, 0, 1];
+  let best = null, bestC = Infinity;
+  for (const i of pref) {
+    const [tp, rt, bt, lf] = spots[i];
+    Object.assign(w.style, { top: tp, right: rt, bottom: bt, left: lf });
+    if (narrow.matches) { w.style.left = w.style.right = ''; }
+    const c = cover(w.getBoundingClientRect());
+    if (c < bestC - 1) { bestC = c; best = i; }
+    if (c === 0) break;
+  }
+  const [tp, rt, bt, lf] = spots[best];
+  Object.assign(w.style, { top: tp, right: rt, bottom: bt, left: lf });
+  if (narrow.matches) { w.style.left = w.style.right = ''; }
+}
+let zTop = 60;
+const raise = (w) => { w.style.zIndex = String(++zTop); };
+Object.entries(pops).forEach(([name, w]) => {
+  $('.x', w).addEventListener('click', () => { delete w.dataset.keep; closePop(name); });
+  w.addEventListener('pointerdown', () => { raise(w); clearTimeout(popT[name]); });   // touching a window keeps it open
+  // drag by the title bar
+  const bar = $('[data-drag]', w);
+  let sx, sy, ox, oy, drag = false;
+  bar.addEventListener('pointerdown', (e) => {
+    if (e.target.closest('button')) return;
+    const r = w.getBoundingClientRect();
+    drag = true; sx = e.clientX; sy = e.clientY; ox = r.left; oy = r.top;
+    w.style.left = `${ox}px`; w.style.top = `${oy}px`; w.style.right = 'auto'; w.style.bottom = 'auto';
+    bar.setPointerCapture(e.pointerId); w.classList.add('dragging'); w.dataset.moved = '1'; e.preventDefault();
+  });
+  bar.addEventListener('pointermove', (e) => {
+    if (!drag) return;
+    const r = w.getBoundingClientRect();
+    const x = Math.max(Math.min(0, innerWidth - r.width), Math.min(Math.max(0, innerWidth - r.width), ox + e.clientX - sx));   // whole width on screen, so × stays reachable
+    const y = Math.max(0, Math.min(innerHeight - 30, oy + e.clientY - sy));   // title bar always on screen
+    w.style.left = `${x}px`; w.style.top = `${y}px`;
+  });
+  const end = () => { drag = false; w.classList.remove('dragging'); };
+  bar.addEventListener('pointerup', end); bar.addEventListener('pointercancel', end);
+});
+$$('[data-open]').forEach((a) => a.addEventListener('click', (e) => {
+  e.preventDefault();
+  if (a.dataset.open === 'popCare') cutIn(); else { openPop('tour', 14000); nextPlace(); }
+}));
+
 // ---------- 우리 물고기 돌보기 (CH 03) ----------
-// a small TV. snow, until something happens in the tank; then the programme cuts in for a few seconds.
+// snow, until something happens in the tank; then the programme is on for a few seconds.
 const ch3 = $('#ch3'), ch3t = $('#ch3t'), careNo = $('#careNo'), eps = $('#eps');
 let ch3T;
 function cutIn(k = stage, ms = 6500) {
+  openPop('care', ms + 2500);
   ch3t.textContent = COPY.care[k]; careNo.textContent = String(k + 1);
   ch3.classList.remove('on'); void ch3.offsetWidth; ch3.classList.add('on');
   $$('button', eps).forEach((b, i) => b.classList.toggle('now', i === k));
@@ -271,31 +347,30 @@ function careUpdate() {
 eps.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b && !b.disabled) { buzz(10); cutIn(Number(b.dataset.k)); } });
 ch3.addEventListener('click', () => cutIn());
 careUpdate();
-// the first time the TV comes into view, today's episode is on, so you know what this channel is
-new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { o.disconnect(); setTimeout(() => cutIn(), 600); } }, { threshold: 0.6 }).observe(ch3);
-// snow on the empty channel, only while you can see it
+// shortly after you arrive, today's episode comes on once, so you know what this window is
+setTimeout(() => { if (!document.hidden) cutIn(); }, 3500);
+// snow on the empty channel, only while the window is open
 {
   const sc = $('.snow', ch3), sx = sc.getContext('2d'), si = sx.createImageData(sc.width, sc.height);
-  let seen = false, lastS = -1e9;
+  let lastS = -1e9;
   const snow = (now) => {
-    if (!seen) return;
-    if (now - lastS > 70 && !ch3.classList.contains('on')) {
+    if (!pops.care.hidden && now - lastS > 70 && !ch3.classList.contains('on')) {
       lastS = now;
       for (let i = 0; i < si.data.length; i += 4) { const v = Math.random() * 150 | 0; si.data[i] = si.data[i + 1] = si.data[i + 2] = v; si.data[i + 3] = 255; }
       sx.putImageData(si, 0, 0);
     }
     if (!calm) requestAnimationFrame(snow);
   };
-  seen = true; snow(0); seen = false;   // one frame of snow right away
-  new IntersectionObserver((es) => { const was = seen; seen = es[0].isIntersecting; if (seen && !was) requestAnimationFrame(snow); }).observe(ch3);
+  requestAnimationFrame(snow);
 }
 
-// ---------- 관내 둘러보기: the wandering camera ----------
-// one place at a time, every 6-10 s. the places it may visit open up with the night; now and then it drops to a
-// child's eye height (about 1 m), always a little closer to the tank. at the end it stays in front of the tank.
-const tourCam = $('#tourCam'), tourImg = $('#tourImg'), tourSign = $('#tourSign'), tourPlace = $('#tourPlace'), signsUl = $('#signs');
+// ---------- 순환 카메라: the wandering camera ----------
+// it opens every so often (more often as the night goes on), shows one place after another every 6-10 s, then
+// closes. the places open up with the night; from the tunnel on it sometimes drops to a child's eye height (about 1 m),
+// always a little closer to the tank. at the end it stays in front of the tank.
+const tourCam = $('#tourCam'), tourImg = $('#tourImg'), tourSign = $('#tourSign'), tourPlace = $('#tourPlace'), tourNote = $('#tourNote'), signsUl = $('#signs');
 const srcOf = (t) => (t.img.startsWith('cam') ? `img/cam/${t.img}.jpg` : `img/${t.img}.jpg`);
-let tourAt = -1, tourT;
+let tourAt = -1, tourT, tourOpenT;
 const placesNow = () => COPY.tour.filter((t) => t.stage <= stage && (stage === 4 ? t.tank : !t.tank));
 function showPlace(t) {
   tourCam.classList.add('switch');
@@ -304,25 +379,43 @@ function showPlace(t) {
     tourSign.textContent = t.sign; tourPlace.textContent = `${t.cam} ${t.place}`;
     tourCam.classList.toggle('low', !!t.low);
     tourCam.classList.toggle('tankview', !!t.tank);
+    tourNote.textContent = t.tank ? '대형 수조 앞, 높이 1m.' : t.low ? `${t.place}, 높이 1m.` : '관내를 차례로 비춥니다.';
     tourCam.classList.remove('switch');
   }, calm ? 0 : 160);
 }
 function nextPlace() {
   const ps = placesNow();
-  // the newest places come up more often
-  const fresh = ps.filter((t) => t.stage === stage);
+  const fresh = ps.filter((t) => t.stage === stage);   // the newest places come up more often
   const pool = fresh.length && Math.random() < 0.6 ? fresh : ps;
   let i = COPY.tour.indexOf(pool[Math.floor(Math.random() * pool.length)]);
   if (i === tourAt && ps.length > 1) i = COPY.tour.indexOf(ps[(ps.indexOf(COPY.tour[i]) + 1) % ps.length]);
   tourAt = i; showPlace(COPY.tour[i]);
-  clearTimeout(tourT); if (stage < 4) tourT = setTimeout(nextPlace, 6000 + Math.random() * 4000);
+  clearTimeout(tourT); if (stage < 4 && !pops.tour.hidden) tourT = setTimeout(nextPlace, 6000 + Math.random() * 4000);
+}
+function scheduleTour(first) {
+  clearTimeout(tourOpenT);
+  if (stage === 4) return;
+  const wait = first ? 14000 : [38000, 30000, 24000, 18000][stage] + Math.random() * 8000;
+  tourOpenT = setTimeout(() => {
+    if (document.hidden || !pops.care.hidden && narrow.matches) return scheduleTour();
+    openPop('tour', 13000 + Math.random() * 5000); nextPlace();
+  }, wait);
 }
 function signsUpdate() {
   const seen = []; COPY.tour.forEach((t) => { if (t.stage <= stage && !seen.includes(t.sign)) seen.push(t.sign); });
   signsUl.innerHTML = seen.map((s) => `<li>${esc(s)}</li>`).join('');
 }
+// a new stage: once the broadcast has had its say, the camera goes to look
+function tourAfterStage() {
+  clearTimeout(tourOpenT);
+  tourOpenT = setTimeout(() => {
+    if (stage === 4) { pops.tour.dataset.keep = '1'; openPop('tour'); nextPlace(); }
+    else { openPop('tour', 15000); nextPlace(); }
+  }, narrow.matches ? 9500 : 2500);
+}
 tourCam.addEventListener('click', () => { if (stage < 4) nextPlace(); });
-signsUpdate(); nextPlace();
+signsUpdate(); showPlace(placesNow()[0] || COPY.tour[0]);
+if (stage === 4) { pops.tour.dataset.keep = '1'; setTimeout(() => { openPop('tour'); nextPlace(); }, 5000); } else scheduleTour(true);
 
 // the ending: at turn 10 the camera reaches the tank at child height. a small hand on the glass,
 // where your hand is.
@@ -339,6 +432,7 @@ function handOnGlass() {
   if (stage !== 4 || store.get('hand')) return;
   store.set('hand', String(Math.round(tx)));
   showHand(tx); buzz([40, 80, 40]);
+  pops.tour.dataset.keep = '1'; openPop('tour'); showPlace(COPY.tour.find((t) => t.tank));
 }
 
 // ---------- the lobby 뽑기 ----------
@@ -398,7 +492,7 @@ function openCap(i, cap) {
     else if (i < TURNS - 1) { addFish('p', 'top'); if (i >= 6) setTimeout(() => restOne(false), 1200); }
     else { while (fish.filter((f) => f.kind === 'p').length < 12) addFish('p', 'top'); fish.forEach((f) => { if (f.kind === 'o' && !f.rest) f.rest = 0.001; }); }
     setMsg(); cutIn(); careUpdate(); hud(); setTimeout(hud, 1300);
-    if (stage !== prev) { signsUpdate(); nextPlace(); }
+    if (stage !== prev) { signsUpdate(); tourAfterStage(); }
     ready = true;
   }, 450);
 }

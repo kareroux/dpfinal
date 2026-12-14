@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=VT323&display=swap">
-<link rel="stylesheet" href="style.css?v=12b">
+<link rel="stylesheet" href="style.css?v=13">
 </head>
 <body>
 
@@ -40,13 +40,13 @@
     <nav class="menu gnb" aria-label="바로가기">
       <a href="#today" style="--bg:url(img/cam/cam03.jpg);--tint:#5f7d96"><span>오늘의 수조</span></a>
       <a href="#gacha" style="--bg:url(img/cam/cam06.jpg);--tint:#9c5a5a"><span>로비 뽑기</span></a>
-      <a href="#care" style="--bg:url(img/cam/cam05.jpg);--tint:#a07a3c"><span>돌보기 방송</span></a>
-      <a href="#tour" style="--bg:url(img/cam/cam09.jpg);--tint:#5f8a52"><span>관내 둘러보기</span></a>
+      <a href="#care" data-open="popCare" style="--bg:url(img/cam/cam05.jpg);--tint:#a07a3c"><span>돌보기 방송</span></a>
+      <a href="#tour" data-open="popTour" style="--bg:url(img/cam/cam09.jpg);--tint:#5f8a52"><span>관내 둘러보기</span></a>
       <a href="#visit" style="--bg:url(img/cam/cam02.jpg);--tint:#666"><span>관람 안내</span></a>
     </nav>
   </header>
 
-  <div class="aq-grid">
+  <div class="aq-grid main2">
     <!-- the two that never change: the tank and the lobby machine -->
     <section class="box" id="today" aria-label="오늘의 수조">
       <h2 class="bh">오늘의 수조<small>B1 대형 수조</small></h2>
@@ -96,35 +96,6 @@
       </div>
     </section>
 
-    <!-- the two that keep changing: the care programme and the walk through the building -->
-    <section class="box" id="care" aria-label="우리 물고기 돌보기">
-      <h2 class="bh">우리 물고기 돌보기<small>관내 방송 CH 03</small></h2>
-      <div class="tv">
-        <div class="tvscreen" id="ch3" aria-live="polite">
-          <div class="prog">
-            <p class="ptitle"><b>우리 물고기</b><b>돌보기</b></p>
-            <p class="pline" id="ch3t"></p>
-            <span class="pno" id="careNo">1</span>
-          </div>
-          <canvas class="snow" width="96" height="54" aria-hidden="true"></canvas>
-          <span class="nosig">CH 03</span>
-        </div>
-        <div class="tvbar"><span>다시 보기</span><div class="eps" id="eps"></div></div>
-      </div>
-      <p class="note">수조에 새 소식이 생기면 잠깐 방송됩니다.</p>
-    </section>
-
-    <section class="box" id="tour" aria-label="관내 둘러보기">
-      <h2 class="bh">관내 둘러보기<small>순환 카메라</small></h2>
-      <figure class="tourcam" id="tourCam">
-        <img id="tourImg" src="img/cam/cam02.jpg" alt="">
-        <div class="sign" id="tourSign"></div>
-        <div class="osd tl" id="tourPlace">CAM 04 정문</div>
-        <div class="osd tr clock"></div>
-        <span class="lowtag">높이 1m</span>
-      </figure>
-      <ul class="signs" id="signs" aria-label="지나온 안내판"></ul>
-    </section>
   </div>
 
   <section class="box visit" id="visit">
@@ -139,6 +110,8 @@
       <div>
         <h3>관람 수칙</h3>
         <ol class="rules" id="rules"></ol>
+        <h3>관내 안내판</h3>
+        <ul class="signs" id="signs" aria-label="순환 카메라가 지나온 안내판"></ul>
       </div>
     </div>
   </section>
@@ -162,6 +135,37 @@
   </div>
   <p class="stay" id="stayLine"></p>
 </section>
+
+
+<!-- the two that keep changing open by themselves as 2003 pop-up windows. drag the title bar to move them -->
+<div class="win pop" id="popCare" role="dialog" aria-label="CH 03 관내 방송" hidden>
+  <div class="wt" data-drag>CH 03 관내 방송<span class="live">방송 중</span><button type="button" class="x" aria-label="닫기">×</button></div>
+  <div class="wb">
+    <div class="tvscreen" id="ch3" aria-live="polite">
+      <div class="prog">
+        <p class="ptitle"><b>우리 물고기</b><b>돌보기</b></p>
+        <p class="pline" id="ch3t"></p>
+        <span class="pno" id="careNo">1</span>
+      </div>
+      <canvas class="snow" width="96" height="54" aria-hidden="true"></canvas>
+      <span class="nosig">CH 03</span>
+    </div>
+    <div class="tvbar"><span>다시 보기</span><div class="eps" id="eps"></div></div>
+  </div>
+</div>
+<div class="win pop" id="popTour" role="dialog" aria-label="순환 카메라" hidden>
+  <div class="wt" data-drag>순환카메라.exe<button type="button" class="x" aria-label="닫기">×</button></div>
+  <div class="wb">
+    <figure class="tourcam" id="tourCam">
+      <img id="tourImg" src="img/cam/cam02.jpg" alt="">
+      <div class="sign" id="tourSign"></div>
+      <div class="osd tl" id="tourPlace">CAM 04 정문</div>
+      <div class="osd tr clock"></div>
+      <span class="lowtag">높이 1m</span>
+    </figure>
+    <p class="tnote" id="tourNote">관내를 차례로 비춥니다.</p>
+  </div>
+</div>
 
 <div class="dlg" id="dlg" hidden></div>
 
@@ -343,6 +347,7 @@
           <tr><td>방송국 홈페이지 (v9)</td><td>지하 수족관 야간 경비원의 업무 화면 (v10)</td><td>사이트여야 하는 이유를 만들었다. 손가락으로 돌리는 뽑기 기계와 수조캠을 넣었다.</td></tr>
           <tr><td>경비원 설정 (v10)</td><td>폐장 후 아쿠아리움의 2003년 홈페이지 (v11)</td><td>세계관을 팀에서 하나로 정했다. 뽑기를 돌릴수록 수조 속 물고기가 바뀌고, 마지막에 화면 속 아이가 관람객이었음을 알게 되는 이야기. 웹사이트의 뽑기, 수조 체험판, 수조캠, 안내 방송이 실시간 수조캠과 같은 10단계를 따른다. 조명과 직접 이어지는 기능은 실시간 수조캠에만 두고, 이 페이지는 휴대폰에서 혼자 돌려 볼 수 있게 했다. 문구 일부는 Gemini가 쓰고 팀이 골랐다.</td></tr>
           <tr><td>수조캠 9칸과 층별 안내 (v11)</td><td>평범한 아쿠아리움 홈페이지 (v12)</td><td>v10 경비원 화면의 뼈대가 남아 있었다. 보리 컨셉의 네 화면(수조, 뽑기, 돌보기 방송, 순환 카메라)을 홈페이지 코너 넷으로 옮기고, 아무것도 잘못되지 않은 평범한 안내 페이지로 만들었다.</td></tr>
+          <tr><td>네 코너가 나란히 (v12)</td><td>수조와 뽑기만 고정, 방송과 순환 카메라는 팝업 창 (v13)</td><td>네 칸이 같은 무게로 놓여서 무엇을 만져야 하는지 흐렸다. 손으로 만지는 둘(수조, 뽑기)만 페이지에 두고, 저절로 바뀌는 둘(방송, 카메라)은 2003년식 팝업 창으로 스스로 열리고 닫히게 했다. 창은 제목줄을 끌어 옮긴다.</td></tr>
           <tr><td><span class="tbd">[계획]</span></td><td><span class="tbd">[결과]</span></td><td><span class="tbd">[이유]</span></td></tr>
         </table>
       </div>
@@ -471,7 +476,7 @@
   $$('a[href="#about"]').forEach((a) => a.addEventListener('click', () => { about.open = true; }));
 })();
 </script>
-<script type="module" src="b3.js?v=12b"></script>
+<script type="module" src="b3.js?v=13b"></script>
 <script src="v/switch.js"></script>
 </body>
 </html>
