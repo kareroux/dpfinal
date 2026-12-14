@@ -9,34 +9,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=VT323&display=swap">
-<link rel="stylesheet" href="style.css?v=15b">
+<link rel="stylesheet" href="style.css?v=15c">
 </head>
 <body>
-
-<!-- v15b hero: the homepage as a tape of the closing time (decor only, no interaction besides the scroll cue) -->
-<section class="hero" id="hero" aria-label="첫 화면">
-  <div class="h-water" aria-hidden="true">
-    <svg class="hf hf1" viewBox="0 0 14 7" width="42" height="21"><g fill="#ff9a4a"><rect x="2" y="1" width="9" height="5"/><rect x="0" y="2" width="2" height="3"/><rect x="11" y="2" width="3" height="3"/></g><rect x="9" y="2" width="1" height="1" fill="#10162a"/></svg>
-    <svg class="hf hf2" viewBox="0 0 14 7" width="30" height="15"><g fill="#ffb347"><rect x="2" y="1" width="9" height="5"/><rect x="0" y="2" width="2" height="3"/><rect x="11" y="2" width="3" height="3"/></g><rect x="9" y="2" width="1" height="1" fill="#10162a"/></svg>
-    <svg class="hf hf3" viewBox="0 0 14 7" width="36" height="18"><g fill="#ff9a4a"><rect x="2" y="1" width="9" height="5"/><rect x="0" y="2" width="2" height="3"/><rect x="11" y="2" width="3" height="3"/></g><rect x="9" y="2" width="1" height="1" fill="#10162a"/></svg>
-    <svg class="hf hf4" viewBox="0 0 14 7" width="26" height="13"><g fill="#d6e4ff"><rect x="2" y="1" width="9" height="5"/><rect x="0" y="2" width="2" height="3"/><rect x="11" y="2" width="3" height="3"/></g><rect x="9" y="2" width="1" height="1" fill="#10162a"/></svg>
-    <span class="h-glass"></span>
-  </div>
-  <p class="osd o-tl"><span class="rec"><i></i>REC</span> CAM 01</p>
-  <p class="osd o-tr">SP 0:00:00</p>
-  <p class="osd o-bl">PLAY &#9654;</p>
-  <p class="osd o-br" id="tapeTime">2003.03.27 21:41:07</p>
-  <div class="h-main">
-    <p class="h-welcome">해저마을 아쿠아리움 홈페이지</p>
-    <h1 class="h-title" data-t="해저마을 아쿠아리움">해저마을 아쿠아리움</h1>
-    <p class="h-closed">오늘 관람이 끝났습니다</p>
-    <p class="h-hrs">관람 10:00 ~ 21:00</p>
-    <p class="h-wrong">아직 관람 중인 분이 계십니다. 천천히 둘러보셔도 괜찮아요^^</p>
-    <p class="h-count">관람객 12명 · 퇴장 0명 · 지금 이 화면을 보는 분 <b id="hv">1</b>명</p>
-  </div>
-  <a class="h-cue" href="#top"><span>&#9660; 관람 안내</span></a>
-</section>
-<div class="vfx" id="vfx" aria-hidden="true"><i class="v-noise"></i><i class="v-band"></i><i class="v-vig"></i><i class="v-scan"></i></div>
 
 <!-- archive bar: what you are looking at is a cached copy -->
 <header class="archive">
@@ -68,26 +43,45 @@
     </nav>
   </header>
 
-  <!-- the play moved to /demo: one static banner points to the exhibition computer -->
-  <section class="box demo" id="demo" aria-label="전시장 체험">
-    <h2 class="bh">전시장 체험<small>B1 대형 수조, 1F 로비 뽑기</small></h2>
-    <a class="demo-in" href="../demo/">
-      <svg class="dpic" viewBox="0 0 160 110" aria-hidden="true" focusable="false">
-        <rect x="6" y="30" width="148" height="74" fill="#0b1b3d" stroke="#3a4a60" stroke-width="2"/>
-        <rect x="10" y="34" width="140" height="66" fill="#10306e"/>
-        <g fill="#ff9a4a"><rect x="30" y="70" width="10" height="5"/><rect x="26" y="72" width="4" height="2"/><rect x="62" y="52" width="10" height="5"/><rect x="58" y="54" width="4" height="2"/><rect x="96" y="76" width="10" height="5"/><rect x="92" y="78" width="4" height="2"/></g>
-        <g fill="#d6e4ff"><rect x="118" y="58" width="10" height="5"/><rect x="128" y="60" width="4" height="2"/></g>
-        <rect x="10" y="34" width="140" height="3" fill="#d6e4ff" opacity=".35"/>
-        <circle cx="80" cy="12" r="9" fill="#ffb347" stroke="#7a4a10" stroke-width="2"/>
-        <path d="M80 24v8M80 36v4" stroke="#d6e4ff" stroke-width="2" stroke-dasharray="3 3"/>
-      </svg>
-      <span class="dtxt">
-        <b class="dl">로비 뽑기와 대형 수조는 전시장에서 직접 돌려 보세요</b>
-        <span>가라폰을 돌리면 캡슐이 나오고, 물고기가 한 마리씩 수조로 떨어집니다. 이 홈페이지에서는 구경만 하실 수 있어요^^</span>
-        <span class="btn ink">전시장 화면 열기 ▶</span>
-      </span>
-    </a>
-  </section>
+  <!-- first screen: a 2003 portal main area. The big tank and the gacha live in /demo; the banner is the way in -->
+  <div class="main3">
+    <section class="box mainvis" id="demo" aria-label="전시장 체험">
+      <h2 class="bh">전시장 체험<small>B1 대형 수조, 1F 로비 뽑기</small></h2>
+      <a class="slides" id="slides" href="../demo/" aria-label="전시장 화면 보기">
+        <span class="slide on" data-i="0"><img src="img/ai_hero_room.jpg" alt="불이 꺼진 대형 수조 홀" width="1672" height="941"><b class="cap">해저마을 봄맞이 개편! 대형 수조 새 단장</b></span>
+        <span class="slide" data-i="1"><img src="img/cam/cam06.jpg" alt="흑백 CCTV 화면. 줄무늬 벽 앞에 뽑기 기계가 서 있다." width="888" height="528" loading="lazy"><b class="cap">로비 뽑기 기념품점 옆으로 이사했어요</b></span>
+        <span class="slide" data-i="2"><img src="img/ai_porthole.jpg" alt="둥근 창 너머 어항 조명이 켜져 있다." width="1672" height="941" loading="lazy"><b class="cap">폐장 후에도 수조는 쉬지 않아요^^</b></span>
+        <span class="osd o-l"><i class="recdot"></i>REC <em id="camName">CAM 01</em></span>
+        <span class="osd o-r" id="slTime">2003.03.27 21:41:07</span>
+        <span class="go">전시장 화면 보기 &#9654;</span>
+      </a>
+      <div class="dots" role="group" aria-label="배너 넘기기"><button type="button" data-i="0" class="on" aria-label="첫째 배너"></button><button type="button" data-i="1" aria-label="둘째 배너"></button><button type="button" data-i="2" aria-label="셋째 배너"></button></div>
+    </section>
+    <div class="side3">
+      <section class="box notice" aria-label="공지사항">
+        <h2 class="bh">공지사항<small>더보기 +</small></h2>
+        <ul>
+          <li><span>03.27</span>[안내] 폐장 후 관내에 남아 계신 관람객은 안내 데스크로 와 주세요</li>
+          <li><span>03.25</span>[알림] 대형 수조 물고기 수 변동 안내</li>
+          <li><span>03.21</span>[이벤트] 봄맞이 방명록 이벤트</li>
+          <li><span>03.14</span>[안내] 로비 뽑기 1F 기념품점 옆 이전</li>
+        </ul>
+      </section>
+      <section class="box today" aria-label="오늘의 관람">
+        <h2 class="bh">오늘의 관람<small>2003.03.27</small></h2>
+        <table class="hrs"><tr><th>관람 시간</th><td>10:00 ~ 21:00</td></tr><tr><th>오늘 상태</th><td><b class="closed">폐장</b></td></tr><tr><th>관람객</th><td>12명 · 퇴장 0명</td></tr></table>
+      </section>
+      <section class="box quick" aria-label="빠른 안내">
+        <h2 class="bh">빠른 안내</h2>
+        <div class="qgrid">
+          <a href="#visit"><i class="qi qi-v" aria-hidden="true"></i>관람 안내</a>
+          <a href="#guestbook"><i class="qi qi-g" aria-hidden="true"></i>방명록</a>
+          <a href="#record"><i class="qi qi-r" aria-hidden="true"></i>만든 기록</a>
+          <a href="../demo/"><i class="qi qi-d" aria-hidden="true"></i>전시장 체험</a>
+        </div>
+      </section>
+    </div>
+  </div>
 
   <section class="box visit" id="visit">
     <h2 class="bh">관람 안내<small>문의 032-000-0327</small></h2>
@@ -321,7 +315,7 @@
           <tr><td>수조캠 9칸과 층별 안내 (v11)</td><td>평범한 아쿠아리움 홈페이지 (v12)</td><td>v10 경비원 화면의 뼈대가 남아 있었다. 보리 컨셉의 네 화면(수조, 뽑기, 돌보기 방송, 순환 카메라)을 홈페이지 코너 넷으로 옮기고, 아무것도 잘못되지 않은 평범한 안내 페이지로 만들었다.</td></tr>
           <tr><td>네 코너가 나란히 (v12)</td><td>수조와 뽑기만 고정, 방송과 순환 카메라는 팝업 창 (v13)</td><td>네 칸이 같은 무게로 놓여서 무엇을 만져야 하는지 흐렸다. 손으로 만지는 둘(수조, 뽑기)만 페이지에 두고, 저절로 바뀌는 둘(방송, 카메라)은 2003년식 팝업 창으로 스스로 열리고 닫히게 했다. 창은 제목줄을 끌어 옮긴다.</td></tr>
           <tr><td>수조와 뽑기를 이 페이지에서 직접 체험 (v13)</td><td>정보 중심으로 개편, 뽑기와 수조 체험은 /demo로 이동 (v15)</td><td>이야기와 놀이는 두 조명과 이어진 전시장 컴퓨터(/demo)가 맡는 것으로 팀이 역할을 나눴다. /info는 해저마을 홈페이지의 모습은 그대로 두고, 프로젝트를 소개하는 정보를 숨기지 않고 페이지 아래쪽에 두었다.</td></tr>
-          <tr><td>정보 중심으로 개편, 뽑기와 수조 체험은 /demo로 이동 (v15)</td><td>첫 화면(테이프 재생 화면) 추가, 녹화 화면 질감, 컴퓨터에서 글자 크기와 대비 키움 (v15b)</td><td>정보 페이지인데 처음에 보이는 것이 없었고, 컴퓨터에서는 작은 글씨가 읽기 힘들었다. 폐장 시간의 녹화 화면을 첫 화면으로 두고 아래 홈페이지에는 옅은 줄무늬와 잡음만 얹었다. 만든 기록은 깨끗하게 둔다.</td></tr>
+          <tr><td>정보 중심으로 개편, 뽑기와 수조 체험은 /demo로 이동 (v15)</td><td>첫 화면을 메인 배너와 공지사항으로 채움, 만든 기록도 같은 자료실 스타일 (v15c)</td><td>v13 화면 결을 그대로 두고 첫 화면을 메인 배너와 공지사항으로 채움, 만든 기록도 같은 자료실 스타일로, 컴퓨터 글자 크기와 대비 키움.</td></tr>
           <tr><td><span class="tbd">[계획]</span></td><td><span class="tbd">[결과]</span></td><td><span class="tbd">[이유]</span></td></tr>
         </table>
       </div>
@@ -424,7 +418,7 @@
 
 })();
 </script>
-<script type="module" src="b3.js?v=15b"></script>
+<script type="module" src="b3.js?v=15c"></script>
 <script src="v/switch.js"></script>
 </body>
 </html>
