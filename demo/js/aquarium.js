@@ -5,6 +5,7 @@
 // they gather at the glass above the hand, and scatter for 1.1 s when it leaves.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { Reflector } from 'three/addons/objects/Reflector.js';
 import { clone as skClone } from 'three/addons/utils/SkeletonUtils.js';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -136,7 +137,7 @@ export function createAquarium(ctx) {
   s.add(mesh(platG, platM, 0, 0, 0, { cast: false }));
   const poolM = new THREE.MeshBasicMaterial({ map: pool(), color: 0xbfeeff, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false });
   for (const [x, z, w, d, r] of [[-2.3, 0.45, 2.3, 1.5, 0.1], [0, 0.35, 2.4, 1.5, -0.05], [2.3, 0.45, 2.3, 1.5, -0.1], [-3.9, -0.6, 1.4, 1.0, 0.7], [3.9, -0.6, 1.4, 1.0, -0.7]]) {
-    const o = mesh(new THREE.PlaneGeometry(w, d), poolM, x, PLAT + 0.006, z, { cast: false, receive: false });
+    const o = mesh(new THREE.PlaneGeometry(w, d), poolM, x, 0.012, z, { cast: false, receive: false });
     o.rotation.set(-PI / 2, 0, r); s.add(o);
   }
 
@@ -484,13 +485,205 @@ export function createAquarium(ctx) {
     return { grp, bell, core, tg, k, x: (Math.random() - 0.5) * 7, z: -3.5 - Math.random() * 9, y: 4 + Math.random() * 5, ph: Math.random() * 6.3, rise: 0.05 + Math.random() * 0.05, len: 1.4 + Math.random() * 1.0 };
   });
 
+  // ── shadowy visitors meandering in front of the tank (Microsoft Rocketbox, MIT) ──
+  const RB_BASE = 'https://ch-bas.github.io/rocketbox-threejs/';
+  const visitorInfo = { loaded: 0, active: 0 };
+  const visitors = [];
+  const footShadowTex = X.canvasTex('aqfootsh', 128, 128, (g, w, h) => {
+    const gr = g.createRadialGradient(w / 2, h / 2, 4, w / 2, h / 2, w / 2);
+    gr.addColorStop(0, 'rgba(1,4,8,0.68)');
+    gr.addColorStop(0.55, 'rgba(1,5,10,0.34)');
+    gr.addColorStop(1, 'rgba(1,5,10,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  }, false);
+  const footShadowGeo = new THREE.PlaneGeometry(0.9, 0.9);
+  footShadowGeo.rotateX(-PI / 2);
+  const footShadowMat = new THREE.MeshBasicMaterial({ map: footShadowTex, transparent: true, depthWrite: false });
+
+  // Dark matte backlit silhouette shading: preserves real cloth/hair texture and alpha cutouts
+  // so silhouettes feel soft and organic rather than flat vector cutouts.
+  function shadowizeVisitor(orig, shade, rim) {
+    const isAlpha = orig.transparent || /opacity/i.test(orig.name || '');
+    const m = new THREE.MeshStandardMaterial({
+      color: shade, map: orig.map || null, roughness: 0.95, metalness: 0.0, envMapIntensity: 0.04,
+      side: isAlpha ? THREE.DoubleSide : THREE.FrontSide, transparent: false, alphaTest: isAlpha ? 0.42 : 0, depthWrite: true,
+    });
+    m.onBeforeCompile = (sh) => {
+      sh.fragmentShader = sh.fragmentShader.replace(
+        '#include <fog_fragment>',
+        `gl_FragColor.rgb *= 0.34;
+        vec3 vDir = normalize(vViewPosition);
+        float ndv = clamp(abs(dot(normalize(normal), vDir)), 0.0, 1.0);
+        float rimAmt = pow(1.0 - ndv, 2.35);
+        gl_FragColor.rgb += vec3(0.14, 0.48, 0.72) * rimAmt * ${rim.toFixed(3)};
+        #include <fog_fragment>`
+      );
+    };
+    m.customProgramCacheKey = () => 'aq_vis_' + (isAlpha ? 'a_' : 'o_') + rim.toFixed(3);
+    return m;
+  }
+
+  // Remove horizontal root travel from motion-captured walk loops while keeping natural vertical bob & hip sway.
+  function makeInPlace(clip) {
+    const out = clip.clone();
+    for (const tr of out.tracks) {
+      if (tr.name.endsWith('.position') && /Pelvis/i.test(tr.name)) {
+        const v = tr.values, n = tr.times.length;
+        if (n < 2) continue;
+        const t0 = tr.times[0], td = Math.max(1e-5, tr.times[n - 1] - t0);
+        const dx = v[(n - 1) * 3] - v[0], dy = v[(n - 1) * 3 + 1] - v[1], dz = v[(n - 1) * 3 + 2] - v[2];
+        for (let i = 0; i < n; i++) {
+          const u = (tr.times[i] - t0) / td;
+          if (Math.abs(dx) > 0.15) v[i * 3] -= dx * u;
+          if (Math.abs(dy) > 0.15) v[i * 3 + 1] -= dy * u;
+          if (Math.abs(dz) > 0.15) v[i * 3 + 2] -= dz * u;
+        }
+      }
+    }
+    return out;
+  }
+
+  const minGlassZ = (x) => Math.max(-0.32, zFront(x) + 0.62);
+  function pickViewSpot(self) {
+    let best = [rnd(-2.8, 2.8), rnd(-0.18, 0.85)], bestScore = -1;
+    for (let tries = 0; tries < 10; tries++) {
+      const x = rnd(-3.1, 3.1);
+      const z = rnd(minGlassZ(x), Math.min(1.05, minGlassZ(x) + 1.05));
+      let minD = 99;
+      for (const o of visitors) {
+        if (o === self || o.state === 'wait') continue;
+        minD = Math.min(minD, Math.hypot(x - o.x, z - o.z));
+        const g = o.queue[o.queue.length - 1];
+        if (g) minD = Math.min(minD, Math.hypot(x - g.x, z - g.z));
+      }
+      if (minD > bestScore) { bestScore = minD; best = [x, z]; }
+      if (minD > 1.25) break;
+    }
+    return { x: best[0], z: best[1], stop: true };
+  }
+
+  function routeTo(v, dst) {
+    const q = [];
+    // Clear stanchions/counters cleanly when entering from or exiting to the outer wings
+    if (Math.abs(v.x) > 3.8 && dst.z < 1.35) q.push({ x: Math.sign(v.x) * 3.35, z: rnd(1.42, 1.85), stop: false });
+    if (Math.abs(dst.x) > 3.8 && v.z < 1.35) q.push({ x: Math.sign(dst.x) * 3.35, z: rnd(1.42, 1.9), stop: false });
+    q.push(dst);
+    v.queue = q;
+    v.state = 'walk';
+  }
+
+  function sendExit(v) {
+    const side = Math.random() < 0.7 ? -v.entrySide : v.entrySide;
+    routeTo(v, { x: side * rnd(5.6, 6.5), z: rnd(1.5, 2.15), stop: false, exit: true });
+  }
+
+  function spawnFromOffscreen(v) {
+    const side = Math.random() < 0.5 ? -1 : 1;
+    v.entrySide = side;
+    v.x = side * rnd(5.7, 6.4);
+    v.z = rnd(1.5, 2.15);
+    v.yaw = side < 0 ? PI * 0.5 : -PI * 0.5;
+    v.speed = 0;
+    v.walkW = 0;
+    v.wrap.visible = true;
+    v.wrap.position.set(v.x, 0, v.z);
+    v.wrap.rotation.y = v.yaw;
+    if (Math.random() < 0.32) {
+      // Casual passerby drifting across the mid-hall with an optional brief glance
+      const midX = rnd(-1.6, 1.6), midZ = rnd(1.1, 2.0);
+      v.stopsLeft = Math.random() < 0.5 ? 1 : 0;
+      if (v.stopsLeft > 0) routeTo(v, { x: midX, z: midZ, stop: true, brief: true });
+      else routeTo(v, { x: -side * rnd(5.7, 6.4), z: rnd(1.45, 2.15), stop: false, exit: true });
+    } else {
+      v.stopsLeft = 1 + Math.floor(Math.random() * 3);
+      routeTo(v, pickViewSpot(v));
+    }
+  }
+
+  const rbLoader = new GLTFLoader();
+  rbLoader.setMeshoptDecoder(MeshoptDecoder);
+  const loadRB = (f) => new Promise((res, rej) => rbLoader.load(RB_BASE + f, res, undefined, rej));
+  Promise.all([
+    loadRB('Female_Adult_01.low.glb'),
+    loadRB('Female_Adult_04.low.glb'),
+    loadRB('Male_Adult_01.low.glb'),
+    loadRB('Male_Adult_05.low.glb'),
+    loadRB('animations/rocketbox-anims-female.glb'),
+    loadRB('animations/rocketbox-anims-male.glb'),
+  ]).then(([f1, f4, m1, m5, fa, ma]) => {
+    const pack = (a, baseSpeed) => ({
+      idle: a.animations.find((c) => c.name === 'idle'),
+      look: a.animations.find((c) => c.name === 'idle_look_around'),
+      stroll: makeInPlace(a.animations.find((c) => c.name === 'stroll') || a.animations.find((c) => c.name === 'walk')),
+      baseSpeed,
+    });
+    const fSet = pack(fa, 0.926), mSet = pack(ma, 0.693);
+    const roster = [
+      // Start with 2 people already naturally in front of the tank and 1 just wandering in from the side
+      { src: f1.scene, set: fSet, scale: 0.97, shade: 0x09121b, rim: 0.095, cruise: 0.62, init: { state: 'gaze', x: -1.55, z: -0.08, yaw: PI * 0.92, timer: 5.5, stopsLeft: 2, entrySide: -1 } },
+      { src: m5.scene, set: mSet, scale: 1.01, shade: 0x0b1520, rim: 0.105, cruise: 0.64, init: { state: 'walk', x: 0.35, z: 0.95, yaw: PI * 0.68, dst: { x: 1.85, z: 0.08, stop: true }, stopsLeft: 1, entrySide: -1 } },
+      { src: f4.scene, set: fSet, scale: 0.95, shade: 0x081018, rim: 0.095, cruise: 0.68, init: { state: 'walk', x: 4.55, z: 1.62, yaw: -PI * 0.55, dst: { x: -0.2, z: 0.35, stop: true }, stopsLeft: 2, entrySide: 1 } },
+      { src: m1.scene, set: mSet, scale: 0.99, shade: 0x0a141e, rim: 0.10, cruise: 0.60, init: { state: 'wait', timer: 6.5 } },
+      { src: m5.scene, set: mSet, scale: 1.04, shade: 0x08111a, rim: 0.09, cruise: 0.56, init: { state: 'wait', timer: 14.0 } },
+    ];
+    for (const r of roster) {
+      const obj = skClone(r.src);
+      obj.traverse((o) => {
+        if (!o.isMesh) return;
+        o.material = Array.isArray(o.material)
+          ? o.material.map((mm) => shadowizeVisitor(mm, r.shade, r.rim))
+          : shadowizeVisitor(o.material, r.shade, r.rim);
+        o.castShadow = false; o.receiveShadow = false; o.frustumCulled = false;
+      });
+      obj.scale.setScalar(r.scale);
+      const wrap = new THREE.Group();
+      wrap.add(obj);
+      const shDisc = new THREE.Mesh(footShadowGeo, footShadowMat);
+      shDisc.position.y = 0.008;
+      wrap.add(shDisc);
+      s.add(wrap);
+
+      const mixer = new THREE.AnimationMixer(obj);
+      const idleAct = mixer.clipAction(r.set.idle);
+      const lookAct = mixer.clipAction(r.set.look);
+      const strollAct = mixer.clipAction(r.set.stroll);
+      idleAct.time = Math.random() * r.set.idle.duration;
+      lookAct.time = Math.random() * r.set.look.duration;
+      strollAct.time = Math.random() * r.set.stroll.duration;
+      idleAct.play(); lookAct.play(); strollAct.play();
+
+      const v = {
+        wrap, mixer, idleAct, lookAct, strollAct,
+        baseSpeed: r.set.baseSpeed, scale: r.scale, cruise: r.cruise,
+        state: r.init.state, x: r.init.x ?? 6.2, z: r.init.z ?? 1.8, yaw: r.init.yaw ?? PI,
+        gazeYaw: r.init.yaw ?? PI, speed: r.init.state === 'walk' ? r.cruise : 0,
+        walkW: r.init.state === 'walk' ? 1 : 0, lookW: 0, lookPhase: Math.random() * 6.3,
+        timer: r.init.timer ?? 0, stopsLeft: r.init.stopsLeft ?? 1, entrySide: r.init.entrySide ?? 1,
+        queue: [],
+      };
+      if (r.init.state === 'wait') {
+        wrap.visible = false;
+      } else {
+        wrap.position.set(v.x, 0, v.z);
+        wrap.rotation.y = v.yaw;
+        if (r.init.dst) routeTo(v, r.init.dst);
+      }
+      idleAct.setEffectiveWeight(1 - v.walkW);
+      lookAct.setEffectiveWeight(0);
+      strollAct.setEffectiveWeight(v.walkW);
+      mixer.update(0.016);
+      visitors.push(v);
+    }
+    visitorInfo.loaded = visitors.length;
+  }).catch((e) => { visitorInfo.error = String(e); });
+
   const target = new THREE.Vector3(), des = new THREE.Vector3(), push = new THREE.Vector3(), dummy = new THREE.Object3D(), m4 = new THREE.Matrix4(), sc = new THREE.Vector3(), p = new THREE.Vector3();
   let lastSeen = -99, hadTarget = false, wasGathering = false;
 
   const camera = cctvCam(60, camPos.toArray(), [0, 2.85, -2.5], { zoom: 57, zoomLook: [0.1, 2.0, -2.0] });
 
   return {
-    scene: s, camera, exposure: 1.0, fishInfo, bloom: 0.6, clean: 1, vignette: 1.3,
+    scene: s, camera, exposure: 1.0, fishInfo, visitorInfo, bloom: 0.6, clean: 1, vignette: 1.3,
     update(dt, t, inp, focused) {
       dt = Math.min(dt, 0.05);
       uTime.value = t;
@@ -749,6 +942,97 @@ export function createAquarium(ctx) {
         sp2.setXY(i, sp2.getX(i) + Math.sin(t * 0.3 + i) * dt * 0.02, y);
       }
       sp2.needsUpdate = true;
+
+      // ── meandering shadowy visitors ──
+      let activeVisitors = 0;
+      for (const v of visitors) {
+        if (v.state === 'wait') {
+          v.timer -= dt;
+          if (v.timer <= 0) spawnFromOffscreen(v);
+          continue;
+        }
+        activeVisitors++;
+        if (v.state === 'walk') {
+          const wp = v.queue[0];
+          if (!wp) {
+            v.state = 'gaze'; v.timer = rnd(5, 12);
+          } else {
+            let dx = wp.x - v.x, dz = wp.z - v.z;
+            const dist = Math.hypot(dx, dz);
+            const reach = wp.stop ? 0.22 : 0.45;
+            if (dist < reach) {
+              v.queue.shift();
+              if (wp.exit) {
+                v.state = 'wait';
+                v.wrap.visible = false;
+                v.timer = rnd(4, 13);
+                continue;
+              }
+              if (wp.stop) {
+                v.state = 'gaze';
+                v.timer = wp.brief ? rnd(2.8, 5.5) : rnd(5.5, 13.5);
+                // Face naturally toward the glowing tank glass with casual shoulder angle variation
+                const lookX = THREE.MathUtils.clamp(v.x * 0.55 + rnd(-1.1, 1.1), -2.4, 2.4);
+                v.gazeYaw = Math.atan2(lookX - v.x, -1.6 - v.z);
+              }
+            } else {
+              // Gentle separation so silhouettes meander around each other rather than intersecting
+              let sx = dx / dist, sz = dz / dist;
+              for (const o of visitors) {
+                if (o === v || o.state === 'wait') continue;
+                const ox = v.x - o.x, oz = v.z - o.z, od = Math.hypot(ox, oz);
+                if (od < 0.95 && od > 1e-4) {
+                  const pushAmt = (0.95 - od) * 1.35;
+                  sx += (ox / od) * pushAmt;
+                  sz += (oz / od) * pushAmt;
+                }
+              }
+              const wantYaw = Math.atan2(sx, sz);
+              let dy = wantYaw - v.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy));
+              v.yaw += THREE.MathUtils.clamp(dy, -1.85 * dt, 1.85 * dt);
+              const slowNear = wp.stop ? Math.min(1, dist / 0.85) : 1;
+              const turnSlow = 1 - Math.min(0.45, Math.abs(dy) * 0.3);
+              const wantSp = v.cruise * slowNear * turnSlow;
+              v.speed += (wantSp - v.speed) * (1 - Math.exp(-dt * 3.5));
+              v.x += Math.sin(v.yaw) * v.speed * dt;
+              v.z += Math.cos(v.yaw) * v.speed * dt;
+              if (Math.abs(v.x) < 4.2) v.z = Math.max(minGlassZ(v.x), Math.min(2.35, v.z));
+              else v.z = Math.max(1.38, Math.min(2.35, v.z));
+            }
+          }
+        } else if (v.state === 'gaze') {
+          v.speed += (0 - v.speed) * (1 - Math.exp(-dt * 5.0));
+          // Gently glance slightly toward where the orange fish gather if a sensor is active
+          let targetYaw = v.gazeYaw;
+          if (gathering) {
+            const fishYaw = Math.atan2(target.x - v.x, target.z - v.z);
+            let dFish = fishYaw - v.gazeYaw; dFish = Math.atan2(Math.sin(dFish), Math.cos(dFish));
+            targetYaw = v.gazeYaw + THREE.MathUtils.clamp(dFish, -0.35, 0.35);
+          }
+          let dy = targetYaw - v.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy));
+          v.yaw += THREE.MathUtils.clamp(dy, -1.2 * dt, 1.2 * dt);
+          v.timer -= dt;
+          if (v.timer <= 0) {
+            v.stopsLeft--;
+            if (v.stopsLeft > 0) routeTo(v, pickViewSpot(v));
+            else sendExit(v);
+          }
+        }
+
+        const wantWalkW = THREE.MathUtils.clamp(v.speed / (v.cruise * 0.72), 0, 1);
+        v.walkW += (wantWalkW - v.walkW) * (1 - Math.exp(-dt * 5.5));
+        const wantLookW = v.state === 'gaze' && Math.sin(t * 0.28 + v.lookPhase) > 0.25 ? 0.55 : 0;
+        v.lookW += (wantLookW - v.lookW) * (1 - Math.exp(-dt * 1.4));
+        const standW = 1 - v.walkW;
+        v.idleAct.setEffectiveWeight(standW * (1 - v.lookW));
+        v.lookAct.setEffectiveWeight(standW * v.lookW);
+        v.strollAct.setEffectiveWeight(v.walkW);
+        v.strollAct.timeScale = THREE.MathUtils.clamp(v.speed / (v.baseSpeed * v.scale), 0.35, 1.35);
+        v.mixer.update(dt);
+        v.wrap.position.set(v.x, 0, v.z);
+        v.wrap.rotation.y = v.yaw;
+      }
+      visitorInfo.active = activeVisitors;
 
       camera.userData.step(dt, t, focused);
     },
