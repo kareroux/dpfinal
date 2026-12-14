@@ -301,7 +301,6 @@ export function createAquarium(ctx) {
   const NB = 160;
   const shoal = Array.from({ length: NB }, () => { const r = 0.3 + Math.pow(Math.random(), 0.5) * 1.1; return { r, a: Math.random() * PI * 2, h: (Math.random() - 0.5) * 2 * Math.sqrt(Math.max(0.05, 1 - (r / 1.45) ** 2)) * 0.9, ph: Math.random() * 6, k: 0.17 + Math.random() * 0.05 }; });
   const ballC = new THREE.Vector3(1.6, 3.6, -5.5), ballGoal = ballC.clone();
-  let ballSquash = 1;
   const cruisers = [{ r: 3.2, rz: 1.8, y: 2.6, c: -7, sp: 0.07, ph: 0, len: 1.6 }, { r: 2.6, rz: 1.4, y: 4.4, c: -8.5, sp: -0.055, ph: 2.5, len: 1.3 }, { r: 3.6, rz: 2.2, y: 1.6, c: -10, sp: 0.045, ph: 4.4, len: 1.9 },
     { r: 4.2, rz: 2.0, y: 6.2, c: -9, sp: -0.05, ph: 1.0, len: 1.5 }, { r: 3.0, rz: 1.6, y: 7.0, c: -6.5, sp: 0.06, ph: 3.6, len: 1.2 }, { r: 4.8, rz: 2.6, y: 5.4, c: -12, sp: 0.035, ph: 5.5, len: 2.1 }];
 
@@ -473,16 +472,14 @@ export function createAquarium(ctx) {
         heroes.instanceMatrix.needsUpdate = true;
       }
 
-      // silver shoal: circles slowly; with a hand present it comes forward above the orange fish
-      if (gathering) ballGoal.set(target.x * 0.5, 3.2, -3.4);
-      else if (Math.random() < dt * 0.05 || ballGoal.distanceTo(ballC) < 0.2) ballGoal.set((Math.random() - 0.5) * 4, 3.0 + Math.random() * 1.8, -4.5 - Math.random() * 3);
-      ballC.lerp(ballGoal, 1 - Math.exp(-dt * (gathering ? 0.8 : 0.22)));
-      ballSquash += ((gathering ? 0.75 : 1) - ballSquash) * (1 - Math.exp(-dt * 1.5));
+      // silver shoal: circles slowly on its own; it never reads the sensors (only the 12 orange fish do)
+      if (Math.random() < dt * 0.05 || ballGoal.distanceTo(ballC) < 0.2) ballGoal.set((Math.random() - 0.5) * 4, 3.0 + Math.random() * 1.8, -4.5 - Math.random() * 3);
+      ballC.lerp(ballGoal, 1 - Math.exp(-dt * 0.22));
       if (school) {
         for (let i = 0; i < NB; i++) {
-          const b = shoal[i], r = b.r * ballSquash;
+          const b = shoal[i], r = b.r;
           b.a += dt * (0.9 / b.r);
-          p.set(ballC.x + Math.cos(b.a) * r, ballC.y + b.h * ballSquash + Math.sin(b.a * 2 + b.ph) * 0.06, ballC.z + Math.sin(b.a) * r * 0.8);
+          p.set(ballC.x + Math.cos(b.a) * r, ballC.y + b.h + Math.sin(b.a * 2 + b.ph) * 0.06, ballC.z + Math.sin(b.a) * r * 0.8);
           dummy.position.copy(p);
           dummy.lookAt(p.x - Math.sin(b.a), p.y + Math.cos(b.a * 2 + b.ph) * 0.1, p.z + Math.cos(b.a) * 0.8);
           school.setMatrixAt(i, m4.compose(p, dummy.quaternion, sc.setScalar(b.k)));
