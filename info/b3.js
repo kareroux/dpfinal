@@ -4,7 +4,7 @@
 // computer (/demo). Here everything stays at the first night: 12 orange fish, a machine you can turn but that
 // sends its capsules to the exhibition, a broadcast that comes on once, a camera that walks its first rounds.
 // Nothing here talks to the lamps; that is /demo's job. Words live in copy.js.
-import { COPY } from './copy.js?v=16k';   // versioned so a phone never mixes an old copy.js with this file
+import { COPY } from './copy.js?v=16l';   // versioned so a phone never mixes an old copy.js with this file
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -424,7 +424,7 @@ if (camStrip && COPY.cams && feedEl) {
       if (feedOff) { feedOff.src = c.off; feedOff.alt = `${c.code} ${c.place} CCTV 화면`; }
       if (feedOn) feedOn.src = c.on;
       if (feedFish) feedFish.hidden = !c.fish;
-      if (feedCam) feedCam.textContent = `${c.code} · ${c.floor} ${c.place}`;
+      if (feedCam) feedCam.textContent = `${c.code}  ${c.floor} ${c.place}`;
       if (feedState) feedState.textContent = c.state;
       if (feedNote) feedNote.textContent = c.note;
       feedEl.classList.remove('ch-switch');

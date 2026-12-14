@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=VT323&display=swap">
-<link rel="stylesheet" href="style.css?v=16k">
+<link rel="stylesheet" href="style.css?v=16l">
 </head>
 <body>
 
@@ -25,7 +25,7 @@
   </div>
   <p class="aerr" id="aerr"></p>
 </header>
-<button type="button" class="axbar" id="axbar">이 사이트는 다음 ActiveX 컨트롤을 설치하려고 합니다: <b>'수조 흔들림 감지'</b> (해저마을 아쿠아리움). 설치하려면 여기를 누르십시오...</button>
+<button type="button" class="axbar" id="axbar">이 사이트는 다음 ActiveX 컨트롤을 설치하려고 합니다: '수조 흔들림 감지' (해저마을 아쿠아리움). 설치하려면 여기를 누르십시오...</button>
 
 <main id="top">
 
@@ -55,10 +55,10 @@
             <img class="off" id="feedOff" src="img/cam/cam03.jpg" alt="CCTV 화면. 푸른 대형 수조 앞에 관람객 둘이 서 있다.">
             <img class="on" id="feedOn" src="img/cam/cam03_on.jpg" alt="" aria-hidden="true">
             <canvas class="fishcam" id="feedFish" width="80" height="34" aria-hidden="true"></canvas>
-            <div class="osd tl" id="feedCam">CAM 03 · B1 어항</div>
+            <div class="osd tl" id="feedCam">CAM 03  B1 어항</div>
             <div class="osd tr"><span class="rec">● REC</span></div>
             <div class="osd bl" id="feedState">관람객 0</div>
-            <div class="osd br" aria-hidden="true">VHS SP · 2003-03-27 21:41</div>
+            <div class="osd br" aria-hidden="true">VHS SP  2003-03-27 21:41</div>
           </div>
           <div class="notice-strip" aria-label="관내 공지">
             <span class="nbadge">공지</span>
@@ -211,9 +211,9 @@
             <p class="one">크랭크를 오른쪽으로 돌리면 불빛이 점점 밝아지고, 왼쪽으로 돌리면 어두워집니다. 세 바퀴마다 한 번 깜빡이며 캡슐이 하나 나옵니다.</p>
             <table class="spec">
               <tr><th>화면</th><td class="link">CAM 06 뽑기</td></tr>
-              <tr><th>크기</th><td><span class="tbd">[가로 × 세로 × 높이 mm]</span></td></tr>
+              <tr><th>크기</th><td>원통형 드럼 바깥지름 Ø170mm</td></tr>
               <tr><th>하우징</th><td>흰색 A자 프레임 위에 노란 반투명 드럼, 크랭크로 돌린다.</td></tr>
-              <tr><th>체결</th><td><span class="tbd">[체결, 조인트 방법]</span></td></tr>
+              <tr><th>체결</th><td>출력 커넥터에 핀과 키를 끼워 프레임을 고정하고, 축받침과 크랭크는 M3 볼트와 너트로 체결한다.</td></tr>
               <tr><th>회로</th><td>MPU6050 자이로를 레벨 시프터를 거쳐 A4/A5에, DFR0457 MOSFET을 D9에 연결해 LED 스트립 구동. 5 V UBEC, AA 건전지 6개.</td></tr>
               <tr><th>컨트롤러</th><td>Arduino UNO R3</td></tr>
               <tr><th>광원</th><td>5 V 흰색 LED 스트립 2줄. 오른쪽으로 돌리면 밝아지고 왼쪽으로 돌리면 어두워진다(4.5바퀴에 걸쳐). 3바퀴마다 한 번 깜빡인다.</td></tr>
@@ -283,10 +283,10 @@
       <div class="scroll">
         <table class="tab">
           <thead><tr><th></th><th>어항</th><th>뽑기</th></tr></thead>
-          <tr><th>Mood</th><td>폐장 후 어두운 관 안에서 혼자 빛나는 수조. 따뜻한 물고기, 차가운 물.</td><td><span class="tbd">[분위기]</span></td></tr>
-          <tr><th>Shape</th><td>평평한 정면과 곡면 후면, 네 모서리 프로파일 기둥. 밖으로 튀어나오는 것이 없다.</td><td><span class="tbd">[형태]</span></td></tr>
-          <tr><th>Detail</th><td>모든 패널이 프로파일 슬롯에 끼워지고, 나사는 바깥에서 보이지 않는다.</td><td><span class="tbd">[디테일]</span></td></tr>
-          <tr><th>CMF</th><td>PLA 3D 프린트 프레임, 투명 PETG 곡면 창.</td><td><span class="tbd">[색, 재료, 마감]</span></td></tr>
+          <tr><th>Mood</th><td>폐장 후 어두운 관 안에서 혼자 빛나는 수조. 따뜻한 물고기, 차가운 물.</td><td>손잡이를 돌리는 놀이감과 노란 반투명 드럼의 은은한 빛. 손의 움직임을 밝기 변화로 느끼는 조명.</td></tr>
+          <tr><th>Shape</th><td>평평한 정면과 곡면 후면, 네 모서리 프로파일 기둥. 밖으로 튀어나오는 것이 없다.</td><td>흰색 A자 프레임이 원통형 드럼을 양쪽에서 지지하고, 가운데 크랭크와 구형 손잡이로 몸통을 돌리는 구조.</td></tr>
+          <tr><th>Detail</th><td>모든 패널이 프로파일 슬롯에 끼워지고, 나사는 바깥에서 보이지 않는다.</td><td>다리와 바닥 봉을 잇는 출력 커넥터, 핀과 키 체결부, 양쪽 축받침을 드러냈다. 전자부를 넣으려고 25mm 연장 링과 길어진 앞뒤 하부 봉 2개를 더했다.</td></tr>
+          <tr><th>CMF</th><td>PLA 3D 프린트 프레임, 투명 PETG 곡면 창.</td><td>아이보리 화이트 무광 PLA 프레임과 멜로 옐로 반투명 PLA 드럼. 빛이 비치는 드럼을 무광 프레임에 맞춘 FDM 3D 프린트.</td></tr>
         </table>
         <p>레퍼런스: Jim Campbell의 저해상도 LED 작업(어항), 아날로그 호러(Local 58, I'm on Observation Duty, 규칙서형 웹사이트, 나폴리탄 괴담), 2000년대 초 한국 수족관과 테마파크 홈페이지, 90년대 어린이 교육 비디오.</p>
       </div>
@@ -299,7 +299,7 @@
           <figure><div class="ph"><span class="k">AI 아이데이션</span><img src="img/ai_render.jpg" alt="AI로 만든 어항 조명 렌더" loading="lazy"></div><figcaption><span>어항 <span class="tbd">[AI 툴 이름]</span></span></figcaption></figure>
           <figure><div class="ph"><span class="k real">실물</span><img src="img/tmp_lamp_34.jpg" alt="실제 어항 조명" loading="lazy"></div><figcaption><span>어항 실물 <span class="tbd">[실물 사진으로 교체, 지금은 웹 렌더]</span></span></figcaption></figure>
         </div>
-        <p>관내 둘러보기의 장소 사진(해저 터널, 수조 상부, 해파리관, 비상계단, 주차장 B3, 전시 복도)은 실시간 수조캠의 3D 장면을 캡처한 것이다. AI로 만든 이미지는 실물 사진이 생기면 바꾼다. 사진과 실물의 차이 <span class="tbd">[n]</span>%. 뽑기 <span class="tbd">[준비 중]</span>.</p>
+        <p>관내 둘러보기의 장소 사진(해저 터널, 수조 상부, 해파리관, 비상계단, 주차장 B3, 전시 복도)은 실시간 수조캠의 3D 장면을 캡처한 것이다. AI로 만든 이미지는 실물 사진이 생기면 바꾼다. 사진과 실물의 차이 <span class="tbd">[n]</span>%. 뽑기 조명은 원통을 직접 굴리는 초기안에서 크랭크 손잡이로 돌리는 형태로 발전시켰다.</p>
       </div>
     </section>
 
@@ -334,8 +334,8 @@
             <tr><th>three.js</th><td>수조캠 아홉 개 방의 3D 장면</td></tr>
             <tr><th>Web Serial</th><td>조명과 브라우저 연결</td></tr>
             <tr><th>Arduino, FastLED</th><td>조명 펌웨어</td></tr>
-            <tr><th><span class="tbd">[AI 툴]</span></th><td>하드웨어 아이데이션, 컨셉 이미지</td></tr>
-            <tr><th><span class="tbd">[수업 툴]</span></th><td><span class="tbd">[용도]</span></td></tr>
+            <tr><th>ChatGPT(Codex), OpenAI 이미지 생성</th><td>하드웨어 아이데이션, 컨셉 이미지</td></tr>
+            <tr><th>Rhino, Bambu Studio</th><td>가라폰 하우징과 프레임, 체결부 모델링, 출력 배치와 슬라이싱</td></tr>
           </table>
         </div>
         <div class="links">
@@ -361,8 +361,8 @@
           <tr><td>수조캠 9칸과 층별 안내 (v11)</td><td>평범한 아쿠아리움 홈페이지 (v12)</td><td>v10 경비원 화면의 뼈대가 남아 있었다. 보리 컨셉의 네 화면(수조, 뽑기, 돌보기 방송, 순환 카메라)을 홈페이지 코너 넷으로 옮기고, 아무것도 잘못되지 않은 평범한 안내 페이지로 만들었다.</td></tr>
           <tr><td>네 코너가 나란히 (v12)</td><td>수조와 뽑기만 고정, 방송과 순환 카메라는 팝업 창 (v13)</td><td>네 칸이 같은 무게로 놓여서 무엇을 만져야 하는지 흐렸다. 손으로 만지는 둘(수조, 뽑기)만 페이지에 두고, 저절로 바뀌는 둘(방송, 카메라)은 2003년식 팝업 창으로 스스로 열리고 닫히게 했다. 창은 제목줄을 끌어 옮긴다.</td></tr>
           <tr><td>수조와 뽑기를 휴대폰에서 열 번 돌려 보는 페이지 (v13)</td><td>체험은 /demo, 이 페이지는 구경과 소개 (v15)</td><td>체험(뽑기 진행, 수조 변화, 손을 따라오는 물고기)은 /demo로, 이 페이지는 구경과 소개만. 수조는 녹화보기로 바꾸고 만든 기록을 아래로 펼침</td></tr>
-          <tr><td>v13 틀을 그대로 확대(zoom)한 첫 화면 (v15g)</td><td>2003 아날로그 호러 관제·안내 포털 첫 화면 (v16)</td><td>체험이 빠진 빈 여백을 키우기만 하면 허전했다. v13의 색과 틀은 유지하면서 대형 수조 CAM 01 모니터, 관내 순환 카메라 4칸, CAM 02가 함께 보이는 로비 뽑기, 층별 안내와 방문자 계수기로 첫 화면을 2003년 홈페이지답게 채웠다.</td></tr>
-          <tr><td><span class="tbd">[계획]</span></td><td><span class="tbd">[결과]</span></td><td><span class="tbd">[이유]</span></td></tr>
+          <tr><td>v13 틀을 그대로 확대(zoom)한 첫 화면 (v15g)</td><td>2003 아날로그 호러 관제와 안내 포털 첫 화면 (v16)</td><td>체험이 빠진 빈 여백을 키우기만 하면 허전했다. v13의 색과 틀은 유지하면서 대형 수조 CAM 01 모니터, 관내 순환 카메라 4칸, CAM 02가 함께 보이는 로비 뽑기, 층별 안내와 방문자 계수기로 첫 화면을 2003년 홈페이지답게 채웠다.</td></tr>
+          <tr><td>중간고사 제작 때의 몸통 깊이와 프레임 그대로</td><td>25mm 연장 링을 더하고 앞뒤 하부 봉 2개를 끝에서 끝까지 106.6mm로 교체</td><td>배선 뒤 점퍼와 커넥터가 뚜껑 안쪽 돌출부에 걸려 전자부 자리를 넓혔다.</td></tr>
         </table>
       </div>
     </section>
@@ -512,7 +512,7 @@
 
 })();
 </script>
-<script type="module" src="b3.js?v=16k"></script>
+<script type="module" src="b3.js?v=16l"></script>
 <script src="v/switch.js"></script>
 </body>
 </html>
