@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>가라폰 폰 센서</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #000; color: #ddd; font: 16px/1.5 -apple-system, system-ui, sans-serif; }
+  main { min-height: 100%; padding: max(20px, env(safe-area-inset-top)) 20px 20px; display: flex; flex-direction: column; gap: 14px; }
+  h1 { font-size: 18px; margin: 0; font-weight: 600; }
+  button { font: inherit; border: 0; border-radius: 12px; padding: 16px; background: #2b2b2b; color: #fff; }
+  #start { background: #e07b1a; font-size: 20px; padding: 22px; }
+  .row { display: flex; justify-content: space-between; border-bottom: 1px solid #222; padding: 6px 0; }
+  .big { font-size: 64px; font-weight: 700; text-align: center; line-height: 1.1; color: #fff; }
+  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #c33; margin-right: 6px; vertical-align: 1px; }
+  .dot.on { background: #3c3; }
+  .muted { color: #777; font-size: 13px; }
+  .btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  #dark { position: fixed; inset: 0; background: #000; display: none; align-items: center; justify-content: center; color: #222; font-size: 13px; }
+  body.dark #dark { display: flex; }
+  #err { color: #f77; white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<main>
+  <h1>가라폰 폰 센서</h1>
+  <p class="muted">원통 안에 넣는 아이폰용. 시작을 누르고 동작 접근을 허용한 뒤 화면 끄기를 누르고 넣어 주세요. 잠금 버튼은 누르지 마세요.</p>
+  <button id="start">시작</button>
+  <div class="big" id="turns">0</div>
+  <div class="row"><span>바퀴</span><span id="cap">캡슐 0</span></div>
+  <div class="row"><span><span class="dot" id="dot"></span>중계</span><span id="conn">연결 안 됨</span></div>
+  <div class="row"><span>회전 속도</span><span id="rate">0 °/s</span></div>
+  <div class="row"><span>이번 바퀴</span><span id="part">0°</span></div>
+  <div class="row"><span>화면 꺼짐 방지</span><span id="wake">-</span></div>
+  <div class="btns">
+    <button id="zero">0으로</button>
+    <button id="dim">화면 끄기</button>
+  </div>
+  <p class="muted">방 이름: <span id="room"></span> · 화면 끄기 상태에서 두 번 탭하면 돌아옵니다.</p>
+  <p id="err"></p>
+</main>
+<div id="dark">두 번 탭하면 돌아옵니다</div>
+<script>
+// Counts drum turns with the iPhone's gyro and sends them to the relay.
+// Rotation is axis-agnostic: the gyro rate magnitude above a deadband is integrated, so it
+// works however the phone sits in the drum. Direction comes from a slowly tracked rotation axis.
+const RELAY = 'wss://dpfinal-gacha-relay.hongsemin2006.workers.dev/ws';
+const TURNS_PER_CAPSULE = 3;   // keep equal to garapon_r8 and phone/gacha-link.js
+const DEADBAND = 25;           // deg/s; slower than this counts as still (hand tremor, drift)
+const room = new URLSearchParams(location.search).get('room') || 'dpfinal';
+const $ = (id) => document.getElementById(id);
+$('room').textContent = room;
+
+let ws = null, retry = 500, started = false, wakeLock = null;
+let absDeg = 0, turns = 0, signedInTurn = 0, axis = null, rate = 0, lastT = 0, lastStat = 0;
+
+function send(obj) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(obj)); }
+
+function connect() {
+  ws = new WebSocket(`${RELAY}?room=${encodeURIComponent(room)}&role=phone`);
+  ws.onopen = () => {
+    retry = 500; $('dot').classList.add('on'); $('conn').textContent = '연결됨';
+    send({ t: 'hello', turns });
+  };
+  ws.onmessage = (e) => {
+    if (e.data === 'pong') return;
+    let m; try { m = JSON.parse(e.data); } catch (_) { return; }
+    if (m.t === 'peers') $('conn').textContent = `연결됨 · 컴퓨터 ${m.screens}`;
+    if (m.t === 'reset') zero();
+  };
+  ws.onclose = () => {
+    $('dot').classList.remove('on'); $('conn').textContent = '다시 연결 중';
+    setTimeout(connect, retry); retry = Math.min(retry * 2, 8000);
+  };
+  ws.onerror = () => { try { ws.close(); } catch (_) {} };
+}
+setInterval(() => ws && ws.readyState === 1 && ws.send('ping'), 20000);
+
+function zero() {
+  absDeg = 0; turns = 0; signedInTurn = 0;
+  render(); send({ t: 'hello', turns: 0 });
+}
+
+function onMotion(e) {
+  const r = e.rotationRate; if (!r) return;
+  const now = performance.now();
+  const dt = lastT ? Math.min((now - lastT) / 1000, 0.1) : 0; lastT = now;
+  const v = [r.beta || 0, r.gamma || 0, r.alpha || 0];   // deg/s about x, y, z
+  const mag = Math.hypot(v[0], v[1], v[2]);
+  rate = mag;
+  if (mag > DEADBAND && dt > 0) {
+    const u = v.map((x) => x / mag);
+    if (!axis) axis = u;
+    const s = (u[0] * axis[0] + u[1] * axis[1] + u[2] * axis[2]) >= 0 ? 1 : -1;
+    // Track the axis slowly, keeping its orientation so the sign stays meaningful.
+    const a = axis.map((x, i) => x * 0.98 + u[i] * s * 0.02);
+    const al = Math.hypot(a[0], a[1], a[2]); axis = a.map((x) => x / al);
+    absDeg += mag * dt; signedInTurn += s * mag * dt;
+    while (absDeg >= (turns + 1) * 360) {
+      turns++;
+      const dir = signedInTurn >= 0 ? 1 : -1; signedInTurn = 0;
+      send({ t: 'turn', n: turns, dir });
+      if (turns % TURNS_PER_CAPSULE === 0) send({ t: 'capsule', k: turns / TURNS_PER_CAPSULE });
+      if (navigator.vibrate) navigator.vibrate(30);
+    }
+  }
+  const every = mag > DEADBAND ? 250 : 3000;
+  if (now - lastStat > every) { lastStat = now; send({ t: 'stat', turns, deg: Math.round(absDeg), rate: Math.round(mag) }); render(); }
+}
+
+function render() {
+  $('turns').textContent = turns;
+  $('cap').textContent = '캡슐 ' + Math.floor(turns / TURNS_PER_CAPSULE);
+  $('rate').textContent = Math.round(rate) + ' °/s';
+  $('part').textContent = Math.round(absDeg - turns * 360) + '°';
+}
+
+async function keepAwake() {
+  try {
+    if ('wakeLock' in navigator) {
+      wakeLock = await navigator.wakeLock.request('screen');
+      $('wake').textContent = '켜짐';
+      wakeLock.addEventListener('release', () => { $('wake').textContent = '풀림'; });
+    } else $('wake').textContent = '지원 안 함: 설정 > 디스플레이 > 자동 잠금 안 함';
+  } catch (e) { $('wake').textContent = '실패: ' + e.name; }
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && started) keepAwake(); });
+
+$('start').onclick = async () => {
+  $('err').textContent = '';
+  try {
+    if (typeof DeviceMotionEvent !== 'undefined' && DeviceMotionEvent.requestPermission) {
+      const p = await DeviceMotionEvent.requestPermission();
+      if (p !== 'granted') throw new Error('동작 및 방향 접근이 거부됨. 사파리 설정에서 허용해 주세요.');
+    }
+    if (!started) { addEventListener('devicemotion', onMotion); connect(); started = true; }
+    await keepAwake();
+    $('start').textContent = '작동 중';
+    setTimeout(() => { if (rate === 0 && !lastT) $('err').textContent = '센서 값이 안 들어옵니다. https 주소인지, 동작 접근을 허용했는지 확인해 주세요.'; }, 2000);
+  } catch (e) { $('err').textContent = String(e.message || e); }
+};
+$('zero').onclick = zero;
+$('dim').onclick = () => document.body.classList.add('dark');
+let lastTap = 0;
+$('dark').addEventListener('click', () => { const t = Date.now(); if (t - lastTap < 400) document.body.classList.remove('dark'); lastTap = t; });
+</script>
+</body>
+</html>
