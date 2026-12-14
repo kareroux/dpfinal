@@ -21,7 +21,8 @@ const FEEDS = [
   { id: '09', name: '7층 복도', make: rooms.hotel },
 ];
 const IDLE_FPS = 12;       // ambient feeds stutter like real DVR channels
-const HOLD = 6;            // seconds a live feed stays enlarged after the lamp goes quiet
+const HOLD = 4;            // seconds subtle camera zoom holds after lamp activity
+const CYCLE_EVERY = 4.5;   // seconds between rotating one small ambient slot to the next room
 
 const canvas = document.getElementById('gl');
 const wall = document.getElementById('wall');
@@ -38,28 +39,64 @@ const ctx = { renderer, env: pmrem.fromScene(new RoomEnvironment(), 0.04).textur
 const post = makePost();
 const input = new Input();
 
-const feeds = FEEDS.map((f, i) => {
+function makeTile(className, id, name) {
   const el = document.createElement('div');
-  el.className = 'tile';
+  el.className = 'tile ' + className;
   el.innerHTML = `
-    <div class="osd tl">CAM ${f.id}<span>${f.name}</span></div>
+    <div class="osd tl"><b class="cid" style="font-weight:400">CAM ${id}</b><span class="cname">${name}</span></div>
     <div class="osd tr"><b class="rec">●</b> <span class="t"></span></div>
     <div class="osd alert">MOTION</div>`;
   wall.appendChild(el);
+  return { el, cid: el.querySelector('.cid'), cname: el.querySelector('.cname'), clock: el.querySelector('.t') };
+}
+
+const feeds = FEEDS.map((f, i) => {
   const api = f.make(ctx);   // kept: spreading it below would freeze getters like `busy`
-  const feed = { ...f, ...api, api, el, rt: null, last: -1, sat: 0, lost: 0, glitch: 0, seed: i * 0.137 };
-  feed.clock = el.querySelector('.t');
-  return feed;
+  return { ...f, ...api, api, el: null, rt: null, last: -1, sat: f.live ? 1 : 0, lost: 0, glitch: 0, seed: i * 0.137 };
 });
 
 window.__feeds = feeds; // for inspecting scenes from the browser console
 
-// ── layout ──
-let focus = '';
+// Fixed layout: aquarium big top-left, gacha big bottom-right, 4 small slots cycling through the 7 ambient rooms
+const aqFeed = feeds.find(f => f.live === 'aquarium');
+const gachaFeed = feeds.find(f => f.live === 'gacha');
+const ambientFeeds = feeds.filter(f => !f.live);
+
+const heroSlots = [
+  { ...makeTile('big hero-aq', aqFeed.id, aqFeed.name), feed: aqFeed, isHero: true },
+  { ...makeTile('big hero-gacha', gachaFeed.id, gachaFeed.name), feed: gachaFeed, isHero: true },
+];
+aqFeed.el = heroSlots[0].el;
+gachaFeed.el = heroSlots[1].el;
+
+const ambientQueue = ambientFeeds.slice(4);
+const ambientSlots = ambientFeeds.slice(0, 4).map((feed, i) => {
+  const tile = makeTile(`slot-${i}`, feed.id, feed.name);
+  feed.el = tile.el;
+  return { ...tile, feed, isHero: false };
+});
+const slots = [...heroSlots, ...ambientSlots];
+
+function cycleAmbientSlot(slot) {
+  const prev = slot.feed;
+  prev.el = null;
+  ambientQueue.push(prev);
+  const next = ambientQueue.shift();
+  slot.feed = next;
+  next.el = slot.el;
+  next.last = -1;
+  next.glitch = 0.85;
+  next.lost = 0.14;
+  slot.cid.textContent = `CAM ${next.id}`;
+  slot.cname.textContent = next.name;
+}
+
+// ── render target sizing ──
 function sizeTargets() {
+  const smallRect = ambientSlots[0].el.getBoundingClientRect();
   for (const f of feeds) {
-    const r = f.el.getBoundingClientRect();
-    const big = f.el.classList.contains('big');
+    const big = !!f.live;
+    const r = big ? f.el.getBoundingClientRect() : smallRect;
     const scale = (big ? PR : Math.min(PR, 1) * 0.8) * (big && f.res ? f.res : 1);
     let w = Math.max(64, Math.round(r.width * scale)), h = Math.max(48, Math.round(r.height * scale));
     f.aspect = r.width / Math.max(1, r.height);
@@ -71,27 +108,6 @@ function sizeTargets() {
       f.last = -1;
     }
   }
-}
-
-function setFocus(key) {
-  if (key === focus) return;
-  focus = key;
-  const first = feeds.map(f => f.el.getBoundingClientRect());
-  wall.classList.toggle('focus', !!key);
-  feeds.forEach(f => f.el.classList.toggle('big', !!key && f.live === key));
-  const last = feeds.map(f => f.el.getBoundingClientRect());
-  feeds.forEach((f, i) => {
-    const a = first[i], b = last[i];
-    f.el.style.transition = 'none';
-    f.el.style.transform = `translate(${a.left - b.left}px, ${a.top - b.top}px) scale(${a.width / b.width}, ${a.height / b.height})`;
-  });
-  wall.offsetWidth;
-  feeds.forEach(f => {
-    f.el.style.transition = 'transform 0.75s cubic-bezier(.2,.8,.2,1)';
-    f.el.style.transform = '';
-    if (f.live === key) f.glitch = 1;
-  });
-  sizeTargets();
 }
 
 function resize() {
@@ -151,9 +167,11 @@ function updateDebug() {
   serialLine.textContent = input.lastLine;
 }
 
-// ── activity → focus ──
+// ── activity tracking (subtle camera zoom & MOTION OSD only; tiles stay fixed) ──
 const lastAct = { aquarium: -99, gacha: -99 };
 let prevLevel = 0;
+let cycleTimer = 0;
+let cycleCursor = 0;
 
 // ── loop ──
 const clock = new THREE.Clock();
@@ -163,13 +181,17 @@ function frame() {
   input.update(dt);
   updateDebug();
 
-  if (input.ir.some(Boolean)) lastAct.aquarium = t;
-  if (feeds.find(f => f.live === 'aquarium').api.busy) lastAct.aquarium = t;
-  const gachaFeed = feeds.find(f => f.live === 'gacha');
+  if (input.ir.some(Boolean) || aqFeed.api.busy) lastAct.aquarium = t;
   if (Math.abs(input.level - prevLevel) > 1e-4 || gachaFeed.api.busy) lastAct.gacha = t;
   prevLevel = input.level;
-  const recent = Object.entries(lastAct).filter(([, v]) => t - v < HOLD).sort((a, b) => b[1] - a[1]);
-  setFocus(recent.length ? recent[0][0] : '');
+
+  // Rotate one small decorative CCTV slot at a time through the 7 ambient rooms
+  cycleTimer += dt;
+  if (cycleTimer >= CYCLE_EVERY) {
+    cycleTimer = 0;
+    cycleAmbientSlot(ambientSlots[cycleCursor % ambientSlots.length]);
+    cycleCursor++;
+  }
 
   const sec = Math.floor(Date.now() / 1000);
   const now = new Date();
@@ -177,18 +199,19 @@ function frame() {
     lastSec = sec;
     const s = stamp(now);
     hudClock.textContent = s;
-    feeds.forEach(f => { f.clock.textContent = s.slice(11); });
+    slots.forEach(sl => { sl.clock.textContent = s.slice(11); });
   }
 
   const H = innerHeight;
   renderer.setScissorTest(true);
-  for (const f of feeds) {
-    const isBig = f.el.classList.contains('big');
-    const r = f.el.getBoundingClientRect();
+  for (const slot of slots) {
+    const f = slot.feed;
+    const isBig = slot.isHero;
+    const r = slot.el.getBoundingClientRect();
     if (r.width < 2 || r.height < 2) continue;
 
     f.update(dt, t, input, isBig);
-    f.el.classList.toggle('moving', isBig && (f.live === 'aquarium' ? input.ir.some(Boolean) : t - lastAct.gacha < 0.3));
+    slot.el.classList.toggle('moving', isBig && (f.live === 'aquarium' ? (input.ir.some(Boolean) || f.api.busy) : (t - lastAct.gacha < 0.35 || f.api.busy)));
 
     const fps = isBig ? 60 : IDLE_FPS;
     if (f.last < 0 || t - f.last >= 1 / fps - 0.002) {
@@ -199,11 +222,11 @@ function frame() {
       renderer.render(f.scene, f.camera);
     }
 
-    // channel dropouts on idle feeds
+    // channel dropouts on decorative ambient feeds
     if (!isBig && f.lost <= 0 && Math.random() < dt / 40) f.lost = 0.25;
     f.lost = Math.max(0, f.lost - dt);
-    f.glitch = Math.max(0, f.glitch - dt * 1.6);
-    f.sat += ((isBig ? 1 : 0) - f.sat) * (1 - Math.exp(-dt * 2.5));
+    f.glitch = Math.max(0, f.glitch - dt * 1.8);
+    f.sat = isBig ? 1 : 0;
 
     const u = post.mat.uniforms;
     u.tDiffuse.value = f.rt.texture;
@@ -212,7 +235,7 @@ function frame() {
     u.uExposure.value = f.exposure || 1;
     u.uGlitch.value = f.glitch + (f.lost > 0 ? 0.6 : 0);
     u.uLost.value = f.lost > 0 ? 0.85 : 0;
-    u.uDim.value = focus && !isBig ? 0.72 : 1;
+    u.uDim.value = isBig ? 1 : 0.78;
     u.uSeed.value = f.seed;
     u.uBloom.value = (f.bloom || 0) * f.sat;
     u.uClean.value = (f.clean || 0) * f.sat;

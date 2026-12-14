@@ -47,12 +47,16 @@
 
   #wall {
     position: fixed; top: 36px; left: 6px; right: 6px; bottom: 6px; z-index: 1;
-    display: grid; gap: 6px; grid-auto-flow: dense;
-    grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(0, 1fr));
+    display: grid; gap: 6px;
+    grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(0, 1fr));
   }
-  #wall.focus { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .tile { position: relative; min-width: 0; min-height: 0; transform-origin: 0 0; outline: 1px solid rgba(255, 255, 255, 0.04); }
-  .tile.big { grid-column: span 2; grid-row: span 2; order: -1; }
+  .tile { position: relative; min-width: 0; min-height: 0; outline: 1px solid rgba(255, 255, 255, 0.04); }
+  .tile.hero-aq { grid-column: 1 / span 2; grid-row: 1 / span 2; }
+  .tile.hero-gacha { grid-column: 3 / span 2; grid-row: 2 / span 2; }
+  .tile.slot-0 { grid-column: 3; grid-row: 1; }
+  .tile.slot-1 { grid-column: 4; grid-row: 1; }
+  .tile.slot-2 { grid-column: 1; grid-row: 3; }
+  .tile.slot-3 { grid-column: 2; grid-row: 3; }
   .osd { position: absolute; color: #f4f6f8; text-shadow: 1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000;
          font-size: 12px; letter-spacing: 0.05em; pointer-events: none; }
   .osd.tl { top: 8px; left: 10px; }
@@ -122,6 +126,6 @@
   "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
 } }
 </script>
-<script type="module" src="js/main.js?v=32"></script>
+<script type="module" src="js/main.js?v=33"></script>
 </body>
 </html>
