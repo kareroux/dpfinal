@@ -5,7 +5,7 @@ import { makePost } from './fx.js?v=23';
 import * as rooms from './rooms.js?v=4';
 import { createAquarium } from './aquarium.js?v=35';
 import { createGacha } from './gacha.js?v=13';
-import { Input } from './input.js?v=3';
+import { Input } from './input.js?v=4';
 
 RectAreaLightUniformsLib.init();
 
@@ -39,6 +39,13 @@ const ctx = { renderer, env: pmrem.fromScene(new RoomEnvironment(), 0.04).textur
 ctx.aquarium = createAquarium(ctx);
 const post = makePost();
 const input = new Input();
+// the iPhone inside the 뽑기 drum sends its turns through the relay; each turn moves the level a third
+import('../../phone/gacha-link.js?v=2').then(({ connectGacha }) => {
+  connectGacha({
+    onTurn: ({ dir }) => input.phoneTurn(dir),
+    onStatus: (s) => { if (s.phones > 0) { input.links.gacha = true; input.onChange(); } },
+  });
+}).catch((e) => console.warn('gacha link', e));
 
 function makeTile(className, id, name) {
   const el = document.createElement('div');

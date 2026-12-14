@@ -8,6 +8,9 @@
 //   T 1 / T -1 / T 0   뽑기 turning direction; the page ramps the level itself
 //
 // Keys: 1–4 hold = IR sensors, → / ← hold = turn the 뽑기 up / down.
+//
+// 뽑기 via the iPhone in the drum (phone/gacha-link.js, Cloudflare relay): every drum turn
+// raises the level by a third, so three turns reach 100% and drop one capsule (same as the lamp).
 
 export class Input {
   constructor() {
@@ -21,6 +24,7 @@ export class Input {
     this.keyDir = 0;
     this.serialDir = 0;
     this.serialLevel = null;
+    this.phoneTarget = null;   // level the iPhone turns are heading to; null when idle
     this.onChange = () => {};
 
     addEventListener('keydown', (e) => {
@@ -45,15 +49,28 @@ export class Input {
     const dir = this.keyDir || this.serialDir;
     if (dir) {
       this.level = Math.min(1, Math.max(0, this.level + dir * dt * 0.28));
+    } else if (this.phoneTarget !== null) {
+      this.level += (this.phoneTarget - this.level) * (1 - Math.exp(-dt * 5));
+      if (Math.abs(this.phoneTarget - this.level) < 0.003) { this.level = this.phoneTarget; this.phoneTarget = null; }
     } else if (this.serialLevel !== null) {
       this.level += (this.serialLevel - this.level) * (1 - Math.exp(-dt * 6));
     }
+  }
+
+  // one drum turn counted by the iPhone: +1/3 (right) or -1/3 (left)
+  phoneTurn(dir) {
+    const base = this.phoneTarget ?? this.level;
+    this.phoneTarget = Math.min(1, Math.max(0, base + (dir < 0 ? -1 : 1) / 3));
+    this.serialLevel = null;
+    this.links.gacha = true;
+    this.onChange();
   }
 
   // debug panel slider: sets the level directly, like turning the machine by hand
   setLevel(v) {
     this.level = Math.min(1, Math.max(0, v));
     this.serialLevel = null;
+    this.phoneTarget = null;
   }
 
   parse(line) {
