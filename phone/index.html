@@ -107,7 +107,7 @@ function onMotion(e) {
       if (navigator.vibrate) navigator.vibrate(30);
     }
   }
-  const every = mag > DEADBAND ? 250 : 3000;
+  const every = mag > DEADBAND ? 100 : 3000;   // ~10 Hz while turning so /demo can follow smoothly
   if (now - lastStat > every) { lastStat = now; send({ t: 'stat', turns, deg: Math.round(absDeg), rate: Math.round(mag) }); render(); }
 }
 

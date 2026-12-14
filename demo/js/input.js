@@ -57,14 +57,25 @@ export class Input {
     }
   }
 
-  // one drum turn counted by the iPhone: +1/3 (right) or -1/3 (left)
-  phoneTurn(dir) {
+  // turn n from the iPhone: the third turn of each capsule lands on 1 (jackpot)
+  phoneTurn(dir, n) {
     const base = this.phoneTarget ?? this.level;
-    this.phoneTarget = Math.min(1, Math.max(0, base + (dir < 0 ? -1 : 1) / 3));
+    const k = n ? n % 3 : -1;
+    this.phoneTarget = k === 0 ? 1 : k > 0 ? Math.max(base, k / 3) : Math.min(1, Math.max(0, base + (dir < 0 ? -1 : 1) / 3));
     this.serialLevel = null;
     this.links.gacha = true;
     this.onChange();
   }
+  // the iPhone's running angle (any direction), sent ~10x a second while the drum turns:
+  // the level follows it smoothly between turns, 1080 deg per capsule
+  phoneAngle(deg) {
+    if (this.phoneTarget === 1 || this.level > 0.97) return;   // let the jackpot play and rearm first
+    const f = (deg % 1080) / 1080;
+    if (f < (this.phoneTarget ?? this.level) - 0.5) return;     // wrapped past a capsule; the turn message handles it
+    this.phoneTarget = Math.max(this.phoneTarget ?? 0, f);
+    this.serialLevel = null; this.links.gacha = true; this.onChange();
+  }
+
 
   // debug panel slider: sets the level directly, like turning the machine by hand
   setLevel(v) {
