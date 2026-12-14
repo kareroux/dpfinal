@@ -870,7 +870,7 @@ button.login:focus-visible { outline: 2px dashed #f0c020; }
 .side3 { display: grid; gap: 12px; align-content: start; min-width: 0; }
 .side3 .box { margin: 0; }
 .notice ul { margin: 0; padding: 0; list-style: none; }
-.notice li { padding: 5px 0; border-bottom: 1px dashed #2c3a4e; font-size: 15px; line-height: 1.55; color: #e0e4ec; }
+.notice li { padding: 5px 0; border-bottom: 1px dashed #2c3a4e; font-size: 15px; line-height: 1.65; color: #e0e4ec; }
 .notice li:last-child { border-bottom: 0; padding-bottom: 0; }
 .notice li span { display: inline-block; margin-right: 8px; font: 15px/1 var(--f-mono); color: #9aa5b8; }
 .today .hrs th { width: 5.5em; } .today .hrs th, .today .hrs td { padding: 3px 6px; }
