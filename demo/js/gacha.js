@@ -85,8 +85,41 @@ export function createGacha(ctx) {
     l.position.set(sx * (HW - 0.05), 1.65, -1.6); l.lookAt(0, 1.65, -1.6); s.add(l);
   }
 
+  // ── display platform: the machine stands on it; a clear funnel is set into its top beside the machine ──
+  const PLINTH = 0.25;
+  const FC = new THREE.Vector3(-0.62, PLINTH, 0.72), FR = 0.3, FD = 0.13;   // funnel centre (on the platform top), rim radius, depth
+  {
+    const sh = new THREE.Shape([new THREE.Vector2(-1.05, 0.62), new THREE.Vector2(0.62, 0.62), new THREE.Vector2(0.62, -1.12), new THREE.Vector2(-1.05, -1.12)]);
+    const hole = new THREE.Path(); hole.absarc(FC.x, -FC.z, FR + 0.01, 0, PI * 2, true); sh.holes.push(hole);
+    const g = new THREE.ExtrudeGeometry(sh, { depth: PLINTH, bevelEnabled: false, curveSegments: 48 });
+    g.rotateX(-PI / 2);
+    { const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 0.6, uv.getY(i) * 0.6); }
+    s.add(mesh(g, photo('concrete_floor_worn_001', 1, 1, { color: 0x7896a2 }), 0, 0, 0, { cast: false }));
+    const edgeM = new THREE.MeshStandardMaterial({ color: 0x9fb4bd, roughness: 0.35, metalness: 0.8 });
+    s.add(box(1.69, 0.02, 0.02, edgeM, -0.215, PLINTH, 1.13, { cast: false }));
+  }
+  // the funnel: clear acrylic bowl with a chrome rim, narrowing to the pipe
+  const acrylic = new THREE.MeshPhysicalMaterial({ color: 0xa8d8ee, roughness: 0.06, metalness: 0, transparent: true, opacity: 0.2, side: THREE.DoubleSide, depthWrite: false, clearcoat: 1 });
+  {
+    const prof = [new THREE.Vector2(0.075, -FD - 0.22), new THREE.Vector2(0.075, -FD), new THREE.Vector2(FR, 0)];
+    s.add(mesh(new THREE.LatheGeometry(prof, 64), acrylic, FC.x, FC.y, FC.z, { cast: false, receive: false }));
+    const rim = mesh(new THREE.TorusGeometry(FR + 0.012, 0.012, 10, 64), new THREE.MeshStandardMaterial({ color: 0xdadde2, metalness: 1, roughness: 0.15 }), FC.x, FC.y + 0.004, FC.z);
+    rim.rotation.x = PI / 2; s.add(rim);
+  }
+  // the clear pipe: out of the platform, along the floor, up the wall and away down the corridor toward the tanks
+  const PX = -1.3, PZ = -0.95;   // the riser: straight up behind the machine, in view of the camera
+  const pipe = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(FC.x, PLINTH - FD - 0.2, FC.z), new THREE.Vector3(FC.x, 0.12, FC.z - 0.2), new THREE.Vector3(FC.x, 0.12, -0.4),
+    new THREE.Vector3(FC.x - 0.15, 0.12, -0.75), new THREE.Vector3(PX + 0.15, 0.13, PZ), new THREE.Vector3(PX, 0.3, PZ),
+    new THREE.Vector3(PX, 1.6, PZ), new THREE.Vector3(PX, 3.05, PZ), new THREE.Vector3(PX + 0.05, 3.3, PZ - 0.3),
+    new THREE.Vector3(PX + 0.1, 3.38, PZ - 0.9), new THREE.Vector3(PX + 0.1, 3.38, -6), new THREE.Vector3(PX + 0.1, 3.38, HBACK + 0.5),
+], false, 'centripetal');
+  s.add(mesh(new THREE.TubeGeometry(pipe, 600, 0.085, 16), acrylic, 0, 0, 0, { cast: false, receive: false }));
+  for (const y of [1.2, 2.4]) s.add(box(0.03, 0.03, 0.03, new THREE.MeshStandardMaterial({ color: 0x9fb4bd, metalness: 0.8, roughness: 0.35 }), PX, y, PZ - 0.1, { cast: false }));
+
   // ── machine ──
   const machine = new THREE.Group();
+  machine.position.y = PLINTH;
   s.add(machine);
   const red = new THREE.MeshPhysicalMaterial({ color: 0xb00d24, metalness: 0.15, roughness: 0.32, clearcoat: 1, clearcoatRoughness: 0.06 });
   const gold = new THREE.MeshStandardMaterial({ color: 0xd4a640, metalness: 1, roughness: 0.25 });
@@ -138,7 +171,7 @@ export function createGacha(ctx) {
   const addBulb = (v, c = 0xffd9a0) => { bulbPos.push(v); bulbBase.push(new THREE.Color(c)); };
   for (let i = 0; i < 24; i++) {
     const a = PI / 2 - (i / 24) * PI * 2;
-    addBulb(new THREE.Vector3(Math.cos(a) * 0.39, 0.62, Math.sin(a) * 0.39), i % 2 ? 0xffe2a8 : 0xff9f7a);
+    addBulb(new THREE.Vector3(Math.cos(a) * 0.39, PLINTH + 0.62, Math.sin(a) * 0.39), i % 2 ? 0xffe2a8 : 0xff9f7a);
   }
   // sign
   const sign = new THREE.Group(); sign.position.set(0, 2.55, -0.9);
@@ -217,10 +250,13 @@ export function createGacha(ctx) {
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), one = new THREE.Vector3(1, 1, 1), v3 = new THREE.Vector3(), cc = new THREE.Color();
   let prevLevel = 0, motion = 0, jt = -1, fired = false, swirl = 0, fade = 0, rearmed = false;
 
-  const EXIT = new THREE.Vector3(0, 0.17, 0.4), REST_Z = 0.85;
+  const EXIT = new THREE.Vector3(0, PLINTH + 0.17, 0.4), CY = PLINTH + 0.07;
+  const rollA = new THREE.Vector3(0, CY, EXIT.z + 0.18), rollMid = new THREE.Vector3(-0.08, CY, 0.86), entry = new THREE.Vector3(), pp = new THREE.Vector3();
+  const a0 = Math.atan2(0.86 - FC.z, -0.08 - FC.x) - 0.35; entry.set(FC.x + Math.cos(a0) * FR, CY, FC.z + Math.sin(a0) * FR);
+  let sent = false;
 
   function startJackpot() {
-    jt = 0; fired = true; fade = 1; rearmed = false;
+    jt = 0; fired = true; fade = 1; rearmed = false; sent = false;
     const c = PALETTE[Math.floor(Math.random() * PALETTE.length)];
     topHalf.material.color.set(c);
     topHalf.position.set(0, 0, 0); topHalf.rotation.set(0, 0, 0);
@@ -301,27 +337,42 @@ export function createGacha(ctx) {
         jt += dt;
         flapPivot.rotation.x = jt > 1.3 && jt < 2.0 ? -0.9 * Math.sin((jt - 1.3) / 0.7 * PI) : 0;
         if (jt > 1.35) {
-          prize.visible = true;
           const u = jt - 1.35;
-          if (u < 0.3) {
+          let hidden = false;
+          if (u < 0.3) {                                   // drops out of the chute
             const k = u / 0.3;
             prize.position.set(0, EXIT.y - 0.1 * k * k, EXIT.z + 0.18 * k);
+          } else if (u < 1.0) {                            // rolls across the platform to the funnel's rim
+            const k = (u - 0.3) / 0.7, e = k * k * (3 - 2 * k), a = 1 - e;
+            prize.position.set(a * a * rollA.x + 2 * a * e * rollMid.x + e * e * entry.x, CY + Math.abs(Math.sin(e * PI * 2)) * 0.02 * (1 - e), a * a * rollA.z + 2 * a * e * rollMid.z + e * e * entry.z);
+            spin.rotation.x = e * 7;
+          } else if (u < 3.0) {                            // spirals round and down the funnel, faster as it closes in
+            const k = (u - 1.0) / 2.0;
+            const rr = FR - (FR - 0.07) * Math.pow(k, 1.15);
+            const a = a0 - PI * 2 * 3 * Math.pow(k, 1.4);
+            const yb = PLINTH - FD * (FR - rr) / (FR - 0.075);
+            prize.position.set(FC.x + Math.cos(a) * rr, yb + 0.062, FC.z + Math.sin(a) * rr);
+            spin.rotation.x += dt * (6 + 30 * k); spin.rotation.z = -0.5 * k;
+          } else if (u < 4.9) {                            // drops through, climbs the riser where you can see it, then shoots off down the corridor
+            const k = (u - 3.0) / 1.9;
+            const pu = k < 0.7 ? 0.26 * Math.pow(k / 0.7, 1.2) : 0.26 + 0.74 * Math.pow((k - 0.7) / 0.3, 1.6);
+            pipe.getPointAt(Math.min(1, pu), pp);
+            prize.position.copy(pp);
+            spin.rotation.x += dt * 25;
+            hidden = pp.y < PLINTH - 0.02 && pp.x > -1.05 && pp.z > -0.62;   // inside the platform
           } else {
-            const k = Math.min(1, (u - 0.3) / 1.2), e = 1 - Math.pow(1 - k, 3);
-            prize.position.set(0, 0.07, EXIT.z + 0.18 + (REST_Z - EXIT.z - 0.18) * e);
-            spin.rotation.x = e * 9;
-            prize.position.y = 0.07 + Math.abs(Math.sin(e * PI * 2)) * 0.03 * (1 - e);
+            hidden = true;
+            if (!sent) { sent = true; ctx.bus?.dispatchEvent(new CustomEvent('capsule', { detail: { color: topHalf.material.color.getHex() } })); }
           }
-        }
-        if (jt > 3.0) {
-          const k = Math.min(1, (jt - 3.0) / 0.6), e = 1 - Math.pow(1 - k, 3);
-          spin.rotation.x = 9 + (Math.round(9 / (PI * 2)) * PI * 2 - 9) * e;
-          topHalf.position.set(0.06 * e, 0.14 * e, -0.02 * e);
-          topHalf.rotation.z = -1.2 * e;
-          if (!orb.visible) { orb.visible = true; burst(prize.position.clone().add(new THREE.Vector3(0, 0.05, 0))); }
-          orb.position.set(prize.position.x, prize.position.y + 0.04 + 0.22 * e + Math.sin(t * 2) * 0.01, prize.position.z);
-          orbLight.intensity = 3 * e;
-          orbHalo.material.opacity = 0.85 * e;
+          prize.visible = !hidden;
+          if (u >= 0.3 && !orb.visible && !sent) { orb.visible = true; burst(prize.position.clone().add(new THREE.Vector3(0, 0.05, 0))); }
+          if (orb.visible) {
+            orb.position.copy(prize.position);
+            orbLight.intensity = (hidden ? 0 : 3) * Math.min(1, (u - 0.3) / 0.3);
+            orbHalo.material.opacity = hidden ? 0 : 0.85;
+            orb.material.visible = false;   // the glow shines out of the closed capsule
+            if (sent) orb.visible = false;
+          }
         }
         if (jt > 7) {
           jt = 7.0001;

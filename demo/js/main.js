@@ -3,8 +3,8 @@ import { RectAreaLightUniformsLib } from 'three/addons/lights/RectAreaLightUnifo
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { makePost } from './fx.js?v=22';
 import * as rooms from './rooms.js?v=3';
-import { createAquarium } from './aquarium.js?v=31';
-import { createGacha } from './gacha.js?v=5';
+import { createAquarium } from './aquarium.js?v=32';
+import { createGacha } from './gacha.js?v=6';
 import { Input } from './input.js?v=3';
 
 RectAreaLightUniformsLib.init();
@@ -33,7 +33,8 @@ renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.setClearColor(0x000000, 1);
 
 const pmrem = new THREE.PMREMGenerator(renderer);
-const ctx = { renderer, env: pmrem.fromScene(new RoomEnvironment(), 0.04).texture };
+// bus: the 뽑기 announces each capsule that leaves through its pipe; the tank drops it in and a fish swims out
+const ctx = { renderer, env: pmrem.fromScene(new RoomEnvironment(), 0.04).texture, bus: new EventTarget() };
 const post = makePost();
 const input = new Input();
 
@@ -45,7 +46,8 @@ const feeds = FEEDS.map((f, i) => {
     <div class="osd tr"><b class="rec">●</b> <span class="t"></span></div>
     <div class="osd alert">MOTION</div>`;
   wall.appendChild(el);
-  const feed = { ...f, ...f.make(ctx), el, rt: null, last: -1, sat: 0, lost: 0, glitch: 0, seed: i * 0.137 };
+  const api = f.make(ctx);   // kept: spreading it below would freeze getters like `busy`
+  const feed = { ...f, ...api, api, el, rt: null, last: -1, sat: 0, lost: 0, glitch: 0, seed: i * 0.137 };
   feed.clock = el.querySelector('.t');
   return feed;
 });
@@ -162,8 +164,9 @@ function frame() {
   updateDebug();
 
   if (input.ir.some(Boolean)) lastAct.aquarium = t;
+  if (feeds.find(f => f.live === 'aquarium').api.busy) lastAct.aquarium = t;
   const gachaFeed = feeds.find(f => f.live === 'gacha');
-  if (Math.abs(input.level - prevLevel) > 1e-4 || gachaFeed.busy) lastAct.gacha = t;
+  if (Math.abs(input.level - prevLevel) > 1e-4 || gachaFeed.api.busy) lastAct.gacha = t;
   prevLevel = input.level;
   const recent = Object.entries(lastAct).filter(([, v]) => t - v < HOLD).sort((a, b) => b[1] - a[1]);
   setFocus(recent.length ? recent[0][0] : '');

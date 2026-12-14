@@ -313,6 +313,31 @@ export function createAquarium(ctx) {
       yaw: Math.random() * PI * 2, pitch: 0, bank: 0, speed: 0.4, cruise: 0.35 + Math.random() * 0.5, len: 0.22 + Math.random() * 0.3, q: new THREE.Quaternion(), e: new THREE.Euler() };
     strayGoal(f); return f;
   });
+  // ── newcomers: every capsule from the 뽑기 drops in from the surface, opens, and a fish in the capsule's colour swims out.
+  // They wander the tank like the strays; only the 12 orange fish follow the hand.
+  const NEW_MAX = 24;
+  let newIM = null;
+  const newbies = [];
+  const newGoal = (f) => f.goal.set((Math.random() - 0.5) * 2 * (CX + 0.4), BY0 + Math.random() * 3.4, -1.8 - Math.random() * 5);
+  const capR = 0.2;
+  const capTopM = new THREE.MeshPhysicalMaterial({ color: 0xff4d6d, roughness: 0.18, clearcoat: 1, clearcoatRoughness: 0.05, transparent: true, side: THREE.DoubleSide });
+  const capBotM = new THREE.MeshPhysicalMaterial({ color: 0xf4f1ea, roughness: 0.22, clearcoat: 1, transparent: true, side: THREE.DoubleSide });
+  const cap = new THREE.Group();
+  const capTop = mesh(new THREE.SphereGeometry(capR, 32, 16, 0, PI * 2, 0, PI / 2), capTopM, 0, 0, 0);
+  const capBot = mesh(new THREE.SphereGeometry(capR, 32, 16, 0, PI * 2, PI / 2, PI / 2), capBotM, 0, 0, 0);
+  cap.add(capTop, capBot);
+  const capGlow = new THREE.PointLight(0xffb070, 0, 4, 2); cap.add(capGlow);
+  cap.visible = false; s.add(cap);
+  // bubbles that trail the falling capsule and burst out when it opens
+  const BUB = 60, bubP = new Float32Array(BUB * 3).fill(-99), bubV = new Float32Array(BUB);
+  const bubG = new THREE.BufferGeometry(); bubG.setAttribute('position', new THREE.BufferAttribute(bubP, 3));
+  const bubbles = new THREE.Points(bubG, new THREE.PointsMaterial({ color: 0xe8fbff, size: 0.05, transparent: true, opacity: 0.7, depthWrite: false }));
+  bubbles.frustumCulled = false; s.add(bubbles);
+  let bubI = 0;
+  const bubble = (at, spread) => { const i = bubI++ % BUB; bubP.set([at.x + (Math.random() - 0.5) * spread, at.y + (Math.random() - 0.5) * spread, at.z + (Math.random() - 0.5) * spread], i * 3); bubV[i] = 0.5 + Math.random() * 0.8; };
+  const drops = [];
+  let drop = null;
+  ctx.bus?.addEventListener('capsule', (e) => drops.push(e.detail.color));
   const fishInfo = {};
   new GLTFLoader().load(FISH_URL, (gltf) => {
     let src = null;
@@ -352,6 +377,9 @@ export function createAquarium(ctx) {
     const pal = [0xf2c640, 0xe8eef4, 0xb8c8d8, 0x5a86d8, 0xd8743a, 0x9ad0c0, 0xf0e0b0];
     strays.forEach((f, i) => strayIM.setColorAt(i, new THREE.Color(pal[i % pal.length])));
     strayIM.instanceColor.needsUpdate = true;
+    newIM = mk(NEW_MAX, (m) => { m.color = new THREE.Color(1, 1, 1); m.metalness = 0.1; m.roughness = 0.4; m.emissive = new THREE.Color(0x404040); m.emissiveIntensity = 1; }, 0.07, 10);
+    for (let i = 0; i < NEW_MAX; i++) newIM.setColorAt(i, new THREE.Color(1, 1, 1));
+    newIM.count = 0;
     fishInfo.loaded = true;
   }, undefined, (e) => { fishInfo.error = String(e); });
 
@@ -525,6 +553,73 @@ export function createAquarium(ctx) {
         }
         strayIM.instanceMatrix.needsUpdate = true;
       }
+      // capsule from the 뽑기: falls in from the surface, sinks rocking, pops open, a fish swims out
+      if (!drop && drops.length) {
+        drop = { c: drops.shift(), t: 0, x: (Math.random() - 0.5) * 1.6, z: -2.3 - Math.random() * 0.6, open: false };
+        capTopM.color.set(drop.c); capGlow.color.set(drop.c);
+        capTop.position.set(0, 0, 0); capTop.rotation.set(0, 0, 0);
+        capTopM.opacity = capBotM.opacity = 1; cap.visible = true;
+      }
+      if (drop) {
+        const SINK = 2.4, u = (drop.t += dt);
+        if (!drop.open) {
+          const k = Math.min(1, u / SINK), e = 1 - Math.pow(1 - k, 2.4);
+          cap.position.set(drop.x + Math.sin(u * 2.3) * 0.12 * k, 8.2 + (2.6 - 8.2) * e, drop.z);
+          cap.rotation.set(Math.sin(u * 1.9) * 0.5, u * 1.2, Math.cos(u * 1.5) * 0.35);
+          capGlow.intensity = 2.5;
+          if (Math.random() < dt * 25) bubble(cap.position, 0.15);
+          if (u > SINK + 0.25) {
+            drop.open = true; drop.ot = u;
+            for (let i = 0; i < 26; i++) bubble(cap.position, 0.35);
+            const f = { pos: cap.position.clone(), goal: new THREE.Vector3(), col: new THREE.Color(drop.c), born: t,
+              yaw: (Math.random() - 0.5) * 1.6, pitch: 0.2, bank: 0, speed: 1.6, cruise: 0.32 + Math.random() * 0.18, len: 0.5 + Math.random() * 0.1,
+              q: new THREE.Quaternion(), e: new THREE.Euler() };
+            newGoal(f);
+            if (newbies.length >= NEW_MAX) newbies.shift();
+            newbies.push(f);
+          }
+        } else {
+          const o = Math.min(1, (u - drop.ot) / 0.9), e = 1 - Math.pow(1 - o, 3);
+          capTop.position.set(0, 0.28 * e, -0.05 * e); capTop.rotation.x = -1.3 * e;
+          capGlow.intensity = 9 * (1 - o) * (1 - o);
+          cap.position.y -= dt * 0.25;
+          const fadeOut = Math.min(1, Math.max(0, (u - drop.ot - 1.2) / 1.6));
+          capTopM.opacity = capBotM.opacity = 1 - fadeOut;
+          if (fadeOut >= 1) { cap.visible = false; drop = null; }
+        }
+      }
+      for (let i = 0; i < BUB; i++) {
+        if (bubP[i * 3 + 1] < -50) continue;
+        bubP[i * 3 + 1] += bubV[i] * dt; bubP[i * 3] += Math.sin(t * 3 + i) * dt * 0.05;
+        if (bubP[i * 3 + 1] > 9) bubP[i * 3 + 1] = -99;
+      }
+      bubG.attributes.position.needsUpdate = true;
+      if (newIM) {
+        newbies.forEach((f, i) => {
+          if (f.pos.distanceTo(f.goal) < 0.7 || Math.random() < dt * 0.06) newGoal(f);
+          des.copy(f.goal).sub(f.pos);
+          if (f.pos.x > SX - 0.5) des.x -= 3; if (f.pos.x < -SX + 0.5) des.x += 3;
+          if (f.pos.z > zFront(f.pos.x) - 0.5) des.z -= 3;
+          if (f.pos.y < BY0) des.y += 2; if (f.pos.y > BY1) des.y -= 2;
+          const wantYaw = Math.atan2(des.x, des.z), wantPitch = THREE.MathUtils.clamp(Math.atan2(des.y, Math.hypot(des.x, des.z)), -0.4, 0.4);
+          let dy = wantYaw - f.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy));
+          const step = THREE.MathUtils.clamp(dy, -1.4 * dt, 1.4 * dt);
+          f.yaw += step;
+          f.pitch += (wantPitch - f.pitch) * (1 - Math.exp(-dt * 1.5));
+          f.bank += (-(step / Math.max(dt, 1e-3)) * 0.25 - f.bank) * (1 - Math.exp(-dt * 4));
+          f.speed += (f.cruise * (1 - Math.min(0.5, Math.abs(dy) * 0.25)) - f.speed) * (1 - Math.exp(-dt * 0.8));
+          const cp = Math.cos(f.pitch);
+          f.pos.x += Math.sin(f.yaw) * cp * f.speed * dt; f.pos.y += Math.sin(f.pitch) * f.speed * dt; f.pos.z += Math.cos(f.yaw) * cp * f.speed * dt;
+          f.e.set(-f.pitch, f.yaw, f.bank, 'YXZ'); f.q.setFromEuler(f.e);
+          const grow = Math.min(1, 0.25 + (t - f.born) * 1.5);
+          newIM.setMatrixAt(i, m4.compose(f.pos, f.q, sc.setScalar(f.len * grow)));
+          newIM.setColorAt(i, f.col);
+        });
+        newIM.count = newbies.length;
+        newIM.instanceMatrix.needsUpdate = true;
+        if (newIM.instanceColor) newIM.instanceColor.needsUpdate = true;
+      }
+
       for (const w of swimmers) {
         w.mixer.update(dt);
         w.path(t, p); w.path(t + 0.25, des);
@@ -563,6 +658,6 @@ export function createAquarium(ctx) {
 
       camera.userData.step(dt, t, focused);
     },
-    get busy() { return false; },
+    get busy() { return !!drop || drops.length > 0; },
   };
 }
