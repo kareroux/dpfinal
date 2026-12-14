@@ -4,7 +4,7 @@
 // computer (/demo). Here everything stays at the first night: 12 orange fish, a machine you can turn but that
 // sends its capsules to the exhibition, a broadcast that comes on once, a camera that walks its first rounds.
 // Nothing here talks to the lamps; that is /demo's job. Words live in copy.js.
-import { COPY } from './copy.js?v=16m';   // versioned so a phone never mixes an old copy.js with this file
+import { COPY } from './copy.js?v=16n';   // versioned so a phone never mixes an old copy.js with this file
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -449,7 +449,6 @@ if (b3Row) {
 // ---------- words on the page ----------
 $('#ticker').textContent = [...COPY.ticker, ...COPY.ticker].join('  ─  ');
 $('#rules').innerHTML = COPY.rules.map((r) => `<li>${esc(r)}</li>`).join('');
-$('#hours').addEventListener('click', () => dialog(T, esc(COPY.dialogs.closed)));
 $('#closeT').textContent = COPY.closing.title;
 $('#closeLine').textContent = COPY.closing.line;
 

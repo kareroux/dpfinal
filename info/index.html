@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=VT323&display=swap">
-<link rel="stylesheet" href="style.css?v=16m">
+<link rel="stylesheet" href="style.css?v=16n">
 </head>
 <body>
 
@@ -35,7 +35,12 @@
         <rect class="k" x="24" y="10" width="1" height="1"/><rect class="d" x="27" y="10" width="1" height="2"/>
         <rect class="b" x="21" y="6" width="1" height="1"/><rect class="b" x="20" y="3" width="2" height="2"/><rect class="b" x="22" y="0" width="1" height="1"/>
       </svg><b>랜<em>선</em></b><span>아쿠아리움</span></h1>
-      <button type="button" class="login" id="hours"><b>오늘 관람이 끝났습니다</b><br>관람 10:00 ~ 21:00, 지금 <span class="clock"></span></button>
+      <div class="login hours" id="hours">
+        <b id="openNow">지금 관람 가능합니다</b>
+        <span class="hrow">평일(월~금) 10:00 ~ 21:00</span>
+        <span class="hrow">주말, 공휴일 09:00 ~ 22:00</span>
+        <button type="button" class="rsv">지금 예약하기 ▶</button>
+      </div>
     </div>
     <div class="ticker" aria-hidden="true"><span id="ticker"></span></div>
     <nav class="menu gnb" aria-label="바로가기">
@@ -148,7 +153,8 @@
     <h2 class="bh">관람 안내</h2>
     <div class="vgrid">
       <table class="hrs">
-        <tr><th>관람 시간</th><td>10:00 ~ 21:00</td></tr>
+        <tr><th>평일 (월~금)</th><td>10:00 ~ 21:00</td></tr>
+        <tr><th>주말, 공휴일</th><td>09:00 ~ 22:00</td></tr>
         <tr><th>먹이 주기</th><td>11:00, 17:00</td></tr>
         <tr><th>미아 보호소</th><td>B2 안내 데스크 옆</td></tr>
       </table>
@@ -458,6 +464,11 @@
   const clocks = $$('.clock');
   const tick = () => { const s = stamp(new Date()); clocks.forEach((c) => (c.textContent = s)); };
   tick(); setInterval(tick, 1000);
+  // open or closed, by the visitor's own clock; 예약하기 is only for show
+  const openTick = () => { const d = new Date(), wk = d.getDay() % 6 === 0, h = d.getHours() + d.getMinutes() / 60;
+    const open = wk ? (h >= 9 && h < 22) : (h >= 10 && h < 21);
+    $('#openNow').textContent = open ? '지금 관람 가능합니다' : '오늘 관람이 끝났습니다'; };
+  openTick(); setInterval(openTick, 30000);
   $('#lastSeen').textContent = stamp(new Date()).slice(0, 16);
 
   // the CAM 01 feed: hold to "touch" the lamp
@@ -522,7 +533,7 @@
 
 })();
 </script>
-<script type="module" src="b3.js?v=16m"></script>
+<script type="module" src="b3.js?v=16n"></script>
 <script src="v/switch.js"></script>
 </body>
 </html>
