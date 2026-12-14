@@ -64,6 +64,12 @@ export const COPY = {
     { "cam": "CAM 04", "place": "정문", "img": "cam02", "sign": "오늘 관람이 끝났습니다" },
     { "cam": "CAM 07", "place": "직원 통로", "img": "cam09", "sign": "관계자 외 출입금지" }
   ],
+  "cams": [
+    { "id": "cam01", "code": "CAM 01", "floor": "B1", "place": "대형 수조", "off": "img/cam/cam03.jpg", "on": "img/cam/cam03_on.jpg", "state": "관람객 0", "note": "수조캠 — 화면을 누르거나 올리면 수조 조명이 켜집니다", "fish": true },
+    { "id": "cam02", "code": "CAM 02", "floor": "1F", "place": "로비 뽑기", "off": "img/cam/cam06.jpg", "on": "img/cam/cam06_on.jpg", "state": "캡슐 10", "note": "로비 뽑기 — 1층 기념품점 옆, 전시장에서 직접 돌려 보세요", "fish": false },
+    { "id": "cam04", "code": "CAM 04", "floor": "1F", "place": "정문 로비", "off": "img/cam/cam02.jpg", "on": "img/cam/cam02.jpg", "state": "폐장 완료", "note": "정문 로비 — 오늘 관람은 21시에 종료되었습니다", "fish": false },
+    { "id": "cam05", "code": "CAM 05", "floor": "B2", "place": "미아 보호소", "off": "img/cam/cam05.jpg", "on": "img/cam/cam05.jpg", "state": "대기 중", "note": "미아 보호소 — B2 안내 데스크 옆, 보호자가 올 때까지 기다립니다", "fish": false }
+  ],
   "care": [
     "오늘도 와 주셔서 감사합니다.",
     "물고기는 하루에 두 번 먹습니다.",

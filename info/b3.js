@@ -4,7 +4,7 @@
 // computer (/demo). Here everything stays at the first night: 12 orange fish, a machine you can turn but that
 // sends its capsules to the exhibition, a broadcast that comes on once, a camera that walks its first rounds.
 // Nothing here talks to the lamps; that is /demo's job. Words live in copy.js.
-import { COPY } from './copy.js?v=15g';   // versioned so a phone never mixes an old copy.js with this file
+import { COPY } from './copy.js?v=16a';   // versioned so a phone never mixes an old copy.js with this file
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -241,7 +241,7 @@ const hits = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bottom 
 function dodge(w) {
   if (w.dataset.moved) return;   // you put it there yourself
   // try the four corners and keep the one that covers least of the machine and the tank
-  const keep = ['#gacha .machine', '#gacha .gside', '#led', '#chute'].map((s) => $(s).getBoundingClientRect());
+  const keep = ['#gacha .machine', '#gacha .gside', '#led', '#chute'].map((s) => $(s)).filter(Boolean).map((el) => el.getBoundingClientRect());
   const cover = (r) => keep.reduce((s, k) => s + Math.max(0, Math.min(r.right, k.right) - Math.max(r.left, k.left)) * Math.max(0, Math.min(r.bottom, k.bottom) - Math.max(r.top, k.top)), 0);
   const top0 = narrow.matches ? 8 : 70;
   const spots = [['auto', '8px', '8px', 'auto'], [`${top0}px`, '8px', 'auto', 'auto'], [`${top0}px`, 'auto', 'auto', '8px'], ['auto', 'auto', '8px', '8px']];   // top right bottom left
@@ -358,38 +358,91 @@ scheduleTour(true);
 // ---------- the lobby 뽑기 ----------
 // the knob turns as before, but the capsules come out only at the exhibition: a full turn shows a notice instead.
 const knob = $('#knob');
+const gcam = $('#gcam');
+let gcamOff = 0;
+const flashGcam = (ms = 900) => {
+  if (!gcam) return;
+  gcam.classList.add('lit');
+  clearTimeout(gcamOff);
+  gcamOff = setTimeout(() => gcam.classList.remove('lit'), ms);
+};
 $('#gLeft').textContent = String(TURNS);
 let turning = false, acc = 0, lastA = 0, nextTick = 90, ready = true;
 const angle = (e) => { const r = knob.getBoundingClientRect(); return Math.atan2(e.clientY - (r.top + r.height / 2), e.clientX - (r.left + r.width / 2)) * 180 / Math.PI; };
 let accAtDown = 0;
-knob.addEventListener('pointerdown', (e) => { if (!ready) return; turning = true; accAtDown = acc; knob.setPointerCapture(e.pointerId); lastA = angle(e); });
+knob.addEventListener('pointerdown', (e) => { if (!ready) return; turning = true; accAtDown = acc; knob.setPointerCapture(e.pointerId); lastA = angle(e); flashGcam(1200); });
 knob.addEventListener('pointermove', (e) => {
   if (!turning) return;
   let a = angle(e), d = a - lastA; if (d > 180) d -= 360; if (d < -180) d += 360; lastA = a;
   if (d > 0) acc += d;                      // it only turns one way
   knob.style.setProperty('--a', `${acc}deg`);
-  if (acc >= nextTick) { nextTick += 90; buzz(18); }
+  if (acc >= nextTick) { nextTick += 90; buzz(18); flashGcam(900); }
   if (acc >= 360) { turning = false; dispense(); }
 });
 // a tap (no real turning) also works: each tap is a quarter turn, four taps make a full turn
 const stop = () => {
   if (turning && ready && acc - accAtDown < 12) {
     acc = (Math.floor(acc / 90) + 1) * 90; nextTick = acc + 90;
-    knob.style.setProperty('--a', `${acc}deg`); buzz(18);
+    knob.style.setProperty('--a', `${acc}deg`); buzz(18); flashGcam(900);
     if (acc >= 360) dispense();
   }
   turning = false;
 };
 knob.addEventListener('pointerup', stop); knob.addEventListener('pointercancel', stop);
-knob.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && ready) { e.preventDefault(); acc = 360; knob.style.setProperty('--a', '360deg'); dispense(); } });
+knob.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && ready) { e.preventDefault(); acc = 360; knob.style.setProperty('--a', '360deg'); flashGcam(1200); dispense(); } });
 
 async function dispense() {
   ready = false; acc = 0; nextTick = 90;
   setTimeout(() => knob.style.setProperty('--a', '0deg'), 400);
   buzz([30, 30, 60]);
+  flashGcam(1500);
   const v = await dialog(COPY.gacha.title, esc(COPY.gacha.msg), COPY.gacha.buttons);
   ready = true;
   if (v === 0) location.href = '../demo/';
+}
+
+// ---------- v16: 4-channel CCTV strip switcher (pure observation, no story state) ----------
+const camStrip = $('#camStrip');
+const feedOff = $('#feedOff'), feedOn = $('#feedOn'), feedFish = $('#feedFish');
+const feedCam = $('#feedCam'), feedState = $('#feedState'), feedNote = $('#feedNote');
+const feedEl = $('#feed');
+if (camStrip && COPY.cams && feedEl) {
+  let camSwT = 0;
+  const selectCam = (idx) => {
+    const c = COPY.cams[idx]; if (!c) return;
+    $$('.cam-btn', camStrip).forEach((b, i) => {
+      const on = i === idx;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', String(on));
+    });
+    clearTimeout(camSwT);
+    feedEl.classList.remove('lit');
+    feedEl.setAttribute('aria-pressed', 'false');
+    if (!calm) feedEl.classList.add('ch-switch');
+    camSwT = setTimeout(() => {
+      if (feedOff) { feedOff.src = c.off; feedOff.alt = `${c.code} ${c.place} CCTV 화면`; }
+      if (feedOn) feedOn.src = c.on;
+      if (feedFish) feedFish.hidden = !c.fish;
+      if (feedCam) feedCam.textContent = `${c.code} · ${c.floor} ${c.place}`;
+      if (feedState) feedState.textContent = c.state;
+      if (feedNote) feedNote.textContent = c.note;
+      feedEl.classList.remove('ch-switch');
+    }, calm ? 0 : 110);
+  };
+  camStrip.addEventListener('click', (e) => {
+    const b = e.target.closest('.cam-btn');
+    if (!b) return;
+    buzz(10);
+    selectCam(Number(b.dataset.cam));
+  });
+}
+
+// B3 restricted floor row subtle highlight (no state change)
+const b3Row = $('#b3Row');
+if (b3Row) {
+  const toggleB3 = () => { b3Row.classList.toggle('lit'); buzz(10); };
+  b3Row.addEventListener('click', toggleB3);
+  b3Row.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleB3(); } });
 }
 
 // ---------- words on the page ----------
@@ -471,20 +524,4 @@ const idle = () => {
 ['pointerdown', 'keydown', 'scroll', 'touchstart'].forEach((ev) => addEventListener(ev, idle, { passive: true }));
 idle();
 
-// v15g: on a computer the first block (title, nav, tank, gacha) fills the screen like a hero.
-// The whole page is scaled with CSS zoom, so the v13 look stays exactly the same, only bigger.
-// Phones and narrow windows are left alone.
-function fitHero() {
-  const m = document.querySelector('main'), col = document.querySelector('#lamps'), grid = document.querySelector('.aq-grid.main2');
-  if (!m || !col || !grid) return;
-  m.style.zoom = '';
-  if (innerWidth < 1024) return;
-  const top = m.getBoundingClientRect().top + scrollY;
-  const heroH = grid.getBoundingClientRect().bottom + scrollY - top + 20;
-  const z = Math.min((innerWidth - 48) / col.offsetWidth, (innerHeight - top) / heroH);
-  m.style.zoom = String(Math.max(1, Math.min(1.6, Math.floor(z * 100) / 100)));
-}
-let fitT = 0;
-addEventListener('resize', () => { clearTimeout(fitT); fitT = setTimeout(fitHero, 120); });
-fitHero();
-if (document.fonts) document.fonts.ready.then(fitHero);
+// v16: zoom scaling (fitHero) removed; desktop first screen is composed natively at 1:1 sharpness.
