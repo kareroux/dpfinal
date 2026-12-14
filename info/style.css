@@ -1383,3 +1383,25 @@ button.login:focus-visible { outline: 2px dashed #f0c020; }
 footer.archive { border-bottom: 0; border-top: 1px solid #bbb; margin-top: 24px; pointer-events: none; user-select: none; }
 .years i { position: absolute; bottom: 0; width: 3px; background: #222; }
 .years i.here { background: #1f3f8f; }
+
+/* 16m: room above the header, a bigger title, and a pixel logo (a monitor with a fish swimming out beside it) */
+.aq-head { padding-top: 34px; }
+.welcome { margin: 0 0 20px; }
+.toprow .logo { align-items: center; gap: 12px; }
+.toprow .logo b { font-size: 40px; letter-spacing: .04em; text-shadow: 3px 3px 0 #333; }
+.toprow .logo span { font-size: 20px; align-self: flex-end; margin-bottom: 4px; }
+.lmark { flex: none; image-rendering: pixelated; }
+.lmark .k { fill: #000; }
+.lmark .m { fill: var(--c-board); }
+.lmark .s { fill: var(--c-tv); }
+.lmark .w { fill: var(--c-pale); }
+.lmark .f { fill: var(--c-accent); }
+.lmark .d { fill: #8a6a3a; }
+.lmark .led { fill: var(--c-alert); }
+.lmark .b { fill: var(--c-pale); opacity: .85; }
+@media (max-width: 640px) {
+  .aq-head { padding-top: 20px; }
+  .toprow .logo b { font-size: 30px; }
+  .toprow .logo span { font-size: 15px; }
+  .lmark { width: 72px; height: 45px; }
+}
