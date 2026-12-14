@@ -255,9 +255,9 @@ export function createGacha(ctx) {
   s.add(box(0.14, 2.78, 0.12, steelDarkM, -RW + 0.06, 1.82, 0.84, { cast: false }));
 
   // Cool blue aquarium glow spilling from both panoramic tank windows into the gift hall
-  const backWinLight = new THREE.RectAreaLight(0x76d8ff, 3.0, 4.6, 2.7);
+  const backWinLight = new THREE.RectAreaLight(0x76d8ff, 0.85, 4.6, 2.7);
   backWinLight.position.set(-1.75, 1.85, ZBACK + 0.15); backWinLight.lookAt(-1.2, 1.5, 0); s.add(backWinLight);
-  const leftWinLight = new THREE.RectAreaLight(0x76d8ff, 2.4, 4.8, 2.55);
+  const leftWinLight = new THREE.RectAreaLight(0x76d8ff, 0.70, 4.8, 2.55);
   leftWinLight.position.set(-RW + 0.15, 1.82, -1.6); leftWinLight.lookAt(0, 1.5, -1.6); s.add(leftWinLight);
 
   // Subtle animated water caustics dancing on the concrete floor near the aquarium glass
@@ -306,7 +306,7 @@ export function createGacha(ctx) {
       }
     });
     // Subtle warm gallery wash light on the alcove
-    const sl = new THREE.PointLight(0xffcf94, 0.9, 3.6, 2);
+    const sl = new THREE.PointLight(0xffcf94, 0.16, 3.6, 2);
     sl.position.set(0, 1.9, 0.55); grp.add(sl);
     s.add(grp);
   };
@@ -629,7 +629,7 @@ export function createGacha(ctx) {
   s.add(halos);
 
   // ── balanced night-museum lighting: cool aquarium gallery baseline + warm tungsten turn progression ──
-  s.add(new THREE.HemisphereLight(0x7ac2d8, 0x0a1a22, 0.36));
+  s.add(new THREE.HemisphereLight(0x5aa4c0, 0x050e14, 0.09));
   const inner = new THREE.PointLight(0xffbe72, 0.12, 2.3, 2); inner.position.set(0, GY + 0.04, 0.05); machine.add(inner);
   const key = new THREE.SpotLight(0xffd8a2, 0.25, 8.5, 0.65, 0.78, 1.4);
   key.position.set(0.65, 3.85, 1.95); key.target.position.set(-0.08, 0.85, 0.05);
@@ -720,7 +720,119 @@ export function createGacha(ctx) {
   }
 
   // Open gift-hall framing: machine & funnel foreground, overhead brass ring, clear riser pipe to back tank, gift-shop shelves on right
-  const camera = cctvCam(56, [1.18, 1.84, 3.68], [-0.15, 1.25, -0.75], { zoom: 52, zoomLook: [-0.16, 1.32, -0.35] });
+  
+  const shopFX = (() => {
+    const grp = new THREE.Group();
+    const woodM = new THREE.MeshStandardMaterial({ color: 0x3b2a1e, roughness: 0.72, metalness: 0.06 });
+    const darkWoodM = new THREE.MeshStandardMaterial({ color: 0x221811, roughness: 0.8, metalness: 0.08 });
+    const metalM = new THREE.MeshStandardMaterial({ color: 0x262b30, roughness: 0.35, metalness: 0.75 });
+    const glassM = new THREE.MeshPhysicalMaterial({ color: 0xc8eeff, roughness: 0.12, transmission: 0.65, transparent: true, opacity: 0.6 });
+    const stripM = new THREE.MeshBasicMaterial({ color: new THREE.Color(0.25, 0.2, 0.15) });
+    const bulbM = new THREE.MeshBasicMaterial({ color: new THREE.Color(0.18, 0.15, 0.12) });
+    const palette = [0x2a7b88, 0xd87a56, 0xe6c77b, 0x3b5978, 0xc95f76, 0x6ca68d, 0xdce4e8, 0x8f6ba8];
+    const mats = palette.map(c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.58, metalness: 0.05 }));
+    const plushMats = [0x6bb6d6, 0xe8a5b8, 0xf0d58c, 0x7bc9a6, 0x9aa8e0].map(c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.92 }));
+
+    const add = (geo, mat, x, y, z, rx = 0, ry = 0, parent = grp) => {
+      const m = new THREE.Mesh(geo, mat);
+      m.position.set(x, y, z);
+      m.rotation.set(rx, ry, 0);
+      m.receiveShadow = true;
+      parent.add(m);
+      return m;
+    };
+
+    let seed = 17;
+    const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+
+    function buildShelfUnit(x, z, ry, w, h, d, levels) {
+      const u = new THREE.Group();
+      u.position.set(x, 0, z);
+      u.rotation.y = ry;
+      add(new THREE.BoxGeometry(w, h, 0.04), darkWoodM, 0, h / 2, -d / 2 + 0.02, 0, 0, u);
+      add(new THREE.BoxGeometry(0.05, h, d), woodM, -w / 2 + 0.025, h / 2, 0, 0, 0, u);
+      add(new THREE.BoxGeometry(0.05, h, d), woodM, w / 2 - 0.025, h / 2, 0, 0, 0, u);
+      add(new THREE.BoxGeometry(w, 0.06, d + 0.03), woodM, 0, h, 0.01, 0, 0, u);
+      add(new THREE.BoxGeometry(w, 0.14, d), darkWoodM, 0, 0.07, 0, 0, 0, u);
+
+      const step = (h - 0.28) / levels;
+      for (let lv = 0; lv < levels; lv++) {
+        const sy = 0.22 + lv * step;
+        add(new THREE.BoxGeometry(w - 0.08, 0.035, d - 0.02), woodM, 0, sy, 0, 0, 0, u);
+        add(new THREE.BoxGeometry(w - 0.16, 0.012, 0.016), stripM, 0, sy + step - 0.04, d / 2 - 0.05, 0, 0, u);
+
+        let cx = -w / 2 + 0.16;
+        while (cx < w / 2 - 0.18) {
+          const kind = Math.floor(rnd() * 4);
+          const zz = (rnd() - 0.5) * (d * 0.35);
+          if (kind === 0) {
+            // Souvenir gift box
+            const bw = 0.12 + rnd() * 0.14, bh = 0.10 + rnd() * 0.16, bd = 0.10 + rnd() * 0.12;
+            add(new THREE.BoxGeometry(bw, bh, bd), mats[Math.floor(rnd() * mats.length)], cx + bw / 2, sy + 0.018 + bh / 2, zz, 0, (rnd() - 0.5) * 0.25, u);
+            cx += bw + 0.06 + rnd() * 0.05;
+          } else if (kind === 1) {
+            // Plushie (body + head)
+            const pr = 0.075 + rnd() * 0.035;
+            const pm = plushMats[Math.floor(rnd() * plushMats.length)];
+            add(new THREE.SphereGeometry(pr, 12, 10), pm, cx + pr, sy + 0.018 + pr * 0.85, zz, 0, 0, u);
+            add(new THREE.SphereGeometry(pr * 0.65, 10, 8), pm, cx + pr, sy + 0.018 + pr * 1.95, zz + 0.01, 0, 0, u);
+            cx += pr * 2 + 0.07 + rnd() * 0.05;
+          } else if (kind === 2) {
+            // Mug / tumbler or bottle pair
+            const r = 0.038 + rnd() * 0.018, ch = 0.11 + rnd() * 0.10;
+            const mm = mats[Math.floor(rnd() * mats.length)];
+            add(new THREE.CylinderGeometry(r, r * 0.9, ch, 12), mm, cx + r, sy + 0.018 + ch / 2, zz, 0, 0, u);
+            add(new THREE.CylinderGeometry(r, r * 0.9, ch, 12), mm, cx + r * 3.1, sy + 0.018 + ch / 2, zz - 0.03, 0, 0, u);
+            cx += r * 4.5 + 0.06;
+          } else {
+            // Aquarium snowglobe / jar on base
+            const r = 0.055 + rnd() * 0.02;
+            add(new THREE.CylinderGeometry(r * 0.85, r * 0.95, 0.045, 12), darkWoodM, cx + r, sy + 0.04, zz, 0, 0, u);
+            add(new THREE.SphereGeometry(r, 12, 10), glassM, cx + r, sy + 0.06 + r, zz, 0, 0, u);
+            cx += r * 2 + 0.08;
+          }
+        }
+      }
+      grp.add(u);
+    }
+
+    // Back-center, back-right, and back-left gift shop shelving right behind the gacha
+    buildShelfUnit(-0.85, -3.55, 0.0, 2.35, 2.25, 0.44, 4);
+    buildShelfUnit(1.22, -2.55, -0.32, 1.95, 2.25, 0.44, 4);
+    buildShelfUnit(-2.35, -2.25, 0.42, 1.55, 1.85, 0.46, 3);
+
+    // Midground right display table stocked with souvenirs
+    const tbl = new THREE.Group();
+    tbl.position.set(1.78, 0, -0.75);
+    tbl.rotation.y = -0.18;
+    add(new THREE.BoxGeometry(0.72, 0.86, 1.35), darkWoodM, 0, 0.43, 0, 0, 0, tbl);
+    add(new THREE.BoxGeometry(0.78, 0.045, 1.42), woodM, 0, 0.88, 0, 0, 0, tbl);
+    add(new THREE.BoxGeometry(0.24, 0.16, 0.22), mats[0], -0.12, 0.98, -0.32, 0, 0.15, tbl);
+    add(new THREE.BoxGeometry(0.20, 0.14, 0.18), mats[1], -0.10, 1.13, -0.30, 0, -0.2, tbl);
+    add(new THREE.SphereGeometry(0.11, 12, 10), plushMats[0], 0.12, 1.0, 0.15, 0, 0, tbl);
+    add(new THREE.SphereGeometry(0.09, 12, 10), plushMats[1], -0.12, 0.98, 0.35, 0, 0, tbl);
+    add(new THREE.CylinderGeometry(0.045, 0.04, 0.14, 12), mats[2], 0.15, 0.97, -0.12, 0, 0, tbl);
+    add(new THREE.CylinderGeometry(0.045, 0.04, 0.14, 12), mats[4], 0.15, 0.97, -0.34, 0, 0, tbl);
+    grp.add(tbl);
+
+    // 3 hanging ceiling pendant lamps with real warm PointLights for huge ON/OFF contrast
+    const lights = [];
+    const pendantPos = [[-1.35, 2.55, -2.15], [0.92, 2.55, -2.05], [1.35, 2.45, -0.45]];
+    for (const [px, py, pz] of pendantPos) {
+      add(new THREE.CylinderGeometry(0.008, 0.008, 1.1, 8), metalM, px, py + 0.55, pz);
+      add(new THREE.ConeGeometry(0.16, 0.14, 16, 1, true), metalM, px, py + 0.04, pz);
+      add(new THREE.SphereGeometry(0.055, 12, 10), bulbM, px, py - 0.03, pz);
+      const pl = new THREE.PointLight(0xffc985, 0.08, 7.5, 1.6);
+      pl.position.set(px, py - 0.12, pz);
+      grp.add(pl);
+      lights.push(pl);
+    }
+
+    s.add(grp);
+    return { lights, stripM, bulbM };
+  })();
+
+  const camera = cctvCam(50, [0.80, 1.54, 2.34], [-0.14, 1.16, -0.32], { zoom: 45, zoomLook: [-0.16, 1.22, -0.18] });
 
   return {
     scene: s, camera, exposure: 1.0, bloom: 0.52, clean: 1, vignette: 1.10,
@@ -757,10 +869,14 @@ export function createGacha(ctx) {
       haloGeo.attributes.color.needsUpdate = true;
 
       const glowAll = party ? 1 : L;
-      inner.intensity = 0.08 + glowAll * 1.65;
-      key.intensity = 0.25 + glowAll * 9.2;
-      fills.forEach((f, i) => { f.intensity = glowAll * (2.2 + 0.45 * Math.sin(t * 2.4 + i)); });
-      down.intensity = 1.48 + (1 - glowAll) * 0.22;
+      inner.intensity = 0.04 + glowAll * 3.1;
+      key.intensity = 0.06 + glowAll * 16.5;
+      fills.forEach((f, i) => { f.intensity = glowAll * (4.6 + 0.65 * Math.sin(t * 2.4 + i)); });
+      down.intensity = 0.26 + glowAll * 2.55;
+      shopFX.lights.forEach((l, i) => { l.intensity = 0.06 + glowAll * (5.2 + 0.4 * Math.sin(t * 2.1 + i)); });
+      shopFX.stripM.color.setRGB(0.16 + glowAll * 1.15, 0.13 + glowAll * 0.85, 0.10 + glowAll * 0.52);
+      shopFX.bulbM.color.setRGB(0.14 + glowAll * 2.1, 0.12 + glowAll * 1.65, 0.10 + glowAll * 1.05);
+      shelfLightM.color.setRGB(0.16 + glowAll * 1.1, 0.13 + glowAll * 0.82, 0.10 + glowAll * 0.52);
       acrylicPipe.uniforms.uWarmAmt.value = glowAll;
       acrylicFunnel.uniforms.uWarmAmt.value = glowAll;
 
