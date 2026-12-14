@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=VT323&display=swap">
-<link rel="stylesheet" href="style.css?v=16h">
+<link rel="stylesheet" href="style.css?v=16i">
 </head>
 <body>
 
@@ -52,11 +52,11 @@
       <h2 class="bh">오늘의 수조</h2>
       <div class="hero-stage">
         <figure class="cam-stage" id="cam01">
-          <div class="screen" id="feed" tabindex="0" role="button" aria-pressed="false" aria-label="CAM 01 대형 수조 화면. 누르거나 올리면 수조 조명이 켜집니다.">
-            <img class="off" id="feedOff" src="img/cam/cam03.jpg" alt="흑백 CCTV 화면. 어두운 방 가운데 수조가 있다.">
+          <div class="screen" id="feed" tabindex="0" role="button" aria-pressed="false" aria-label="CAM 03 어항 화면. 누르거나 올리면 수조 조명이 켜집니다.">
+            <img class="off" id="feedOff" src="img/cam/cam03.jpg" alt="CCTV 화면. 푸른 대형 수조 앞에 관람객 둘이 서 있다.">
             <img class="on" id="feedOn" src="img/cam/cam03_on.jpg" alt="" aria-hidden="true">
             <canvas class="fishcam" id="feedFish" width="80" height="34" aria-hidden="true"></canvas>
-            <div class="osd tl" id="feedCam">CAM 01 · B1 대형 수조</div>
+            <div class="osd tl" id="feedCam">CAM 03 · B1 어항</div>
             <div class="osd tr"><span class="rec">● REC</span></div>
             <div class="osd bl" id="feedState">관람객 0</div>
             <div class="osd br" aria-hidden="true">VHS SP · 2003-03-27 21:41</div>
@@ -75,20 +75,20 @@
         <div class="subh"><b>관내 순환 카메라</b></div>
         <div class="cam-strip" id="camStrip" role="group" aria-label="관내 카메라 선택">
           <button type="button" class="cam-btn on" data-cam="0" aria-pressed="true">
-            <img src="img/cam/cam03_on.jpg" alt="CAM 01 대형 수조">
-            <span class="ctag"><b>CAM 01</b><em>대형 수조</em></span>
+            <img src="img/cam/cam03_on.jpg" alt="CAM 03 어항">
+            <span class="ctag"><b>CAM 03</b><em>어항</em></span>
           </button>
           <button type="button" class="cam-btn" data-cam="1" aria-pressed="false">
-            <img src="img/cam/cam06.jpg" alt="CAM 02 로비 뽑기">
-            <span class="ctag"><b>CAM 02</b><em>로비 뽑기</em></span>
+            <img src="img/cam/cam06.jpg" alt="CAM 06 뽑기">
+            <span class="ctag"><b>CAM 06</b><em>뽑기</em></span>
           </button>
           <button type="button" class="cam-btn" data-cam="2" aria-pressed="false">
-            <img src="img/cam/cam02.jpg" alt="CAM 04 정문 로비">
-            <span class="ctag"><b>CAM 04</b><em>정문 로비</em></span>
+            <img src="img/cam/cam02.jpg" alt="CAM 02 해저 터널">
+            <span class="ctag"><b>CAM 02</b><em>해저 터널</em></span>
           </button>
           <button type="button" class="cam-btn" data-cam="3" aria-pressed="false">
-            <img src="img/cam/cam05.jpg" alt="CAM 05 미아 보호소">
-            <span class="ctag"><b>CAM 05</b><em>미아 보호소</em></span>
+            <img src="img/cam/cam05.jpg" alt="CAM 05 해파리관">
+            <span class="ctag"><b>CAM 05</b><em>해파리관</em></span>
           </button>
         </div>
       </div>
@@ -111,9 +111,9 @@
           <div class="gside">
             <figure class="gcam" id="gcam">
               <div class="gcam-scr">
-                <img class="off" src="img/cam/cam06.jpg" alt="흑백 CCTV 화면. 줄무늬 벽 앞에 로비 뽑기 기계가 서 있다.">
+                <img class="off" src="img/cam/cam06.jpg" alt="CCTV 화면. 수조 벽 옆에 빨간 받침의 뽑기 기계가 서 있다.">
                 <img class="on" src="img/cam/cam06_on.jpg" alt="" aria-hidden="true">
-                <div class="osd tl">CAM 02</div>
+                <div class="osd tl">CAM 06</div>
                 <div class="osd bl">1F 뽑기</div>
               </div>
             </figure>
@@ -126,10 +126,10 @@
       <section class="box portal-info" id="directory" aria-label="관내 층별 안내">
         <h2 class="bh">관내 층별 안내</h2>
         <table class="floors-v16">
-          <tr><th>1F</th><td>정문 로비 · 기념품점 · 로비 뽑기</td><td class="st">소등</td></tr>
-          <tr class="lit"><th>B1</th><td>대형 수조 · 해저 터널</td><td class="st">수조 점등</td></tr>
-          <tr><th>B2</th><td>지하 주차장 · 미아 보호소</td><td class="st">대기</td></tr>
-          <tr class="nofloor" id="b3Row" tabindex="0" role="button"><th>B3</th><td>기계실 · 직원 통로</td><td class="st">출입금지</td></tr>
+          <tr><th>1F</th><td>정문 로비, 기념품점, 뽑기</td><td class="st">소등</td></tr>
+          <tr class="lit"><th>B1</th><td>대형 수조, 어항, 해저 터널</td><td class="st">수조 점등</td></tr>
+          <tr><th>B2</th><td>해파리관, 전시 복도</td><td class="st">대기</td></tr>
+          <tr class="nofloor" id="b3Row" tabindex="0" role="button"><th>B3</th><td>주차장, 비상계단</td><td class="st">출입금지</td></tr>
         </table>
         <div class="counter-row" aria-label="오늘 방문 기록">
           <div class="odo-pair"><span>오늘 입장</span><b class="odo">0012</b></div>
@@ -208,11 +208,11 @@
       <div>
         <div class="items">
           <article class="item" id="garapon">
-            <div class="head"><h3>뽑기</h3><span class="code">CAM 02 로비 뽑기</span></div>
-            <div class="photo"><img src="img/cam/cam06.jpg" alt="흑백 CCTV 화면. 줄무늬 벽 앞에 뽑기 기계가 서 있다." loading="lazy"><span class="stamp">사진 준비 중</span></div>
+            <div class="head"><h3>뽑기</h3><span class="code">CAM 06 뽑기</span></div>
+            <div class="photo"><img src="img/cam/cam06.jpg" alt="CCTV 화면. 수조 벽 옆에 빨간 받침의 뽑기 기계가 서 있다." loading="lazy"><span class="stamp">사진 준비 중</span></div>
             <p class="one">크랭크를 오른쪽으로 돌리면 불빛이 점점 밝아지고, 왼쪽으로 돌리면 어두워집니다. 세 바퀴마다 한 번 깜빡이며 캡슐이 하나 나옵니다.</p>
             <table class="spec">
-              <tr><th>화면</th><td class="link">CAM 02 로비 뽑기</td></tr>
+              <tr><th>화면</th><td class="link">CAM 06 뽑기</td></tr>
               <tr><th>크기</th><td><span class="tbd">[가로 × 세로 × 높이 mm]</span></td></tr>
               <tr><th>하우징</th><td>흰색 A자 프레임 위에 노란 반투명 드럼, 크랭크로 돌린다.</td></tr>
               <tr><th>체결</th><td><span class="tbd">[체결, 조인트 방법]</span></td></tr>
@@ -224,11 +224,11 @@
             </table>
           </article>
           <article class="item" id="fishbowl">
-            <div class="head"><h3>어항</h3><span class="code">CAM 01 대형 수조</span></div>
+            <div class="head"><h3>어항</h3><span class="code">CAM 03 어항</span></div>
             <div class="photo"><img src="img/tmp_lamp_34.jpg" alt="어항 조명. 곡면 창 뒤에서 LED 물고기가 빛난다." loading="lazy"></div>
             <p class="one">곡면 창 뒤에서 주황 물고기가 푸른 물빛 위를 떠다닙니다. 손을 대면 손 위로 모이고, 떼면 흩어집니다.</p>
             <table class="spec">
-              <tr><th>화면</th><td class="link">CAM 01 대형 수조</td></tr>
+              <tr><th>화면</th><td class="link">CAM 03 어항</td></tr>
               <tr><th>크기</th><td>188.5 × 90.8 × 242 mm</td></tr>
               <tr><th>하우징</th><td>평평한 정면과 곡면 후면, 네 모서리 프로파일 기둥. 전장은 하단 받침 안.</td></tr>
               <tr><th>체결</th><td>2020 프로파일 4개(PLA) 슬롯에 패널을 밀어 넣고, 캡은 M5×20 나사 8개. 접착제 없음.</td></tr>
@@ -271,9 +271,9 @@
           <thead><tr><th>항목</th><th>조명</th><th>화면</th></tr></thead>
           <tr><th>색</th><td>주황 물고기와 푸른 물빛, 나중에 들어오는 하얀 물고기</td><td>흑백 CCTV에 돌아오는 색은 이 셋뿐. 강조색 <code>--c-accent</code>, <code>--c-accent-2</code>, <code>--c-pale</code></td></tr>
           <tr><th>상태</th><td>손을 댐과 뗌, 뽑기 단계, 단계별 물고기 구성</td><td>실시간 수조캠(/demo)의 물고기와 남은 캡슐, 안내 방송 문구, 순환 카메라의 장소</td></tr>
-          <tr><th>움직임</th><td>물고기가 손 위로 모였다 흩어짐, 먹이에 몰려듦, 위로 떠올라 꺼짐</td><td>같은 규칙의 물고기(조명 펌웨어 코드를 웹으로 옮김). 이 웹사이트의 CAM 01 화면에는 같은 물고기가 혼자 헤엄치는 모습만 비친다</td></tr>
+          <tr><th>움직임</th><td>물고기가 손 위로 모였다 흩어짐, 먹이에 몰려듦, 위로 떠올라 꺼짐</td><td>같은 규칙의 물고기(조명 펌웨어 코드를 웹으로 옮김). 이 웹사이트의 CAM 03 화면에는 같은 물고기가 혼자 헤엄치는 모습만 비친다</td></tr>
           <tr><th>형태 모티프</th><td>어항의 상자형 수조, 뽑기의 유리구와 캡슐</td><td>수조캠 속 수조와 뽑기 기계, 이 페이지의 뽑기 기계와 캡슐</td></tr>
-          <tr><th>이름</th><td>어항, 뽑기</td><td>CAM 01 대형 수조, CAM 02 로비 뽑기</td></tr>
+          <tr><th>이름</th><td>어항, 뽑기</td><td>CAM 03 어항, CAM 06 뽑기</td></tr>
           <tr><th>화면에서 조명으로</th><td><span class="tbd">[먹이, 하얀 물고기 추가, 주황 물고기 휴식, 손 따라오기]</span></td><td><span class="tbd">[수조캠의 단계 진행]</span></td></tr>
         </table>
         <p>신호 경로: 뽑기는 MPU6050 자이로가 센 회전 수를 Arduino가 HC-05 블루투스로 전시장 컴퓨터에 보내고, 브라우저가 Web Serial로 읽는다. 어항은 IR 센서, Arduino, USB 시리얼, 브라우저 Web Serial을 거쳐 실시간 수조캠 화면에 닿는다. <span class="tbd">[화면에서 조명으로 가는 경로]</span></p>
@@ -301,7 +301,7 @@
           <figure><div class="ph"><span class="k">AI 아이데이션</span><img src="img/ai_render.jpg" alt="AI로 만든 어항 조명 렌더" loading="lazy"></div><figcaption><span>어항 <span class="tbd">[AI 툴 이름]</span></span></figcaption></figure>
           <figure><div class="ph"><span class="k real">실물</span><img src="img/tmp_lamp_34.jpg" alt="실제 어항 조명" loading="lazy"></div><figcaption><span>어항 실물 <span class="tbd">[실물 사진으로 교체, 지금은 웹 렌더]</span></span></figcaption></figure>
         </div>
-        <p>관내 둘러보기의 장소 사진(정문, 기념품점, 비상계단, B2 주차장, 직원 통로, 미아 보호소, 해저 터널)은 실시간 수조캠의 3D 장면을 캡처한 것이다. AI로 만든 이미지는 실물 사진이 생기면 바꾼다. 사진과 실물의 차이 <span class="tbd">[n]</span>%. 뽑기 <span class="tbd">[준비 중]</span>.</p>
+        <p>관내 둘러보기의 장소 사진(해저 터널, 수조 상부, 해파리관, 비상계단, 주차장 B3, 전시 복도)은 실시간 수조캠의 3D 장면을 캡처한 것이다. AI로 만든 이미지는 실물 사진이 생기면 바꾼다. 사진과 실물의 차이 <span class="tbd">[n]</span>%. 뽑기 <span class="tbd">[준비 중]</span>.</p>
       </div>
     </section>
 
@@ -311,7 +311,7 @@
         <p>/info와 /demo가 같은 CCTV 토큰(검정 바탕, 주황과 파랑 조명색, 하얀 물고기색, REC 빨강)을 쓴다. /info는 2003년 홈페이지 사본이라서 돌보기 방송의 스튜디오 흰 벽과 주황 바닥(2000년대 초 어린이 교육 방송), 이 설명 칸의 게시판 회색을 더했다. 글꼴은 픽셀 한글 둘과 OSD 숫자 하나. <span class="tbd">[Figma 디자인 시스템 링크]</span></p>
         <div class="shots">
           <figure><img src="img/ui_demo.jpg" alt="실시간 수조캠 화면, CCTV 아홉 칸" loading="lazy"><figcaption>핵심 UI, 실시간 수조캠 (/demo)</figcaption></figure>
-          <figure><img src="img/cam/cam03_on.jpg" alt="CAM 01 수조에 조명 색이 돌아온 화면" loading="lazy"><figcaption>조명을 만졌을 때, CAM 01</figcaption></figure>
+          <figure><img src="img/cam/cam03_on.jpg" alt="CAM 03 어항에 물고기가 모인 화면" loading="lazy"><figcaption>조명을 만졌을 때, CAM 03</figcaption></figure>
         </div>
         <div class="scroll">
           <table class="tab" id="tok-color"><thead><tr><th>색 토큰</th><th>값</th><th>용도</th></tr></thead><tbody></tbody></table>
@@ -406,7 +406,7 @@
     <figure class="tourcam" id="tourCam">
       <img id="tourImg" src="img/cam/cam02.jpg" alt="">
       <div class="sign" id="tourSign"></div>
-      <div class="osd tl" id="tourPlace">CAM 04 정문</div>
+      <div class="osd tl" id="tourPlace">CAM 02 해저 터널</div>
       <div class="osd tr clock"></div>
       <span class="lowtag">높이 1m</span>
     </figure>
@@ -514,7 +514,7 @@
 
 })();
 </script>
-<script type="module" src="b3.js?v=16h"></script>
+<script type="module" src="b3.js?v=16i"></script>
 <script src="v/switch.js"></script>
 </body>
 </html>
