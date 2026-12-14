@@ -813,3 +813,568 @@ button.login:focus-visible { outline: 2px dashed #f0c020; }
   .pop .ptitle { font-size: 22px; }
 }
 @media (prefers-reduced-motion: reduce) { .pop-in { animation: none; } }
+
+/* ================= v15e: the record below the closing, in the homepage's own boxes ================= */
+/* same .box / .bh as the tank and the guestbook; the old light "?" panel styles are recoloured with the site's own navy-teal */
+.record { padding-top: 26px; }
+.record .recnote { max-width: none; margin: 0 0 4px; font: 12px/1.6 var(--f-gulim); color: #8a8a8a; text-align: center; }
+.record .bh small { color: #8c8ca0; }
+.record p { margin: 0 0 12px; max-width: 48em; font-size: 14px; line-height: 1.65; color: #ccc; }
+.record .intent { font: clamp(20px, 2.4vw, 28px)/1.4 var(--f-pixel); margin-bottom: 16px; color: #ffe08a; }
+.record a { color: #9ec6c0; }
+.record .tbd { opacity: 1; color: #a3aebc; }
+.record code { color: #ffe08a; }
+.record .kw div { background: #0f1622; border-color: #3a4a60; }
+.record .kw small { color: #9ec6c0; }
+.record .kw b { color: #fff; }
+.record .kw span { color: #ccc; }
+.record .item { background: #0f1622; border-color: #3a4a60; }
+.record .item .head { border-bottom: 1px dashed #2c3a4e; }
+.record .item h3 { margin: 0; color: #ffe08a; }
+.record .item .code { color: #9ec6c0; }
+.record .item .one { color: #ccc; }
+.record .stamp { background: rgba(10, 15, 24, .85); }
+.record .spec th, .record .spec td, .record .tab th, .record .tab td { border-color: #2c3a4e; color: #ddd; }
+.record .spec th, .record .tab thead th, .record .tab tbody th { background: #0f1622; color: #9ec6c0; }
+.record .spec td.link { color: #ff8a80; }
+.record .fine { color: #a3aebc; }
+.record .plates figure { background: #0f1622; border-color: #3a4a60; }
+.record .plates figcaption, .record .pair figcaption, .record .shots figcaption { color: #a3aebc; }
+.record .shots img { border-color: #3a4a60; }
+.record .slots div { border-color: #3a4a60; color: #a3aebc; }
+.record .steps { color: #ccc; font-size: 14px; line-height: 1.65; }
+.record .sw { border-color: #9ec6c0; }
+
+/* readability on a computer: body text of 관람 안내, the guestbook and the record at 15px. phones keep their sizes */
+.visit .bh small, .gb .bh small { color: #8c8ca0; }
+@media (min-width: 1024px) {
+  .hrs th, .hrs td { font-size: 15px; line-height: 1.6; }
+  .rules { font-size: 15px; line-height: 1.65; }
+  .signs li { font-size: 15px; line-height: 1.6; }
+  .gb label { font-size: 13px; }
+  .gb input { font-size: 15px; }
+  .gb .gh { font-size: 13px; }
+  .gb li p { font-size: 15px; line-height: 1.65; }
+  .record p, .record .steps, .record .item .one, .record .kw span { font-size: 15px; line-height: 1.65; }
+  .record .tab, .record .spec { font-size: 15px; line-height: 1.6; }
+  .record .plates figcaption, .record .pair figcaption, .record .shots figcaption, .record .fine, .record .slots div { font-size: 13px; }
+}
+
+/* ================= v16: 2003 analog-horror aquarium portal & archival CCTV hub ================= */
+/* preserves v13 palette, fonts, archive bar, masthead, .box/.bh and Win98 chrome while composing a dense 1:1 desktop first screen */
+.archive .in { max-width: 1056px; }
+.aq { width: min(1056px, 100%); padding: 8px 12px 34px; }
+@media (min-width: 1380px) {
+  .archive .in { max-width: 1160px; }
+  .aq { width: min(1160px, 100%); }
+}
+.aq-head { margin: 0 0 8px; }
+.welcome { margin: 0 0 5px; }
+.toprow { margin: 0 0 6px; }
+.ticker { margin: 0 0 6px; }
+.gnb > a { min-height: 32px; }
+
+/* subtle 2003 portal frame bevel and classic square bullet on box headers */
+.box { box-shadow: inset 1px 1px 0 rgba(158, 198, 192, .08); }
+.bh::before { content: '▪ '; color: #f0c020; font-size: 11px; margin-right: 2px; }
+.bh small { margin-left: auto; }
+.bh { justify-content: flex-start; }   /* v16g: titles stay left when there is no subtitle */
+
+.v16-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.52fr) minmax(0, 1fr);
+  gap: 10px;
+  align-items: stretch;
+}
+.v16-hero .box { padding: 8px 10px 9px; }
+.v16-hero .bh { margin: 0 0 7px; padding: 0 0 5px; }
+.v16-side {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+/* left main box: CAM 01 feature monitor + compact Win98 LED recording + L03 double-bordered 4CH strip */
+.hero-tank { display: flex; flex-direction: column; }
+.hero-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1.78fr) minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+}
+.cam-stage { margin: 0; display: flex; flex-direction: column; min-width: 0; }
+.cam-stage .screen {
+  position: relative;
+  aspect-ratio: 16 / 10.6;
+  width: 100%;
+  background: #000;
+  border: 2px solid;
+  border-color: #4a5c73 #161d28 #161d28 #4a5c73;
+  box-shadow: inset 0 0 0 1px #000, inset 0 0 18px rgba(0, 0, 0, .75);
+}
+.cam-stage .screen:hover, .cam-stage .screen.lit {
+  border-color: #7fa8a2 #1a2832 #1a2832 #7fa8a2;
+}
+/* deeper L03-style dark oval CRT vignette + faint scanlines + subtle corner viewfinder reticles */
+.cam-stage .screen::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background: radial-gradient(ellipse 64% 62% at 50% 50%, transparent 44%, rgba(0, 0, 0, .52) 74%, rgba(0, 0, 0, .92) 100%);
+}
+.cam-stage .screen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M2 10V2h8M90 2h8v8M98 90v8h-8M10 98H2v-8' fill='none' stroke='%239ec6c0' stroke-opacity='.38' stroke-width='.7' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat,
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, .24) 0 1px, transparent 1px 3px),
+    linear-gradient(180deg, rgba(158, 198, 192, .05) 0%, transparent 18%, transparent 86%, rgba(0, 0, 0, .28) 100%);
+}
+.cam-stage .screen.ch-switch img { opacity: .15; filter: contrast(2.2) brightness(1.4); }
+.cam-stage .osd { font-size: 16px; }
+.cam-stage .osd.br { bottom: 8px; right: 12px; font-size: 14px; color: rgba(233, 236, 243, .74); }
+/* align orange LED fish pixels strictly inside the dark tank glass in cam03.jpg */
+.cam-stage .fishcam { left: 38%; top: 41%; width: 23%; height: 18%; z-index: 2; }
+.cam-cap {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-top: 5px;
+  padding: 4px 7px;
+  background: #070b12;
+  border: 1px solid #243044;
+  font-size: 11px;
+  line-height: 1.3;
+  color: #9ec6c0;
+}
+.broken-ico {
+  display: inline-block;
+  flex: none;
+  width: 14px;
+  height: 14px;
+  vertical-align: -2px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14'%3E%3Crect x='.5' y='.5' width='13' height='13' fill='%23e4e4e0' stroke='%23606060'/%3E%3Crect x='2' y='2' width='10' height='10' fill='%23fff'/%3E%3Cpath d='M4 4l6 6M10 4l-6 6' stroke='%23c4101c' stroke-width='1.5'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.broken-tag {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font: 11px/1 'Courier New', monospace;
+  color: #8c96a8;
+  padding: 1px 4px;
+  border: 1px solid #2c3a4e;
+  background: #0c121c;
+}
+
+/* 2003 single-line aquarium notice strip directly beneath CAM 01 */
+.notice-strip {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 5px;
+  padding: 4px 6px;
+  background: #0c131e;
+  border: 1px solid #2c3a4e;
+  border-left: 3px solid #f0c020;
+  font-size: 11px;
+  line-height: 1.35;
+}
+.notice-strip .nbadge {
+  flex: none;
+  padding: 1px 4px;
+  background: #1a2840;
+  border: 1px solid #4a6280;
+  color: #ffe08a;
+  font-weight: 700;
+  font-size: 10px;
+}
+.notice-strip .ndate {
+  flex: none;
+  font: 13px/1 var(--f-mono);
+  color: #8c96a8;
+}
+.notice-strip p {
+  margin: 0;
+  color: #d6dce6;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.notice-strip .nnew {
+  flex: none;
+  margin-left: auto;
+  padding: 0 3px;
+  background: #c4101c;
+  color: #fff;
+  font: 700 9px/13px Arial, sans-serif;
+}
+
+/* compact Win98 recording window + tank metadata table */
+.tank-col { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.tank-col .tank { width: 100%; margin: 0; }
+.tank-col .tank .wt { font-size: 11px; padding: 2px 5px; }
+.tank-col .tank-in { margin: 4px; }
+.tank-col .hudN { font-size: 14px; left: 6px; top: 4px; gap: 8px; }
+.tank-col .tank-msg { min-height: 0; padding: 3px 6px 4px; font-size: 11px; line-height: 1.35; color: #111; }
+.tank-meta {
+  width: 100%;
+  border-collapse: collapse;
+  background: #070b12;
+  border: 1px solid #2c3a4e;
+  font-size: 11px;
+  line-height: 1.35;
+}
+.tank-meta th, .tank-meta td {
+  padding: 3px 6px;
+  border-top: 1px dashed #243044;
+  text-align: left;
+  vertical-align: middle;
+}
+.tank-meta tr:first-child th, .tank-meta tr:first-child td { border-top: 0; }
+.tank-meta th { width: 3.6em; font-weight: 400; color: #9ec6c0; background: #0c131e; }
+.tank-meta td { color: #d6dce6; }
+.tank-meta a { color: #ffe08a; text-decoration: none; }
+.tank-meta a:hover { text-decoration: underline; }
+
+/* L03-style double-bordered 4CH CCTV thumbnail strip */
+.cctv-bar {
+  margin-top: auto;
+  padding-top: 8px;
+  border-top: 1px dashed #2c3a4e;
+}
+.subh {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0 0 5px;
+  font-size: 11px;
+}
+.subh b { font-size: 12px; color: #9ec6c0; }
+.subh span { color: #8c96a8; }
+.cam-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 3px;
+  padding: 3px;
+  border: 1px solid #7fa8a2;
+  background: #000;
+}
+.cam-btn {
+  all: unset;
+  box-sizing: border-box;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid #4d6b68;
+  background: #05080e;
+  cursor: pointer;
+  min-width: 0;
+  overflow: hidden;
+}
+.cam-btn::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 20px;
+  pointer-events: none;
+  background: repeating-linear-gradient(0deg, rgba(0, 0, 0, .28) 0 1px, transparent 1px 3px);
+}
+.cam-btn img {
+  width: 100%;
+  aspect-ratio: 16 / 9.5;
+  object-fit: cover;
+  filter: grayscale(.65) contrast(1.25) brightness(.72);
+}
+.cam-btn .ctag {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 4px;
+  padding: 3px 5px;
+  background: #091019;
+  border-top: 1px solid #243044;
+  line-height: 1.2;
+}
+.cam-btn .ctag b { font: 13px/1 var(--f-mono); color: #9ec6c0; white-space: nowrap; }
+.cam-btn .ctag em { font-style: normal; font-size: 11px; color: #c8d2de; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cam-btn:hover { border-color: #9ec6c0; }
+.cam-btn:hover img { filter: grayscale(.2) contrast(1.2) brightness(.9); }
+.cam-btn.on { border-color: #ffe08a; box-shadow: inset 0 0 0 1px #ffe08a; }
+.cam-btn.on img { filter: contrast(1.15) brightness(.95); }
+.cam-btn.on .ctag { background: #141c28; }
+.cam-btn.on .ctag b { color: #ffe08a; }
+.cam-btn.on .ctag b::before { content: '● '; color: #ff4a3d; font-size: 9px; vertical-align: 1px; }
+.cam-btn:focus-visible { outline: 2px dashed #f0c020; outline-offset: -2px; }
+
+/* right column top: compact gacha machine + CAM 02 lobby photo */
+.v16-side .box.gacha .gbox {
+  display: grid;
+  grid-template-columns: 138px minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+  justify-items: stretch;
+  text-align: left;
+}
+.v16-side .box.gacha .machine {
+  width: 134px;
+  margin: 0 auto;
+  transform: none;
+  filter: drop-shadow(2px 3px 0 rgba(0, 0, 0, .65));
+}
+.v16-side .globe {
+  height: 94px;
+  border-width: 2px;
+  background:
+    radial-gradient(ellipse 38% 22% at 32% 22%, rgba(255, 255, 255, .36), transparent 72%),
+    radial-gradient(circle at 50% 60%, rgba(120, 180, 220, .1), rgba(6, 12, 24, .8));
+  box-shadow: inset 0 0 14px rgba(0, 0, 0, .65);
+}
+.v16-side .globe i { width: 23px; height: 23px; }
+.v16-side .globe i:nth-child(1){left:6px;bottom:4px}
+.v16-side .globe i:nth-child(2){left:31px;bottom:2px}
+.v16-side .globe i:nth-child(3){left:56px;bottom:4px}
+.v16-side .globe i:nth-child(4){left:81px;bottom:2px}
+.v16-side .globe i:nth-child(5){left:105px;bottom:4px}
+.v16-side .globe i:nth-child(6){left:18px;bottom:24px}
+.v16-side .globe i:nth-child(7){left:44px;bottom:23px}
+.v16-side .globe i:nth-child(8){left:70px;bottom:24px}
+.v16-side .globe i:nth-child(9){left:95px;bottom:23px}
+.v16-side .globe i:nth-child(10){left:56px;bottom:42px}
+.v16-side .mbody {
+  height: 104px;
+  border-width: 2px;
+  background: linear-gradient(180deg, #cf261f 0%, #9b1614 68%, #6d0d0d 100%);
+  box-shadow: inset 1px 1px 0 rgba(255, 190, 170, .28), inset -2px -2px 0 rgba(0, 0, 0, .4);
+}
+.v16-side .price {
+  left: 50%;
+  top: 5px;
+  transform: translateX(-50%);
+  font-size: 10px;
+  padding: 2px 6px;
+  white-space: nowrap;
+  border: 1px solid #8a5f00;
+}
+.v16-side .knob {
+  top: 25px;
+  width: 42px;
+  height: 42px;
+  margin-left: -21px;
+  border: 2px solid #353535;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, .55), inset 1px 1px 0 #fff;
+}
+.v16-side .knob b { width: 9px; margin-left: -4.5px; top: 4px; bottom: 4px; }
+.v16-side .chute { width: 42px; height: 24px; margin-left: -21px; bottom: 6px; }
+/* taped paper label below the gacha stand: zero overlap with nameplate or knob */
+.m-sticker {
+  display: block;
+  margin: 5px auto 0;
+  padding: 2px 5px;
+  background: #fff4b8;
+  color: #8c1212;
+  border: 1px solid #c9b56a;
+  font: 700 10px/1.3 var(--f-gulim);
+  text-align: center;
+  box-shadow: 1px 1px 0 #000;
+}
+.v16-side .gside { max-width: none; min-width: 0; }
+.gcam { margin: 0 0 6px; }
+.gcam-scr {
+  position: relative;
+  aspect-ratio: 16 / 9.8;
+  background: #000;
+  border: 1px solid #3a4a60;
+  overflow: hidden;
+}
+.gcam-scr img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.gcam-scr .off { filter: contrast(1.25) brightness(.84); }
+.gcam-scr .on { opacity: 0; }
+.gcam.lit .gcam-scr .on, .gcam:hover .gcam-scr .on { opacity: 1; }
+.gcam-scr::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background: repeating-linear-gradient(0deg, rgba(0, 0, 0, .26) 0 1px, transparent 1px 3px);
+}
+.gcam-scr .osd { font-size: 13px; }
+.gcam-scr .osd.tl { top: 4px; left: 6px; }
+.gcam-scr .osd.bl { bottom: 4px; left: 6px; }
+.v16-side .gintro { font-size: 12px; line-height: 1.4; margin: 0 0 5px; }
+.v16-side .left { margin: 0 0 4px; font-size: 12px; }
+.v16-side .left span { color: #8c96a8; }
+.gspec {
+  margin: 0;
+  padding-top: 4px;
+  border-top: 1px dotted #2c3a4e;
+  font-size: 11px;
+  color: #9ec6c0;
+}
+
+/* right column bottom: 2003 floor directory, odometer hit counter, Win98 triggers, broken banner */
+.portal-info { flex: 1; display: flex; flex-direction: column; }
+.floors-v16 {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  border: 1px solid #2c3a4e;
+  background: #070b12;
+}
+.floors-v16 th, .floors-v16 td {
+  padding: 4px 7px;
+  border-bottom: 1px dashed #243044;
+  text-align: left;
+  vertical-align: middle;
+}
+.floors-v16 tr:last-child th, .floors-v16 tr:last-child td { border-bottom: 0; }
+.floors-v16 th {
+  width: 32px;
+  font: 15px/1 var(--f-mono);
+  color: #f0c020;
+  background: #0c131e;
+  text-align: center;
+}
+.floors-v16 td { color: #d6dce6; }
+.floors-v16 td.st { text-align: right; font-size: 11px; color: #8c96a8; white-space: nowrap; }
+.floors-v16 tr.lit td.st { color: #ffaa5a; font-weight: 700; }
+.floors-v16 tr.nofloor { cursor: pointer; }
+.floors-v16 tr.nofloor th, .floors-v16 tr.nofloor td { color: #7a8496; }
+.floors-v16 tr.nofloor.lit th, .floors-v16 tr.nofloor.lit td { color: #ff8a80; background: #1c0b0e; }
+.floors-v16 tr.nofloor:focus-visible { outline: 2px dashed #f0c020; outline-offset: -2px; }
+
+.counter-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  padding: 5px 8px;
+  background: #06090f;
+  border: 1px solid #2c3a4e;
+  font-size: 11px;
+  color: #9ec6c0;
+}
+.odo-pair { display: inline-flex; align-items: center; gap: 6px; }
+.odo {
+  display: inline-block;
+  padding: 2px 6px;
+  background: #000;
+  color: #ffaa5a;
+  font: 18px/1 var(--f-mono);
+  letter-spacing: 2px;
+  border: 2px solid;
+  border-color: #1c2430 #506074 #506074 #1c2430;
+}
+
+.portal-acts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 6px;
+}
+.wbtn {
+  all: unset;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 5px 6px;
+  font: 700 11px/1.25 var(--f-gulim);
+  color: #000;
+  background: #d4d0c8;
+  border: 2px solid;
+  border-color: #fff #404040 #404040 #fff;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.wbtn:active { border-color: #404040 #fff #fff #404040; }
+.wbtn.live { background: #000080; color: #ffe08a; border-color: #7c96d8 #000 #000 #7c96d8; }
+.wbtn:focus-visible { outline: 2px dashed #f0c020; outline-offset: 1px; }
+
+.broken-banner {
+  margin: auto 0 0;
+  padding: 5px 7px;
+  margin-top: 6px;
+  border: 1px dashed #3a4a60;
+  background: #070b12;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  line-height: 1.3;
+  color: #8c96a8;
+}
+
+/* 1999 broken-image cache support for v16 monitors */
+.c1999 .cam-strip img, .c1999 .gcam img { visibility: hidden; }
+.c1999 .cam-btn, .c1999 .gcam-scr {
+  background: #000 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Crect x='.5' y='.5' width='15' height='15' fill='%23ddd' stroke='%23888'/%3E%3Cpath d='M3 12l3-4 2 2 3-5 2 7z' fill='%23999'/%3E%3C/svg%3E") 8px 8px no-repeat;
+}
+
+/* motion strictly opt-in under prefers-reduced-motion: no-preference */
+@media (prefers-reduced-motion: no-preference) {
+  .gcam-scr .on { transition: opacity .22s steps(3); }
+  .cam-btn img { transition: filter .16s steps(2); }
+}
+
+/* v16 responsive layout */
+@media (max-width: 980px) {
+  .v16-hero { grid-template-columns: minmax(0, 1fr); }
+  .v16-side { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: stretch; }
+}
+@media (max-width: 760px) {
+  .box.gacha { order: 0; }   /* keep CAM 01 tank first on mobile */
+  .v16-side { display: flex; flex-direction: column; }
+  .hero-stage { grid-template-columns: minmax(0, 1fr); }
+  .tank-col .tank { width: min(320px, 100%); margin: 0 auto; }
+  .tank-meta { width: min(320px, 100%); margin: 0 auto; }
+}
+@media (max-width: 620px) {
+  .aq { padding: 10px 8px 30px; }
+  .cam-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cam-stage .osd { font-size: 13px; }
+  .cam-stage .osd.br { display: none; }
+  .cam-cap { flex-wrap: wrap; }
+  .broken-tag { display: none; }
+  .notice-strip p { white-space: normal; }
+  .v16-side .box.gacha .gbox { grid-template-columns: 134px minmax(0, 1fr); gap: 10px; }
+  .v16-side .box.gacha .machine { width: 130px; }
+  .v16-side .globe i:nth-child(5) { left: 97px; }
+  .v16-side .globe i:nth-child(9) { left: 88px; }
+  .portal-acts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .wbtn { font-size: 11px; padding: 6px 3px; }
+}
+@media (max-width: 360px) {
+  .v16-side .box.gacha .gbox { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* v16d: the tank window is gone; on a computer CAM 01 grows to fill the left box down to the camera strip */
+@media (min-width: 981px) {
+  .hero-stage { flex: 1; align-items: stretch; grid-template-columns: minmax(0, 2.3fr) minmax(0, 1fr); }
+  .cam-stage .screen { aspect-ratio: auto; flex: 1; min-height: 260px; }
+  .tank-col .notice-strip p { white-space: normal; overflow: visible; text-overflow: clip; }
+}
+
+/* v16e: one big CCTV screen and a single quiet notice; the fact table was too busy for the mood */
+@media (min-width: 981px) {
+  .hero-stage { grid-template-columns: minmax(0, 1fr); }
+}
+.cam-stage .notice-strip { margin-top: 6px; }
+.cam-stage .notice-strip p { white-space: normal; overflow: visible; text-overflow: clip; }
+
+/* v16h: fewer rules; the one that matters tonight stands out */
+#rules li:last-child { color: #ffe08a; }

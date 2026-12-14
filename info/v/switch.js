@@ -1,10 +1,26 @@
 /* Version switcher for /info. Temporary, for comparing design passes before the 12/15 review.
    Every page under /info (the live one and the snapshots in /info/v/<n>/) loads this file.
    It adds a small "설정" button in the bottom-left corner that lists every version and links to it.
-   To add a version: snapshot its files into /info/v/<n>/ and add a row to VERSIONS. */
+   To add a version: run `python tools/snapshot_info.py <n> [commit]` and add a row to VERSIONS.
+   Every change to /info gets its own small version, so any earlier state can be opened again. */
 (() => {
   const VERSIONS = [
-    { id: '13', path: '', date: '12/15', label: '수조와 뽑기, 방송과 순환카메라는 팝업 (현재)' },
+    { id: '16h', path: 'v/16h/', date: '12/15', label: '관람 안내 줄이기(수칙 4개, 표 3줄), 폐장 칸 한 줄 (현재)' },
+    { id: '16g', path: 'v/16g/', date: '12/15', label: '첫 화면 설명줄 빼기(캡션·연동·배너), 제목 왼쪽 정렬' },
+    { id: '16f', path: 'v/16f/', date: '12/15', label: '제목 옆 작은 글씨·카메라 설명 빼기' },
+    { id: '16e', path: 'v/16e/', date: '12/15', label: '수조 정보 표 빼고 CAM 01 한 화면으로' },
+    { id: '16d', path: 'v/16d/', date: '12/15', label: '수조 녹화보기 창을 빼고 CAM 01을 크게' },
+    { id: '16c', path: 'v/16c/', date: '12/15', label: '1280 여백·CRT 모서리 프레임·공지/캡션 한 줄 다듬기' },
+    { id: '16b', path: 'v/16b/', date: '12/15', label: '1280×800 한 화면 맞춤, 뽑기 라벨·수조캠 정렬 및 2003 공지 줄 추가' },
+    { id: '16a', path: 'v/16a/', date: '12/15', label: '첫 화면을 2003 수조캠·4채널·뽑기·층별안내 포털로 재구성' },
+    { id: '15g', path: 'v/15g/', date: '12/15', label: '컴퓨터에서 첫 화면이 꽉 차게(확대만)' },
+    { id: '15f', path: 'v/15f/', date: '12/15', label: '수조를 녹화보기로(손 따라오기는 /demo)' },
+    { id: '15e', path: 'v/15e/', date: '12/15', label: 'v13으로 돌아가 스토리만 빼고 기록을 아래로' },
+    { id: '15d', path: 'v/15d/', date: '12/15', label: '2001 방송국 홈 구조, 타원 사진과 입체 버튼 (거절)' },
+    { id: '15c', path: 'v/15c/', date: '12/15', label: '메인 배너 슬라이드와 공지사항 칸 (거절)' },
+    { id: '15b', path: 'v/15b/', date: '12/15', label: '파란 VHS 재생 첫 화면 (거절)' },
+    { id: '15', path: 'v/15/', date: '12/15', label: '수조·뽑기 빼고 정보 중심, 하얀 기록 (거절)' },
+    { id: '13', path: 'v/13/', date: '12/15', label: '수조와 뽑기, 방송과 순환카메라는 팝업' },
     { id: '12', path: 'v/12/', date: '12/14', label: '폐장 후 아쿠아리움, 네 코너 홈페이지' },
     { id: '11', path: 'v/11/', date: '12/14', label: '폐장 후 아쿠아리움, 수조캠 9칸' },
     { id: '10', path: 'v/10/', date: '12/13', label: '해저마을 야간 경비 홈페이지' },
