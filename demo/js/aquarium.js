@@ -9,7 +9,7 @@ import { Reflector } from 'three/addons/objects/Reflector.js';
 import { clone as skClone } from 'three/addons/utils/SkeletonUtils.js';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import * as X from './tex.js?v=3';
-import { box, mesh, newScene, cctvCam } from './rooms.js?v=3';
+import { box, mesh, newScene, cctvCam } from './rooms.js?v=4';
 
 const FISH_URL = 'https://cdn.jsdelivr.net/gh/KhronosGroup/glTF-Sample-Assets@main/Models/BarramundiFish/glTF-Binary/BarramundiFish.glb';
 const PI = Math.PI;

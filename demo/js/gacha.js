@@ -6,7 +6,7 @@
 import * as THREE from 'three';
 import * as X from './tex.js?v=3';
 import { Reflector } from 'three/addons/objects/Reflector.js';
-import { box, mesh, newScene, cctvCam } from './rooms.js?v=3';
+import { box, mesh, newScene, cctvCam } from './rooms.js?v=4';
 
 const PI = Math.PI;
 const WARM = [0xffdca0, 0xffc878, 0xffe8bd];

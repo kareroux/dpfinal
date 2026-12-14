@@ -2,23 +2,23 @@ import * as THREE from 'three';
 import { RectAreaLightUniformsLib } from 'three/addons/lights/RectAreaLightUniformsLib.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { makePost } from './fx.js?v=23';
-import * as rooms from './rooms.js?v=3';
+import * as rooms from './rooms.js?v=4';
 import { createAquarium } from './aquarium.js?v=35';
-import { createGacha } from './gacha.js?v=10';
+import { createGacha } from './gacha.js?v=11';
 import { Input } from './input.js?v=3';
 
 RectAreaLightUniformsLib.init();
 
 const FEEDS = [
-  { id: '01', name: '거실', make: rooms.livingRoom },
-  { id: '02', name: '복도 B1', make: rooms.backrooms },
-  { id: '03', name: '어항', make: createAquarium, live: 'aquarium' },
-  { id: '04', name: '수영장', make: rooms.poolrooms },
-  { id: '05', name: '놀이방', make: rooms.nursery },
+  { id: '01', name: '메인 수조 B', make: rooms.mainTankAngle },
+  { id: '02', name: '해저 터널', make: rooms.underwaterTunnel },
+  { id: '03', name: '어항', make: (c) => c.aquarium, live: 'aquarium' },
+  { id: '04', name: '수조 상부', make: rooms.tankCatwalk },
+  { id: '05', name: '해파리관', make: rooms.jellyfishGallery },
   { id: '06', name: '뽑기', make: createGacha, live: 'gacha' },
   { id: '07', name: '비상계단', make: rooms.stairwell },
   { id: '08', name: '주차장 B3', make: rooms.garage },
-  { id: '09', name: '7층 복도', make: rooms.hotel },
+  { id: '09', name: '전시 복도', make: rooms.exhibitCorridor },
 ];
 const IDLE_FPS = 12;       // ambient feeds stutter like real DVR channels
 const HOLD = 4;            // seconds subtle camera zoom holds after lamp activity
@@ -36,6 +36,7 @@ renderer.setClearColor(0x000000, 1);
 const pmrem = new THREE.PMREMGenerator(renderer);
 // bus: the 뽑기 announces each capsule that leaves through its pipe; the tank drops it in and a fish swims out
 const ctx = { renderer, env: pmrem.fromScene(new RoomEnvironment(), 0.04).texture, bus: new EventTarget() };
+ctx.aquarium = createAquarium(ctx);
 const post = makePost();
 const input = new Input();
 
@@ -219,7 +220,9 @@ function frame() {
       f.camera.aspect = f.aspect;
       f.camera.updateProjectionMatrix();
       renderer.setRenderTarget(f.rt);
+      f.beforeRender?.();
       renderer.render(f.scene, f.camera);
+      f.afterRender?.();
     }
 
     // channel dropouts on decorative ambient feeds
