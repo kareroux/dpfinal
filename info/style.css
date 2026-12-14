@@ -708,8 +708,8 @@ button.login:focus-visible { outline: 2px dashed #f0c020; }
 .prog { position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 6%;
   background: radial-gradient(120% 70% at 50% 8%, #fff, var(--c-cyc) 55%, #e9e8e2 62%, transparent 62.5%), linear-gradient(var(--c-cyc) 0 62%, var(--c-floor) 62%); }
 .prog::after { content: ''; position: absolute; left: 0; right: 0; top: 62%; height: 10%; background: linear-gradient(rgba(0,0,0,.18), transparent); pointer-events: none; }
-.ptitle { position: relative; z-index: 1; margin: -8% 0 0; display: grid; justify-items: center; line-height: .95;
-  font: 700 clamp(22px, 6.4vw, 34px)/1 var(--f-pixel); color: var(--c-prog-ink);
+.ptitle { position: relative; z-index: 1; margin: -8% 0 0; display: grid; justify-items: center; gap: 4px;
+  font: 700 clamp(22px, 6.4vw, 34px)/1.1 var(--f-pixel); color: var(--c-prog-ink);
   text-shadow: -2px -2px 0 #fff, 2px -2px 0 #fff, -2px 2px 0 #fff, 2px 2px 0 #fff, 5px 5px 0 var(--c-floor); }
 .ptitle b:last-child { transform: translateX(14%) rotate(-3deg); }
 .pline { position: absolute; z-index: 1; left: 5%; right: 5%; bottom: 7%; margin: 0; padding: 6px 10px; background: var(--c-prog-ink); color: #fff;
@@ -772,3 +772,9 @@ button.login:focus-visible { outline: 2px dashed #f0c020; }
   .tourcam .osd.tr { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .tourcam.low img { animation: none; } }
+
+/* v12b: the capsule is waiting */
+.gtip { color: #fff; background: #1a2350; border-left: 3px solid var(--c-floor); padding: 4px 8px; }
+.chute .capsule { animation: drop .5s cubic-bezier(.3,1.6,.6,1), nudge 1.2s .6s ease-in-out infinite; }
+@keyframes nudge { 50% { transform: translateY(-3px) rotate(-8deg); } }
+@media (prefers-reduced-motion: reduce) { .chute .capsule { animation: none; } }

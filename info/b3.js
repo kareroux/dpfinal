@@ -5,7 +5,7 @@
 //   turns 7-9  another pale fish, and one orange fish drifts to the top and dims ("resting").
 //   turn 10    the globe is empty. only pale fish are left, and now they follow your hand.
 // Nothing here talks to the lamps; that is /demo's job. Words live in copy.js.
-import { COPY } from './copy.js';
+import { COPY } from './copy.js?v=12b';   // versioned so a phone never mixes an old copy.js with this file
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -271,6 +271,8 @@ function careUpdate() {
 eps.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b && !b.disabled) { buzz(10); cutIn(Number(b.dataset.k)); } });
 ch3.addEventListener('click', () => cutIn());
 careUpdate();
+// the first time the TV comes into view, today's episode is on, so you know what this channel is
+new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { o.disconnect(); setTimeout(() => cutIn(), 600); } }, { threshold: 0.6 }).observe(ch3);
 // snow on the empty channel, only while you can see it
 {
   const sc = $('.snow', ch3), sx = sc.getContext('2d'), si = sx.createImageData(sc.width, sc.height);
@@ -346,7 +348,8 @@ const setLeft = () => { left.textContent = String(TURNS - pulls); $('#gacha').cl
 setLeft();
 let turning = false, acc = 0, lastA = 0, nextTick = 90, ready = true;
 const angle = (e) => { const r = knob.getBoundingClientRect(); return Math.atan2(e.clientY - (r.top + r.height / 2), e.clientX - (r.left + r.width / 2)) * 180 / Math.PI; };
-knob.addEventListener('pointerdown', (e) => { if (pulls >= TURNS || !ready) return; turning = true; knob.setPointerCapture(e.pointerId); lastA = angle(e); });
+let accAtDown = 0;
+knob.addEventListener('pointerdown', (e) => { if (pulls >= TURNS || !ready) return; turning = true; accAtDown = acc; knob.setPointerCapture(e.pointerId); lastA = angle(e); });
 knob.addEventListener('pointermove', (e) => {
   if (!turning) return;
   let a = angle(e), d = a - lastA; if (d > 180) d -= 360; if (d < -180) d += 360; lastA = a;
@@ -355,7 +358,15 @@ knob.addEventListener('pointermove', (e) => {
   if (acc >= nextTick) { nextTick += 90; buzz(18); }
   if (acc >= 360) { turning = false; dispense(); }
 });
-const stop = () => { turning = false; };
+// a tap (no real turning) also works: each tap is a quarter turn, four taps and the capsule drops
+const stop = () => {
+  if (turning && ready && acc - accAtDown < 12) {
+    acc = (Math.floor(acc / 90) + 1) * 90; nextTick = acc + 90;
+    knob.style.setProperty('--a', `${acc}deg`); buzz(18);
+    if (acc >= 360) dispense();
+  }
+  turning = false;
+};
 knob.addEventListener('pointerup', stop); knob.addEventListener('pointercancel', stop);
 knob.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && ready && pulls < TURNS) { e.preventDefault(); acc = 360; knob.style.setProperty('--a', '360deg'); dispense(); } });
 
@@ -367,12 +378,12 @@ function dispense() {
   const cap = document.createElement('button'); cap.type = 'button'; cap.className = 'capsule'; cap.setAttribute('aria-label', '캡슐 열기');
   cap.style.setProperty('--c', CAP_COL[i]);
   chute.innerHTML = ''; chute.appendChild(cap);
-  card.hidden = true;
+  card.hidden = true; $('#gTip').hidden = false;
   cap.addEventListener('click', () => openCap(i, cap), { once: true });
   cap.focus({ preventScroll: true });
 }
 function openCap(i, cap) {
-  cap.classList.add('open'); buzz(25);
+  cap.classList.add('open'); buzz(25); $('#gTip').hidden = true;
   pulls = i + 1; store.set('pulls', String(pulls)); setLeft();
   const prev = stage; stage = stageOf(pulls);
   const c = COPY.capsules[i];
