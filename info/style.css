@@ -635,8 +635,6 @@ body::after { transform: translateZ(0); }
 /* ================= v11: 폐장 후 아쿠아리움 (Bori's concept) ================= */
 :root {
   --c-pale: #d6e4ff;     /* the pale new fish */
-  --c-care: #f3ead2;     /* 우리 물고기 돌보기 cream */
-  --c-care-ink: #3a2a1a;
 }
 /* rubric: no spaced-out labels. headings keep their size, lose the tracking */
 .welcome { font: 700 13px/1 Arial, var(--f-gulim); color: #ddd; text-shadow: 1px 1px 0 #555, -1px -1px 0 #000; text-align: center; margin: 0 0 14px; }
@@ -663,51 +661,114 @@ button.login:focus-visible { outline: 2px dashed #f0c020; }
 .gcard.pale p { color: #e6eeff; }
 .gcard.empty { border-style: dashed; border-color: #888; }
 
-/* CH 03: no signal, until something happens in the tank */
-.tile.ch3 { background: #000; }
-.ch3in { position: absolute; inset: 0; display: none; flex-direction: column; justify-content: center; align-items: center; gap: 4px; padding: 14% 8% 8%; text-align: center; background: var(--c-care); color: var(--c-care-ink); }
-.ch3h { margin: 0; font: 700 11px/1.2 var(--f-family); color: #b0582a; }
-.ch3t { margin: 0; font: 700 12px/1.45 var(--f-family); }
-.tile.ch3.on .ch3in { display: flex; }
-.tile.ch3.on .nosig { display: none; }
-.tile.ch3 .nosig { display: grid; }
-.tile.ch3 .osd.tl { z-index: 3; }
-.tile.ch3.on .osd.tl { color: #7a5a3a; text-shadow: none; }
-.tile.ch3.zoom .ch3t { font-size: 18px; }
-
-/* camera events: calmer than v10. child-height shots read a little lower and warmer */
-.tile.changed { outline: 1px solid #9ec6c0; }
-.evt { color: #cfe; }
-.tile.low .evt { color: #ffe08a; }
-.camlog { color: #9ec6c0; }
-.camlog li.low { color: #ffe08a; }
-
 /* the small hand on CAM 01's glass */
 .hand { position: absolute; bottom: 30%; width: 18px; height: 14px; margin-left: -9px; z-index: 2; pointer-events: none;
   background: radial-gradient(ellipse at 50% 60%, rgba(235,240,255,.55), rgba(235,240,255,0) 70%); filter: blur(1px); }
 .screen .hand { opacity: .85; }
 
-/* floors: the lost-child desk */
-.floors .lostrow { cursor: pointer; }
-.floors .lostrow.lit small { color: #ffe08a; }
-
-/* visit info: buttons like the old patrol one */
-#claim { font: 12px var(--f-gulim); padding: 3px 8px; border: 2px outset #ccc; background: #ddd; cursor: pointer; }
-#claim:active { border-style: inset; }
-
-/* 우리 물고기 돌보기: cream cards, one line each */
-.care-wrap { background: #000; padding: 34px var(--gut); }
-.care { position: relative; width: min(900px, 100%); margin: 0 auto; aspect-ratio: 4 / 3; max-height: 78vh; overflow: hidden; background: var(--c-care); color: var(--c-care-ink); touch-action: pan-y; cursor: pointer; }
-.ccard { position: absolute; inset: 0; display: none; flex-direction: column; justify-content: center; align-items: center; padding: 8% 10%; text-align: center; font: 700 clamp(18px, 3.4vw, 36px)/1.45 var(--f-family); }
-.ccard.on { display: flex; }
-.ccard p { margin: 0; }
-.ccard .hd { position: absolute; left: 0; right: 0; top: 0; padding: .5em; font-size: .55em; color: #b0582a; border-bottom: 2px solid #e2d3ae; }
-.ccard .hd span { display: inline-block; min-width: 1.6em; margin-left: .3em; background: #b0582a; color: var(--c-care); border-radius: 50%; }
-.ccard .new { position: absolute; right: 6%; bottom: 7%; font-size: .45em; background: #ff9a4a; color: #fff; padding: .2em .6em; transform: rotate(-4deg); }
-
 /* closing */
 .closeline { margin: 6px 0 0; color: #ddd; font-size: 14px; }
-.tile.big .evt { bottom: auto; top: 30px; left: 8px; right: auto; max-width: 70%; }
-.pa .under { font: 11px/1.4 var(--f-gulim); color: #667; }
-/* small tiles carry long place names now: the clock only shows on CAM 01 and on a zoomed tile */
-.tile:not(.big):not(.zoom) .osd.tr { display: none; }
+
+/* ================= v12: the aquarium's own ordinary homepage =================
+   Bori's four screens become four corners of the site: today's tank, the lobby machine, the care programme,
+   the walk through the building. Nothing on the page is wrong. */
+:root {
+  --c-cyc: #fbfbf8;      /* 돌보기 방송: white studio wall */
+  --c-floor: #ff7a1a;    /* 돌보기 방송: one bold flat floor */
+  --c-prog-ink: #1a2350; /* 돌보기 방송: navy letters */
+}
+.aq { width: min(1000px, 100%); margin: 0 auto; padding: 18px 12px 40px; color: #ddd; font: 12px/1.6 var(--f-gulim); }
+.aq-head { margin: 0 0 14px; }
+.aq-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+.box { margin: 0; padding: 10px 12px 12px; border: 1px solid #3a4a60; background: #0a0f18; min-width: 0; }
+.aq > .box { margin-top: 14px; }
+.bh { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin: 0 0 10px; padding: 0 0 6px; border-bottom: 1px dashed #2c3a4e;
+  font: 700 13px/1.2 var(--f-gulim); color: #9ec6c0; letter-spacing: normal; }
+.bh small { font: 400 11px/1.2 var(--f-gulim); color: #667; }
+
+/* 오늘의 수조: the trial tank, and the same tank through CAM 01 */
+.today-in { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .9fr); gap: 12px; align-items: start; }
+.box .tank { width: 100%; margin: 0; }
+.cam01 { margin: 0; }
+.cam01 .screen { aspect-ratio: 888 / 528; border: 1px solid #2a3145; }
+.cam01 .osd { font-size: 15px; }
+.cam01 figcaption { margin: 4px 0 0; font-size: 11px; color: #667; }
+.cam01 .fishcam { left: 35%; top: 45%; }
+
+/* 로비 뽑기 */
+.box.gacha { margin: 0; }
+.box .gbox { grid-template-columns: 180px minmax(0, 1fr); border: 0; background: none; padding: 0; }
+.left span { margin-left: 8px; font-size: 11px; color: #667; }
+
+/* 우리 물고기 돌보기: a small TV on the lobby wall. snow, until the programme cuts in */
+.tv { padding: 10px 10px 6px; background: #262626; border: 2px solid; border-color: #555 #111 #111 #555; }
+.tvscreen { position: relative; aspect-ratio: 16 / 11; overflow: hidden; background: #000; cursor: pointer; }
+.tvscreen .snow { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; opacity: .85; }
+.tvscreen .nosig { position: absolute; top: 8px; left: 10px; z-index: 2; font: 20px/1 var(--f-mono); color: #f4f6f8; text-shadow: 2px 2px 0 #000; }
+.prog { position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 6%;
+  background: radial-gradient(120% 70% at 50% 8%, #fff, var(--c-cyc) 55%, #e9e8e2 62%, transparent 62.5%), linear-gradient(var(--c-cyc) 0 62%, var(--c-floor) 62%); }
+.prog::after { content: ''; position: absolute; left: 0; right: 0; top: 62%; height: 10%; background: linear-gradient(rgba(0,0,0,.18), transparent); pointer-events: none; }
+.ptitle { position: relative; z-index: 1; margin: -8% 0 0; display: grid; justify-items: center; line-height: .95;
+  font: 700 clamp(22px, 6.4vw, 34px)/1 var(--f-pixel); color: var(--c-prog-ink);
+  text-shadow: -2px -2px 0 #fff, 2px -2px 0 #fff, -2px 2px 0 #fff, 2px 2px 0 #fff, 5px 5px 0 var(--c-floor); }
+.ptitle b:last-child { transform: translateX(14%) rotate(-3deg); }
+.pline { position: absolute; z-index: 1; left: 5%; right: 5%; bottom: 7%; margin: 0; padding: 6px 10px; background: var(--c-prog-ink); color: #fff;
+  font: 700 clamp(12px, 3.4vw, 15px)/1.45 var(--f-gulim); text-align: center; }
+.pno { position: absolute; z-index: 1; top: 7px; right: 10px; font: 18px/1 var(--f-mono); color: var(--c-prog-ink); }
+.pno::before { content: '제 '; } .pno::after { content: ' 회'; }
+.tvscreen.on .prog { display: flex; animation: cut .25s steps(2); }
+.tvscreen.on .snow, .tvscreen.on .nosig { display: none; }
+@keyframes cut { 0% { filter: brightness(2) contrast(.6); transform: translateY(-3%); } }
+.tvbar { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 6px; font-size: 11px; color: #999; }
+.eps { display: flex; gap: 4px; }
+.eps button { all: unset; box-sizing: border-box; width: 24px; height: 20px; text-align: center; cursor: pointer; font: 16px/16px var(--f-mono); color: #000;
+  background: #d4d0c8; border: 2px solid; border-color: #fff #404040 #404040 #fff; }
+.eps button:disabled { opacity: .3; cursor: default; }
+.eps button.now { background: var(--c-floor); }
+.eps button:focus-visible { outline: 2px dashed #f0c020; }
+.box .note { margin: 6px 0 0; font-size: 11px; color: #667; }
+
+/* 관내 둘러보기: the wandering camera. a sign often fills the frame */
+.tourcam { position: relative; margin: 0; aspect-ratio: 888 / 528; overflow: hidden; background: #000; cursor: pointer; border: 1px solid #2a3145; }
+.tourcam img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) contrast(1.3) brightness(.8); }
+.tourcam::after { content: ''; position: absolute; inset: 0; z-index: 3; background: repeating-linear-gradient(0deg, rgba(0,0,0,.3) 0 1px, transparent 1px 3px); pointer-events: none; }
+.tourcam .osd { font-size: 15px; }
+.tourcam .sign { position: absolute; z-index: 2; left: 50%; bottom: 13%; transform: translateX(-50%); width: max-content; max-width: 84%; padding: 6px 12px;
+  background: #ecece6; color: #141414; border: 3px solid #141414; font: 700 clamp(13px, 3.6vw, 18px)/1.3 var(--f-gulim); text-align: center; filter: contrast(1.2) brightness(.85); }
+.tourcam .lowtag { position: absolute; z-index: 4; left: 12px; bottom: 8px; display: none; font: 15px/1 var(--f-mono); color: #ffe08a; text-shadow: 2px 2px 0 #000; }
+.tourcam.low .lowtag { display: block; }
+/* child's eye height: lower, a little closer, a slow sway */
+.tourcam.low img { transform: scale(1.22) translateY(7%); filter: grayscale(1) sepia(.25) contrast(1.25) brightness(.85); animation: sway 5s ease-in-out infinite; }
+.tourcam.low .sign { bottom: auto; top: 18%; }
+.tourcam.switch img, .tourcam.switch .sign { visibility: hidden; }
+@keyframes sway { 50% { transform: scale(1.24) translate(1.5%, 6%) rotate(.6deg); } }
+.tourcam .hand { bottom: 38%; width: 34px; height: 28px; margin-left: -17px; z-index: 2; filter: blur(.6px);
+  background: radial-gradient(ellipse at 50% 60%, rgba(245,248,255,.95), rgba(235,240,255,.4) 45%, rgba(235,240,255,0) 72%); }
+.cam01 .hand { bottom: 36%; }
+.tourcam.tankview .sign { top: auto; bottom: 8%; }
+.signs { display: flex; flex-wrap: wrap; gap: 4px; margin: 8px 0 0; padding: 0; list-style: none; }
+.signs li { padding: 2px 6px; border: 1px solid #3a4a60; background: #0f1622; color: #cfd6e0; font-size: 11px; }
+
+/* 관람 안내 */
+.vgrid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 16px; }
+.hrs { width: 100%; border-collapse: collapse; }
+.hrs th, .hrs td { padding: 5px 4px; line-height: 1.5; border-bottom: 1px dashed #2c3a4e; text-align: left; vertical-align: top; }
+.hrs th { width: 6.5em; font-weight: 400; color: #9ec6c0; }
+.visit h3 { margin: 0 0 6px; font: 700 12px/1.3 var(--f-gulim); color: #9ec6c0; }
+.rules { margin: 0; padding-left: 1.5em; color: #ccc; }
+.rules li { margin: 0 0 4px; }
+.box.gb { margin-top: 14px; }
+
+@media (max-width: 760px) {
+  .aq { padding: 12px 10px 32px; }
+  .aq-grid { grid-template-columns: minmax(0, 1fr); }
+  .box.gacha { order: -1; }   /* on a phone the machine comes first, the tank right under it */
+  .vgrid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 480px) {
+  .today-in { grid-template-columns: minmax(0, 1fr); }
+  .cam01 { width: 70%; justify-self: end; margin-top: -4px; }
+  .box .gbox { grid-template-columns: minmax(0, 1fr); }
+  .tourcam .osd.tr { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .tourcam.low img { animation: none; } }

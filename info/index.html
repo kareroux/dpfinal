@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=VT323&display=swap">
-<link rel="stylesheet" href="style.css?v=11b">
+<link rel="stylesheet" href="style.css?v=12">
 </head>
 <body>
 
@@ -25,123 +25,125 @@
   </div>
   <p class="aerr" id="aerr"></p>
 </header>
-<button type="button" class="axbar" id="axbar">이 사이트는 다음 ActiveX 컨트롤을 설치하려고 합니다: <b>'해저마을 수조 흔들기'</b> (해저마을 아쿠아리움). 설치하려면 여기를 누르십시오...</button>
+<button type="button" class="axbar" id="axbar">이 사이트는 다음 ActiveX 컨트롤을 설치하려고 합니다: <b>'수조 흔들림 감지'</b> (해저마을 아쿠아리움). 설치하려면 여기를 누르십시오...</button>
 
 <main id="top">
 
-<div class="home site" id="lamps">
-  <header class="top">
-    <p class="welcome">해저마을 아쿠아리움 홈피에 오신걸 환영해요^^</p>
+<div class="aq" id="lamps">
+  <header class="aq-head">
+    <p class="welcome">해저마을 아쿠아리움 홈페이지에 오신 것을 환영합니다</p>
     <div class="toprow">
-      <h1 class="logo"><i class="flag" aria-hidden="true"></i><b>해저<em>마을</em></b><span>온 가족이 함께하는 바닷속 나들이!</span><i class="flag" aria-hidden="true"></i></h1>
+      <h1 class="logo"><i class="flag" aria-hidden="true"></i><b>해저<em>마을</em></b><span>아쿠아리움</span></h1>
       <button type="button" class="login" id="hours"><b>오늘 관람이 끝났습니다</b><br>관람 10:00 ~ 21:00, 지금 <span class="clock"></span></button>
     </div>
     <div class="ticker" aria-hidden="true"><span id="ticker"></span></div>
     <nav class="menu gnb" aria-label="바로가기">
-      <a href="#visit" style="--bg:url(img/cam/cam02.jpg);--tint:#a08a3c"><span>관람안내</span></a>
-      <a href="#gacha" style="--bg:url(img/cam/cam06.jpg);--tint:#9c5a5a"><span>물고기뽑기</span></a>
-      <a href="#wallscr" style="--bg:url(img/cam/cam03.jpg);--tint:#5f7d96"><span>수조캠</span></a>
-      <a href="#care" style="--bg:url(img/cam/cam05.jpg);--tint:#5f8a52"><span>물고기돌보기</span></a>
-      <a href="#guestbook" style="--bg:url(img/ai_hand.jpg);--tint:#555"><span>방명록</span></a>
+      <a href="#today" style="--bg:url(img/cam/cam03.jpg);--tint:#5f7d96"><span>오늘의 수조</span></a>
+      <a href="#gacha" style="--bg:url(img/cam/cam06.jpg);--tint:#9c5a5a"><span>로비 뽑기</span></a>
+      <a href="#care" style="--bg:url(img/cam/cam05.jpg);--tint:#a07a3c"><span>돌보기 방송</span></a>
+      <a href="#tour" style="--bg:url(img/cam/cam09.jpg);--tint:#5f8a52"><span>관내 둘러보기</span></a>
+      <a href="#visit" style="--bg:url(img/cam/cam02.jpg);--tint:#666"><span>관람 안내</span></a>
     </nav>
   </header>
 
-  <div class="cols">
-    <div class="maincol">
-      <section class="pa" id="wallscr">
-        <h2>실시간 수조캠</h2>
-        <div class="wall" id="wall">
-          <figure class="tile big linked" data-cam="1" data-place="대형 수조">
-            <div class="screen" id="feed" tabindex="0" role="button" aria-pressed="false" aria-label="CAM 01 대형 수조 화면. 누르고 있으면 수조 조명이 켜집니다.">
-              <img class="off" src="img/cam/cam03.jpg" alt="흑백 CCTV 화면. 어두운 방 가운데 꺼진 수조가 있다.">
-              <img class="on" src="img/cam/cam03_on.jpg" alt="" aria-hidden="true">
-              <canvas class="fishcam" width="80" height="34" aria-hidden="true"></canvas>
-              <div class="osd tl">CAM 01 대형 수조</div>
-              <div class="osd tr"><span class="rec">● REC</span> <span class="clock"></span></div>
-              <div class="osd bl" id="feedState">관람객 0</div>
-            </div>
-            <p class="hint">눌러서 조명</p>
-          </figure>
-          <figure class="tile linked" data-cam="2" data-place="로비 뽑기"><img src="img/cam/cam06.jpg" alt="CAM 02 로비 뽑기" loading="lazy"><div class="osd tl">CAM 02 로비 뽑기</div><div class="osd tr clock"></div></figure>
-          <figure class="tile ch3" data-cam="3" data-place="안내 방송"><div class="ch3in" id="ch3" aria-live="off"><p class="ch3h">우리 물고기 돌보기</p><p class="ch3t" id="ch3t"></p></div><div class="osd tl">CH 03 안내 방송</div><div class="nosig">신호 없음</div></figure>
-          <figure class="tile" data-cam="4" data-place="정문"><img src="img/cam/cam02.jpg" alt="CAM 04 정문" loading="lazy"><div class="osd tl">CAM 04 정문</div><div class="osd tr clock"></div><div class="nosig">신호 없음</div></figure>
-          <figure class="tile" data-cam="5" data-place="기념품점"><img src="img/cam/cam05.jpg" alt="CAM 05 기념품점" loading="lazy"><div class="osd tl">CAM 05 기념품점</div><div class="osd tr clock"></div><div class="nosig">신호 없음</div></figure>
-          <figure class="tile" data-cam="6" data-place="비상계단"><img src="img/cam/cam07.jpg" alt="CAM 06 비상계단" loading="lazy"><div class="osd tl">CAM 06 비상계단</div><div class="osd tr clock"></div><div class="nosig">신호 없음</div></figure>
-          <figure class="tile" data-cam="7" data-place="B2 주차장"><img src="img/cam/cam08.jpg" alt="CAM 07 B2 주차장" loading="lazy"><div class="osd tl">CAM 07 B2 주차장</div><div class="osd tr clock"></div><div class="nosig">신호 없음</div></figure>
-          <figure class="tile" data-cam="8" data-place="직원 통로"><img src="img/cam/cam09.jpg" alt="CAM 08 직원 통로" loading="lazy"><div class="osd tl">CAM 08 직원 통로</div><div class="osd tr clock"></div><div class="nosig">신호 없음</div></figure>
-          <figure class="tile" data-cam="9" data-place="미아 보호소"><img src="img/cam/cam01.jpg" alt="CAM 09 미아 보호소" loading="lazy"><div class="osd tl">CAM 09 미아 보호소</div><div class="osd tr clock"></div><div class="nosig">신호 없음</div></figure>
-        </div>
-        <p class="under"><span>폐장 후에도 수조캠은 24시간 켜져 있어요</span><span>화면을 누르면 크게 볼 수 있어요</span></p>
-        <ul class="camlog" id="camLog" aria-label="수조캠 기록"></ul>
-      </section>
-
-      <section class="gacha" id="gacha" aria-label="로비 물고기 뽑기">
-        <h2 class="fav-h">로비 물고기 뽑기</h2>
-        <div class="gbox">
-          <div class="machine">
-            <div class="globe" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-            <div class="mbody">
-              <span class="price">500원</span>
-              <div class="knob" id="knob" tabindex="0" role="button" aria-label="손잡이. 오른쪽으로 한 바퀴 돌리면 캡슐이 나옵니다."><b></b></div>
-              <span class="sticker">오른쪽으로 끝까지!</span>
-              <div class="chute" id="chute"></div>
-            </div>
+  <div class="aq-grid">
+    <!-- the two that never change: the tank and the lobby machine -->
+    <section class="box" id="today" aria-label="오늘의 수조">
+      <h2 class="bh">오늘의 수조<small>B1 대형 수조</small></h2>
+      <div class="today-in">
+        <div class="tank" id="tank">
+          <div class="wt">대형수조 체험판.exe<span>_ □ ×</span></div>
+          <div class="tank-in">
+            <canvas id="led" width="16" height="16" aria-label="16 곱하기 16 LED 수조. 손가락을 대면 물고기가 따라옵니다. 두 번 누르면 먹이가 떨어집니다."></canvas>
+            <div class="sensors" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+            <p class="hudN"><span class="o">주황 <b id="nO">12</b></span><span class="p">하양 <b id="nP">0</b></span></p>
           </div>
-          <div class="gside">
-            <p class="gintro">손잡이를 찰칵! 캡슐 속 선물이 수조로 쏙 들어가요^^</p>
-            <p class="memo">하루 10회까지. 나온 캡슐은 그 자리에서 열어 주세요.</p>
-            <p class="left">남은 캡슐 <b id="gLeft">10</b></p>
-            <p class="gempty">오늘 준비한 캡슐이 모두 나갔습니다.</p>
-            <div class="gcard" id="gCard" hidden></div>
+          <p class="tank-msg" id="tankMsg"></p>
+        </div>
+        <figure class="cam01" id="cam01">
+          <div class="screen" id="feed" tabindex="0" role="button" aria-pressed="false" aria-label="CAM 01 대형 수조 화면. 누르고 있으면 수조 조명이 켜집니다.">
+            <img class="off" src="img/cam/cam03.jpg" alt="흑백 CCTV 화면. 어두운 방 가운데 수조가 있다.">
+            <img class="on" src="img/cam/cam03_on.jpg" alt="" aria-hidden="true">
+            <canvas class="fishcam" width="80" height="34" aria-hidden="true"></canvas>
+            <div class="osd tl">CAM 01</div>
+            <div class="osd tr"><span class="rec">● REC</span></div>
+            <div class="osd bl" id="feedState">관람객 0</div>
+          </div>
+          <figcaption>수조캠, 눌러서 조명</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="box gacha" id="gacha" aria-label="로비 뽑기">
+      <h2 class="bh">로비 뽑기<small>1F 기념품점 옆</small></h2>
+      <div class="gbox">
+        <div class="machine">
+          <div class="globe" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="mbody">
+            <span class="price">수조 선물</span>
+            <div class="knob" id="knob" tabindex="0" role="button" aria-label="손잡이. 오른쪽으로 한 바퀴 돌리면 캡슐이 나옵니다."><b></b></div>
+            <span class="sticker">오른쪽으로 끝까지</span>
+            <div class="chute" id="chute"></div>
           </div>
         </div>
-      </section>
-    </div>
-
-    <aside class="side">
-      <section class="tank" id="tank" aria-label="수조 체험판">
-        <div class="wt">대형수조 체험판.exe<span>_ □ ×</span></div>
-        <div class="tank-in">
-          <canvas id="led" width="16" height="16" aria-label="16 곱하기 16 LED 수조. 아래쪽을 손가락으로 문지르면 물고기가 따라옵니다. 두 번 누르면 먹이가 떨어집니다."></canvas>
-          <div class="sensors" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-          <p class="hudN"><span class="o">주황 <b id="nO">12</b></span><span class="p">하양 <b id="nP">0</b></span></p>
+        <div class="gside">
+          <p class="gintro">손잡이를 돌리면 캡슐이 하나 나옵니다. 캡슐 속 선물은 대형 수조로 들어갑니다.</p>
+          <p class="left">남은 캡슐 <b id="gLeft">10</b><span>하루 10개</span></p>
+          <p class="gempty">오늘 준비한 캡슐이 모두 나갔습니다.</p>
+          <div class="gcard" id="gCard" hidden></div>
         </div>
-        <p class="tank-msg" id="tankMsg"></p>
-      </section>
+      </div>
+    </section>
 
-      <section class="floors" id="concept-images">
-        <h2 class="fav-h">층별 안내</h2>
-        <table><tbody>
-        <tr><th>1F</th><td><img src="img/cam/cam06.jpg" alt="" loading="lazy"></td><td><b>로비 뽑기</b><small>500원 넣고 돌리면 수조 선물이 쏙</small></td></tr>
-        <tr><th>1F</th><td><img src="img/cam/cam05.jpg" alt="" loading="lazy"></td><td><b>기념품점</b><small>물고기 인형, 야광 엽서 판매중</small></td></tr>
-        <tr><th>B1</th><td><img src="img/ai_porthole.jpg" alt="" loading="lazy"></td><td><b>해저 터널</b><small>열대어 아래를 걷는 18m 통로</small></td></tr>
-        <tr><th>B1</th><td><img src="img/ai_render.jpg" alt="" loading="lazy"></td><td><b>대형 수조</b><small>손을 대면 모여드는 주황 물고기 12마리</small></td></tr>
-        <tr><th>B1</th><td><img src="img/ai_workshop.jpg" alt="" loading="lazy"></td><td><b>수조 관리실</b><small>관계자 외 출입금지</small></td></tr>
-        <tr class="lostrow" id="lostRow" tabindex="0" role="button"><th>B2</th><td><img src="img/cam/cam01.jpg" alt="" loading="lazy"></td><td><b>미아 보호소</b><small id="lostNow">보호 중인 어린이 없음</small></td></tr>
-        </tbody></table>
-        <p class="area">해저마을 아쿠아리움<br><i>지하 2층부터 지상 1층까지</i></p>
-      </section>
+    <!-- the two that keep changing: the care programme and the walk through the building -->
+    <section class="box" id="care" aria-label="우리 물고기 돌보기">
+      <h2 class="bh">우리 물고기 돌보기<small>관내 방송 CH 03</small></h2>
+      <div class="tv">
+        <div class="tvscreen" id="ch3" aria-live="polite">
+          <div class="prog">
+            <p class="ptitle"><b>우리 물고기</b><b>돌보기</b></p>
+            <p class="pline" id="ch3t"></p>
+            <span class="pno" id="careNo">1</span>
+          </div>
+          <canvas class="snow" width="96" height="54" aria-hidden="true"></canvas>
+          <span class="nosig">CH 03</span>
+        </div>
+        <div class="tvbar"><span>다시 보기</span><div class="eps" id="eps"></div></div>
+      </div>
+      <p class="note">수조에 새 소식이 생기면 잠깐 방송됩니다.</p>
+    </section>
 
-      <a class="banner" href="#gacha" aria-label="500원으로 물고기 뽑자!"><b>500원으로 물고기 뽑자!</b><b>500원으로 물고기 뽑자!</b><small>광고</small></a>
-    </aside>
+    <section class="box" id="tour" aria-label="관내 둘러보기">
+      <h2 class="bh">관내 둘러보기<small>순환 카메라</small></h2>
+      <figure class="tourcam" id="tourCam">
+        <img id="tourImg" src="img/cam/cam02.jpg" alt="">
+        <div class="sign" id="tourSign"></div>
+        <div class="osd tl" id="tourPlace">CAM 04 정문</div>
+        <div class="osd tr clock"></div>
+        <span class="lowtag">높이 1m</span>
+      </figure>
+      <ul class="signs" id="signs" aria-label="지나온 안내판"></ul>
+    </section>
   </div>
 
-  <section class="staff" id="visit">
-    <div class="sbar"><span>관람 안내</span><span>문의 032-000-0327</span></div>
-    <div class="sgrid">
-      <div class="spanel">
-        <h2>관람 수칙</h2>
-        <ol class="manual-list" id="rules"></ol>
-      </div>
-      <div class="spanel">
-        <h2>분실물 보관함 <button type="button" id="claim">찾아가기</button></h2>
-        <ul class="shift" id="lostList"></ul>
+  <section class="box visit" id="visit">
+    <h2 class="bh">관람 안내<small>문의 032-000-0327</small></h2>
+    <div class="vgrid">
+      <table class="hrs">
+        <tr><th>관람 시간</th><td>10:00 ~ 21:00 (입장 마감 20:00)</td></tr>
+        <tr><th>휴관</th><td>연중무휴</td></tr>
+        <tr><th>먹이 주기</th><td>매일 11:00, 17:00 (하루 두 번)</td></tr>
+        <tr><th>미아 보호소</th><td>B2 안내 데스크 옆</td></tr>
+      </table>
+      <div>
+        <h3>관람 수칙</h3>
+        <ol class="rules" id="rules"></ol>
       </div>
     </div>
   </section>
 
-  <section class="gb" id="guestbook">
-    <h2 class="fav-h">방명록</h2>
+  <section class="box gb" id="guestbook">
+    <h2 class="bh">방명록</h2>
     <form id="gbForm" autocomplete="off">
       <label>이름 <input name="who" maxlength="12" required></label>
       <label>남길 말 <input name="msg" maxlength="120" required></label>
@@ -151,15 +153,10 @@
   </section>
 </div>
 
-<section class="care-wrap" id="care" aria-label="우리 물고기 돌보기">
-  <div class="care" id="careBox"></div>
-  <div class="eas-meta"><span id="careNo">1 / 1</span><span class="swipe">◀ 넘기기 ▶</span><span>우리 물고기 돌보기</span></div>
-</section>
-
 <section class="apply" id="closing">
   <div class="sched"><h2><span id="closeT">폐장</span></h2><p class="closeline" id="closeLine"></p></div>
   <div class="apply-row">
-    <div class="nosig-box"><b>실시간 수조 보기</b><span>노트북 화면에서 대형 수조와 로비 뽑기를 지금 보고 있습니다. QR을 찍으면 휴대폰에서도 볼 수 있어요.</span></div>
+    <div class="nosig-box"><b>실시간 수조 보기</b><span>노트북 화면에서 대형 수조와 로비 뽑기를 지금 보고 있습니다. QR을 찍으면 휴대폰에서도 볼 수 있습니다.</span></div>
     <a class="exit" href="../demo/"><span class="qr" id="qr" aria-label="실시간 수조 QR 코드"></span><span>수조캠 ▶</span></a>
   </div>
   <p class="stay" id="stayLine"></p>
@@ -254,7 +251,7 @@
         <table class="tab">
           <thead><tr><th>항목</th><th>조명</th><th>화면</th></tr></thead>
           <tr><th>색</th><td>주황 물고기와 푸른 물빛, 나중에 들어오는 하얀 물고기</td><td>흑백 CCTV에 돌아오는 색은 이 셋뿐. 강조색 <code>--c-accent</code>, <code>--c-accent-2</code>, <code>--c-pale</code></td></tr>
-          <tr><th>상태</th><td>손을 댐과 뗌, 뽑기 단계, 단계별 물고기 구성</td><td>CAM 01의 물고기와 모임, CAM 02의 전구 수, CH 03 안내 방송 문구</td></tr>
+          <tr><th>상태</th><td>손을 댐과 뗌, 뽑기 단계, 단계별 물고기 구성</td><td>오늘의 수조와 CAM 01의 물고기, 로비 뽑기의 남은 캡슐, 돌보기 방송 문구, 관내 둘러보기의 장소</td></tr>
           <tr><th>움직임</th><td>물고기가 손 위로 모였다 흩어짐, 먹이에 몰려듦, 위로 떠올라 꺼짐</td><td>같은 규칙의 물고기(조명 펌웨어 코드를 웹으로 옮김). 이 웹사이트의 수조 체험판도 같은 규칙</td></tr>
           <tr><th>형태 모티프</th><td>어항의 상자형 수조, 뽑기의 유리구와 캡슐</td><td>수조캠 속 수조와 뽑기 기계, 이 페이지의 뽑기 기계와 캡슐</td></tr>
           <tr><th>이름</th><td>어항, 뽑기</td><td>CAM 01 대형 수조, CAM 02 로비 뽑기</td></tr>
@@ -285,14 +282,14 @@
           <figure><div class="ph"><span class="k">AI 아이데이션</span><img src="img/ai_render.jpg" alt="AI로 만든 어항 조명 렌더" loading="lazy"></div><figcaption><span>어항 <span class="tbd">[AI 툴 이름]</span></span></figcaption></figure>
           <figure><div class="ph"><span class="k real">실물</span><img src="img/tmp_lamp_34.jpg" alt="실제 어항 조명" loading="lazy"></div><figcaption><span>어항 실물 <span class="tbd">[실물 사진으로 교체, 지금은 웹 렌더]</span></span></figcaption></figure>
         </div>
-        <p>층별 안내의 사진 6장(로비 뽑기, 기념품점, 해저 터널, 대형 수조, 수조 관리실, 미아 보호소)이 컨셉 이미지다. 그중 AI로 만든 이미지는 실물 사진이 생기면 바꾼다. 사진과 실물의 차이 <span class="tbd">[n]</span>%. 뽑기 <span class="tbd">[준비 중]</span>.</p>
+        <p>관내 둘러보기의 장소 사진(정문, 기념품점, 비상계단, B2 주차장, 직원 통로, 미아 보호소, 해저 터널)은 실시간 수조캠의 3D 장면을 캡처한 것이다. AI로 만든 이미지는 실물 사진이 생기면 바꾼다. 사진과 실물의 차이 <span class="tbd">[n]</span>%. 뽑기 <span class="tbd">[준비 중]</span>.</p>
       </div>
     </section>
 
     <section id="system">
       <div class="lab">디자인 시스템<b>토큰, 핵심 UI</b></div>
       <div>
-        <p>/info와 /demo가 같은 CCTV 토큰(검정 바탕, 주황과 파랑 조명색, 하얀 물고기색, REC 빨강)을 쓴다. /info는 2003년 홈페이지 사본이라서 안내 방송 크림색과 이 설명 칸의 게시판 회색을 더했다. 글꼴은 픽셀 한글 둘과 OSD 숫자 하나. <span class="tbd">[Figma 디자인 시스템 링크]</span></p>
+        <p>/info와 /demo가 같은 CCTV 토큰(검정 바탕, 주황과 파랑 조명색, 하얀 물고기색, REC 빨강)을 쓴다. /info는 2003년 홈페이지 사본이라서 돌보기 방송의 스튜디오 흰 벽과 주황 바닥(2000년대 초 어린이 교육 방송), 이 설명 칸의 게시판 회색을 더했다. 글꼴은 픽셀 한글 둘과 OSD 숫자 하나. <span class="tbd">[Figma 디자인 시스템 링크]</span></p>
         <div class="shots">
           <figure><img src="img/ui_demo.jpg" alt="실시간 수조캠 화면, CCTV 아홉 칸" loading="lazy"><figcaption>핵심 UI, 실시간 수조캠 (/demo)</figcaption></figure>
           <figure><img src="img/cam/cam03_on.jpg" alt="CAM 01 수조에 조명 색이 돌아온 화면" loading="lazy"><figcaption>조명을 만졌을 때, CAM 01</figcaption></figure>
@@ -344,6 +341,7 @@
           <tr><td>보기만 하는 사본 (v8)</td><td>만지면 반응하는 사본, 휴대폰 기준 (v9)</td><td>전시품처럼 보기만 하면 무섭지 않았다. 손가락으로 끌기, 흔들기, 진동, 이름을 기억하는 방명록을 넣었다.</td></tr>
           <tr><td>방송국 홈페이지 (v9)</td><td>지하 수족관 야간 경비원의 업무 화면 (v10)</td><td>사이트여야 하는 이유를 만들었다. 손가락으로 돌리는 뽑기 기계와 수조캠을 넣었다.</td></tr>
           <tr><td>경비원 설정 (v10)</td><td>폐장 후 아쿠아리움의 2003년 홈페이지 (v11)</td><td>세계관을 팀에서 하나로 정했다. 뽑기를 돌릴수록 수조 속 물고기가 바뀌고, 마지막에 화면 속 아이가 관람객이었음을 알게 되는 이야기. 웹사이트의 뽑기, 수조 체험판, 수조캠, 안내 방송이 실시간 수조캠과 같은 10단계를 따른다. 조명과 직접 이어지는 기능은 실시간 수조캠에만 두고, 이 페이지는 휴대폰에서 혼자 돌려 볼 수 있게 했다. 문구 일부는 Gemini가 쓰고 팀이 골랐다.</td></tr>
+          <tr><td>수조캠 9칸과 층별 안내 (v11)</td><td>평범한 아쿠아리움 홈페이지 (v12)</td><td>v10 경비원 화면의 뼈대가 남아 있었다. 보리 컨셉의 네 화면(수조, 뽑기, 돌보기 방송, 순환 카메라)을 홈페이지 코너 넷으로 옮기고, 아무것도 잘못되지 않은 평범한 안내 페이지로 만들었다.</td></tr>
           <tr><td><span class="tbd">[계획]</span></td><td><span class="tbd">[결과]</span></td><td><span class="tbd">[이유]</span></td></tr>
         </table>
       </div>
@@ -413,17 +411,6 @@
   feed.addEventListener('keyup', (e) => { if (e.key === ' ' || e.key === 'Enter') setLit(false); });
   feed.addEventListener('blur', () => setLit(false));
 
-  if (!calm) {
-    // an unlinked room loses its signal for a moment
-    const unlinked = $$('#wall .tile:not(.linked):not(.ch3)');
-    const cut = () => {
-      const t = unlinked[Math.floor(Math.random() * unlinked.length)];
-      t.classList.add('cut'); setTimeout(() => t.classList.remove('cut'), 900 + Math.random() * 1400);
-      setTimeout(cut, 6000 + Math.random() * 8000);
-    };
-    setTimeout(cut, 5000);
-  }
-
   // leaving the tab
   const title = document.title;
   document.addEventListener('visibilitychange', () => { document.title = document.hidden ? '아직 관람 중이십니다' : title; });
@@ -433,7 +420,7 @@
   const colors = [
     ['--c-bg', 'CCTV 바탕 (/demo 공유)'], ['--c-surface', 'CCTV 면'], ['--c-line', 'CCTV 구분선'], ['--c-ink', 'CCTV 글자'], ['--c-dim', 'CCTV 보조 글자'],
     ['--c-accent', '주 색, 주황 물고기'], ['--c-accent-2', '보조 색, 물빛'], ['--c-pale', '하얀 물고기'], ['--c-alert', 'REC'],
-    ['--c-care', '안내 방송 크림 (/info)'], ['--c-care-ink', '안내 방송 글자 (/info)'], ['--c-board', '설명 칸 회색 (/info)'], ['--c-board-head', '설명 칸 제목 (/info)']
+    ['--c-cyc', '돌보기 방송 스튜디오 흰 벽 (/info)'], ['--c-floor', '돌보기 방송 주황 바닥 (/info)'], ['--c-prog-ink', '돌보기 방송 글자 (/info)'], ['--c-board', '설명 칸 회색 (/info)'], ['--c-board-head', '설명 칸 제목 (/info)']
   ];
   $('#tok-color tbody').innerHTML = colors.map(([k, use]) => {
     const v = css.getPropertyValue(k).trim();

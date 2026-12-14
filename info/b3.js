@@ -1,4 +1,4 @@
-// /info v11: 폐장 후 아쿠아리움. The same night as the live tank cameras (/demo), on a phone, by finger.
+// /info v12: 폐장 후 아쿠아리움, as the aquarium's own ordinary homepage. The same night as the live tank cameras (/demo), on a phone, by finger.
 // Ten turns of the lobby 뽑기 move the night along (Bori's concept doc):
 //   turns 1-3  food. the orange fish rush to it and glow.
 //   turns 4-6  a pale fish joins. it does not follow your hand.
@@ -201,12 +201,12 @@ function camFish(now) {
   }
 }
 
-// only run while the tank or the cam wall is on screen, at ~30fps
+// only run while the tank or CAM 01 is on screen, at ~30fps
 let onScreen = true, last = performance.now();
 {
   const vis = new Set();
   const io = new IntersectionObserver((es) => { es.forEach((e) => (e.isIntersecting ? vis.add(e.target) : vis.delete(e.target))); onScreen = vis.size > 0; });
-  [$('#tank'), $('#wall')].forEach((el) => el && io.observe(el));
+  [$('#tank'), $('#cam01')].forEach((el) => el && io.observe(el));
 }
 function frame(now) {
   if (!onScreen || document.hidden || now - last < 32) { if (!onScreen || document.hidden) last = now; requestAnimationFrame(frame); return; }
@@ -254,49 +254,89 @@ ax.addEventListener('click', async () => {
   catch { ax.hidden = true; }
 });
 
-// ---------- CCTV wall ----------
-const wall = $('#wall'), camLog = $('#camLog');
-function markCam(i, quiet) {
-  const line = COPY.cam_events[i]; if (!line) return;
-  const m = line.match(/^CAM\s*(\d+)\s+([^:(]+?)\s*(\(높이 1m\))?:\s*(.*)$/);
-  const tile = m && $(`.tile[data-cam="${Number(m[1])}"]`, wall);
-  if (tile) {
-    let cap = $('.evt', tile); if (!cap) { cap = document.createElement('div'); cap.className = 'evt'; tile.appendChild(cap); }
-    cap.textContent = m[4]; tile.classList.add('changed');
-    tile.classList.toggle('low', !!m[3]);
-  }
-  const li = document.createElement('li'); li.textContent = line; if (m && m[3]) li.className = 'low'; camLog.prepend(li);
-  if (!quiet) buzz(15);
-}
-// CH 03 cuts in for a few seconds after something happens in the tank, then falls back to no signal
-const ch3 = $('.tile.ch3', wall), ch3t = $('#ch3t');
+// ---------- 우리 물고기 돌보기 (CH 03) ----------
+// a small TV. snow, until something happens in the tank; then the programme cuts in for a few seconds.
+const ch3 = $('#ch3'), ch3t = $('#ch3t'), careNo = $('#careNo'), eps = $('#eps');
 let ch3T;
-function cutIn(ms = 6500) {
-  ch3t.textContent = COPY.care[stage];
-  ch3.classList.add('on'); clearTimeout(ch3T); ch3T = setTimeout(() => ch3.classList.remove('on'), ms);
+function cutIn(k = stage, ms = 6500) {
+  ch3t.textContent = COPY.care[k]; careNo.textContent = String(k + 1);
+  ch3.classList.remove('on'); void ch3.offsetWidth; ch3.classList.add('on');
+  $$('button', eps).forEach((b, i) => b.classList.toggle('now', i === k));
+  clearTimeout(ch3T); ch3T = setTimeout(() => { ch3.classList.remove('on'); $$('button', eps).forEach((b) => b.classList.remove('now')); }, ms);
 }
-// tap a channel to look closer, tap again to put it back
-wall.addEventListener('click', (e) => {
-  const t = e.target.closest('.tile'); if (!t || t.classList.contains('big')) return;
-  if (t.classList.contains('ch3')) { cutIn(); return; }
-  const was = t.classList.contains('zoom');
-  $$('.tile.zoom', wall).forEach((x) => x.classList.remove('zoom'));
-  if (!was) { t.classList.add('zoom'); t.scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' }); }
-});
+// 다시 보기: one button per episode aired so far
+function careUpdate() {
+  eps.innerHTML = COPY.care.map((_, k) => `<button type="button" data-k="${k}"${k > stage ? ' disabled' : ''} aria-label="${k + 1}회 다시 보기">${k + 1}</button>`).join('');
+}
+eps.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b && !b.disabled) { buzz(10); cutIn(Number(b.dataset.k)); } });
+ch3.addEventListener('click', () => cutIn());
+careUpdate();
+// snow on the empty channel, only while you can see it
+{
+  const sc = $('.snow', ch3), sx = sc.getContext('2d'), si = sx.createImageData(sc.width, sc.height);
+  let seen = false, lastS = -1e9;
+  const snow = (now) => {
+    if (!seen) return;
+    if (now - lastS > 70 && !ch3.classList.contains('on')) {
+      lastS = now;
+      for (let i = 0; i < si.data.length; i += 4) { const v = Math.random() * 150 | 0; si.data[i] = si.data[i + 1] = si.data[i + 2] = v; si.data[i + 3] = 255; }
+      sx.putImageData(si, 0, 0);
+    }
+    if (!calm) requestAnimationFrame(snow);
+  };
+  seen = true; snow(0); seen = false;   // one frame of snow right away
+  new IntersectionObserver((es) => { const was = seen; seen = es[0].isIntersecting; if (seen && !was) requestAnimationFrame(snow); }).observe(ch3);
+}
+
+// ---------- 관내 둘러보기: the wandering camera ----------
+// one place at a time, every 6-10 s. the places it may visit open up with the night; now and then it drops to a
+// child's eye height (about 1 m), always a little closer to the tank. at the end it stays in front of the tank.
+const tourCam = $('#tourCam'), tourImg = $('#tourImg'), tourSign = $('#tourSign'), tourPlace = $('#tourPlace'), signsUl = $('#signs');
+const srcOf = (t) => (t.img.startsWith('cam') ? `img/cam/${t.img}.jpg` : `img/${t.img}.jpg`);
+let tourAt = -1, tourT;
+const placesNow = () => COPY.tour.filter((t) => t.stage <= stage && (stage === 4 ? t.tank : !t.tank));
+function showPlace(t) {
+  tourCam.classList.add('switch');
+  setTimeout(() => {
+    tourImg.src = srcOf(t); tourImg.alt = `${t.place} CCTV 화면`;
+    tourSign.textContent = t.sign; tourPlace.textContent = `${t.cam} ${t.place}`;
+    tourCam.classList.toggle('low', !!t.low);
+    tourCam.classList.toggle('tankview', !!t.tank);
+    tourCam.classList.remove('switch');
+  }, calm ? 0 : 160);
+}
+function nextPlace() {
+  const ps = placesNow();
+  // the newest places come up more often
+  const fresh = ps.filter((t) => t.stage === stage);
+  const pool = fresh.length && Math.random() < 0.6 ? fresh : ps;
+  let i = COPY.tour.indexOf(pool[Math.floor(Math.random() * pool.length)]);
+  if (i === tourAt && ps.length > 1) i = COPY.tour.indexOf(ps[(ps.indexOf(COPY.tour[i]) + 1) % ps.length]);
+  tourAt = i; showPlace(COPY.tour[i]);
+  clearTimeout(tourT); if (stage < 4) tourT = setTimeout(nextPlace, 6000 + Math.random() * 4000);
+}
+function signsUpdate() {
+  const seen = []; COPY.tour.forEach((t) => { if (t.stage <= stage && !seen.includes(t.sign)) seen.push(t.sign); });
+  signsUl.innerHTML = seen.map((s) => `<li>${esc(s)}</li>`).join('');
+}
+tourCam.addEventListener('click', () => { if (stage < 4) nextPlace(); });
+signsUpdate(); nextPlace();
 
 // the ending: at turn 10 the camera reaches the tank at child height. a small hand on the glass,
 // where your hand is.
-const big = $('.tile.big', wall), feedState = $('#feedState');
+const feedState = $('#feedState');
 function showHand(col) {
-  let h = $('.hand', big); if (!h) { h = document.createElement('i'); h.className = 'hand'; $('.screen', big).appendChild(h); }
-  h.style.left = `${30 + (col / 16) * 40}%`;
+  const left = `${50 + (col / 16) * 22}%`;   // on the tank's glass, in both pictures
+  [$('#feed'), tourCam].forEach((el) => {
+    let h = $('.hand', el); if (!h) { h = document.createElement('i'); h.className = 'hand'; el.appendChild(h); }
+    h.style.left = left;
+  });
   feedState.textContent = '관람객 1';
-  $('#lostNow').textContent = '보호 중인 어린이 없음, 관내에 관람객 1명';
 }
 function handOnGlass() {
   if (stage !== 4 || store.get('hand')) return;
   store.set('hand', String(Math.round(tx)));
-  showHand(tx); markCam(TURNS - 1); buzz([40, 80, 40]);
+  showHand(tx); buzz([40, 80, 40]);
 }
 
 // ---------- the lobby 뽑기 ----------
@@ -346,8 +386,8 @@ function openCap(i, cap) {
     if (i < 3) { [6, 8, 10].forEach((x, k) => setTimeout(() => dropFood(x + rnd(-1, 1)), k * 260)); }
     else if (i < TURNS - 1) { addFish('p', 'top'); if (i >= 6) setTimeout(() => restOne(false), 1200); }
     else { while (fish.filter((f) => f.kind === 'p').length < 12) addFish('p', 'top'); fish.forEach((f) => { if (f.kind === 'o' && !f.rest) f.rest = 0.001; }); }
-    if (i < TURNS - 1) markCam(i);
-    setMsg(); cutIn(); careUpdate(stage !== prev);
+    setMsg(); cutIn(); careUpdate(); hud(); setTimeout(hud, 1300);
+    if (stage !== prev) { signsUpdate(); nextPlace(); }
     ready = true;
   }, 450);
 }
@@ -361,46 +401,12 @@ function sprite(c, i) {
   x.fillStyle = '#000'; x.fillRect(3, 3, 1, 1);
 }
 
-// replay the cameras for turns already taken, and the hand if you already touched
-for (let i = 0; i < Math.min(pulls, TURNS - 1); i++) markCam(i, true);
-if (store.get('hand')) { markCam(TURNS - 1, true); showHand(Number(store.get('hand'))); }
-
-// ---------- 우리 물고기 돌보기: one card per stage reached ----------
-const careBox = $('#careBox'), careNo = $('#careNo');
-let ci = 0, careT, careOn = false;
-function careUpdate(isNew) {
-  careBox.innerHTML = COPY.care.slice(0, stage + 1).map((l, k) =>
-    `<div class="ccard${k === ci ? ' on' : ''}"><p class="hd">우리 물고기 돌보기 <span>${k + 1}</span></p><p>${esc(l)}</p>${isNew && k === stage ? '<span class="new">새 안내</span>' : ''}</div>`).join('');
-  if (isNew) show(stage); else show(Math.min(ci, stage));
-}
-function show(i) {
-  const cs = $$('.ccard', careBox); if (!cs.length) return;
-  ci = (i + cs.length) % cs.length;
-  cs.forEach((c, k) => c.classList.toggle('on', k === ci));
-  careNo.textContent = `${ci + 1} / ${cs.length}`;
-}
-const careNext = () => { show(ci + 1); careT = setTimeout(careNext, 4200); };
-new IntersectionObserver((es) => es.forEach((e) => {
-  if (e.isIntersecting && !careOn) { careOn = true; careT = setTimeout(careNext, 3000); }
-  else if (!e.isIntersecting && careOn) { careOn = false; clearTimeout(careT); }
-}), { threshold: 0.4 }).observe(careBox);
-{
-  let sx = null;
-  careBox.addEventListener('pointerdown', (e) => { sx = e.clientX; });
-  careBox.addEventListener('pointerup', (e) => {
-    if (sx == null) return; const dx = e.clientX - sx; sx = null;
-    clearTimeout(careT); show(ci + (Math.abs(dx) > 40 ? (dx < 0 ? 1 : -1) : 1)); careT = setTimeout(careNext, 6000);
-  });
-}
-careUpdate(false);
+if (store.get('hand')) showHand(Number(store.get('hand')));
 
 // ---------- words on the page ----------
 $('#ticker').textContent = [...COPY.ticker, ...COPY.ticker].join('  ─  ');
 $('#rules').innerHTML = COPY.rules.map((r) => `<li>${esc(r)}</li>`).join('');
-$('#lostList').innerHTML = COPY.lost.map((l) => `<li><span>${esc(l.date)}</span><b>${esc(l.place)}</b>${esc(l.item)}</li>`).join('');
-$('#claim').addEventListener('click', () => { buzz(15); dialog(T, esc(COPY.lost_claim)); });
 $('#hours').addEventListener('click', () => dialog(T, esc(COPY.dialogs.closed)));
-$('#lostRow').addEventListener('click', () => { $('#lostRow').classList.add('lit'); buzz(15); });
 $('#closeT').textContent = COPY.closing.title;
 $('#closeLine').textContent = COPY.closing.line;
 

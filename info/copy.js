@@ -1,7 +1,8 @@
-// Words for /info v11 (폐장 후 아쿠아리움).
+// Words for /info v12 (폐장 후 아쿠아리움).
 // "care" lines are Bori's, copied from the team concept doc (폐장 후 아쿠아리움 컨셉, CH 03 안내 방송).
 // Everything else was written by Gemini (gemini-4-neon-high via agy) from Claude's brief, then checked by Claude:
-// camera numbers matched to the page's CCTV wall, one typo fixed. Edit the words here; b3.js reads this file.
+// one typo fixed. "tour" (the wandering camera's places and signs) was written by Claude from Bori's stage table:
+// ordinary aquarium signage, nothing odd on its own. Edit the words here; b3.js reads this file.
 export const COPY = {
   "ticker": [
     "해저마을 봄맞이 개편! 대형 수조 새 단장 완료^^",
@@ -59,18 +60,6 @@ export const COPY = {
     "위에 떠 있는 주황 물고기는 쉬고 있어요. 조용히 두어 주세요.",
     "이제 하얀 물고기들이 손을 알아보네요^^ 새로 맞이한 열두 마리예요!"
   ],
-  "cam_events": [
-    "CAM 04 정문: 셔터 내려감, 로비 비상등만 켜져 있음",
-    "CAM 07 B2 주차장: 주차된 차량 없음, 안내판 불빛 점등",
-    "CAM 05 기념품점: 진열대 정리 완료, 뽑기 기계 앞 조명 켜짐",
-    "CAM 09 미아 보호소 (높이 1m): 빈 의자 두 개, 크레파스 한 자루",
-    "CAM 06 비상계단: 2층 출입문 닫혀 있음, 복도 끝 불빛 보임",
-    "CAM 08 직원 통로 (높이 1m): 먹이 통 세 개, 물기 마른 바닥",
-    "CAM 05 기념품점 (높이 1m): 뽑기 기계 앞 바닥에 빈 캡슐 뚜껑",
-    "CAM 10 해저 터널: 통로 끝 수조 쪽에서 잔잔한 물빛이 새어 나옴",
-    "CAM 10 해저 터널 (높이 1m): 통로 끝 대형 수조 입구 바로 앞",
-    "CAM 01 대형 수조 (높이 1m): 유리 아래에 작은 손 하나가 닿아 있음"
-  ],
   "rules": [
     "관람 중에는 사진 플래시를 꺼 주세요. 물고기들이 놀랄 수 있어요.",
     "수조 유리를 세게 두드리지 마시고 손바닥만 살며시 대어 주세요.",
@@ -81,44 +70,6 @@ export const COPY = {
     "폐장 후에는 관내에 머무르지 마세요. 물고기들도 불을 끄고 쉬어야 해요.",
     "분실물은 1층 안내 데스크 옆 보관함에서 확인하실 수 있습니다."
   ],
-  "lost": [
-    {
-      "date": "2003.03.08",
-      "item": "파란색 아동용 접이식 우산",
-      "place": "정문 우산꽂이"
-    },
-    {
-      "date": "2003.03.11",
-      "item": "코닥 일회용 필름 카메라",
-      "place": "해저 터널 벤치"
-    },
-    {
-      "date": "2003.03.14",
-      "item": "어린이용 겨자색 줄무늬 장갑 한 짝",
-      "place": "대형 수조 앞"
-    },
-    {
-      "date": "2003.03.17",
-      "item": "돌고래 열쇠고리가 달린 동전지갑",
-      "place": "기념품점 계산대"
-    },
-    {
-      "date": "2003.03.21",
-      "item": "노란색 곰돌이 보온 물통",
-      "place": "미아 보호소"
-    },
-    {
-      "date": "2003.03.25",
-      "item": "검정 뿔테 안경 (천 케이스 포함)",
-      "place": "B2 주차장 엘리베이터"
-    },
-    {
-      "date": "오늘",
-      "item": "날짜 칸이 비어 있는 어린이 입장권",
-      "place": "로비 뽑기 기계 앞"
-    }
-  ],
-  "lost_claim": "소중한 물건 잘 보관하고 있어요^^ 폐장 후에는 안내 데스크 앞 바구니에 꺼내 두니 돌아가실 때 챙겨 가세요!",
   "guestbook_seed": [
     {
       "who": "민지맘",
@@ -151,6 +102,18 @@ export const COPY = {
     "line": "열두 마리 모두 새 자리에 익숙해졌으니 내일도 같은 자리에서 기다릴게요^^",
     "stay": "오늘 해저마을에 {t} 동안 머물러 주셨어요. 다음에도 꼭 다시 놀러 오세요!"
   },
+  "tour": [
+    { "stage": 0, "cam": "CAM 04", "place": "정문", "img": "cam02", "sign": "오늘 관람이 끝났습니다" },
+    { "stage": 0, "cam": "CAM 07", "place": "직원 통로", "img": "cam09", "sign": "관계자 외 출입금지" },
+    { "stage": 1, "cam": "CAM 05", "place": "기념품점", "img": "cam05", "sign": "계산은 정문 옆 카운터에서" },
+    { "stage": 1, "cam": "CAM 12", "place": "해저 터널", "img": "ai_porthole", "sign": "유리에 기대지 마세요", "low": true },
+    { "stage": 2, "cam": "CAM 09", "place": "비상계단", "img": "cam07", "sign": "비상구 →" },
+    { "stage": 2, "cam": "CAM 11", "place": "B2 주차장", "img": "cam08", "sign": "먹이를 주지 마십시오" },
+    { "stage": 3, "cam": "CAM 14", "place": "수조 관리실", "img": "cam09", "sign": "수조 관리실 문을 닫아 주세요" },
+    { "stage": 3, "cam": "CAM 16", "place": "미아 보호소", "img": "cam01", "sign": "보호자를 찾는 어린이는 이곳에서 기다립니다" },
+    { "stage": 3, "cam": "CAM 12", "place": "해저 터널", "img": "cam04", "sign": "대형 수조 →", "low": true },
+    { "stage": 4, "cam": "CAM 01", "place": "대형 수조", "img": "cam03", "sign": "손바닥만 살며시 대어 주세요", "low": true, "tank": true }
+  ],
   "care": [
     "오늘도 와 주셔서 감사합니다.",
     "물고기는 하루에 두 번 먹습니다.",
