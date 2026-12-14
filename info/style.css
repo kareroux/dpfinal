@@ -1415,3 +1415,10 @@ footer.archive { border-bottom: 0; border-top: 1px solid #bbb; margin-top: 24px;
 @media (max-width: 640px) { .hours { justify-items: center; } }
 .hours .lan { color: #ffe08a; }
 .hours .lan[hidden] { display: none; }
+
+/* 16p: 예약하기 sits to the right of the hours, so the box stays short */
+.hours { grid-template-columns: auto auto; column-gap: 12px; row-gap: 1px; align-items: center; padding: 4px 10px; }
+.hours > b, .hours > .hrow { grid-column: 1; }
+.hours .rsv { grid-column: 2; grid-row: 1 / span 4; margin-top: 0; align-self: center; }
+@media (max-width: 640px) { .hours { justify-items: end; } }
+@media (max-width: 640px) { .hours .rsv { grid-row: 1 / span 3; } .hours .lan { grid-column: 1 / span 2; justify-self: center; } }
