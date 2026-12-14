@@ -1,7 +1,7 @@
 // /info v15: information-first 해저마을 homepage. The play (lobby gacha, big tank, CCTV, closing story) lives in /demo.
 // What stays here is the period detail of a 2003 homepage: ticker, visitor counter, rules and signs, the guestbook
 // that remembers you, a closed-hours dialog and a "time you stayed" line. Words live in copy.js.
-import { COPY } from './copy.js?v=15';   // versioned so a phone never mixes an old copy.js with this file
+import { COPY } from './copy.js?v=15b';   // versioned so a phone never mixes an old copy.js with this file
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -87,4 +87,21 @@ const viewers = $('#viewers');
 if (!calm) {
   const visit = () => { viewers.textContent = '2'; viewers.classList.add('more'); setTimeout(() => { viewers.textContent = '1'; viewers.classList.remove('more'); }, 7000); };
   setTimeout(visit, 40000); setInterval(visit, 170000);
+}
+
+// ---------- v15b: hero tape clock, visitor count feed, effect overlay switch ----------
+{
+  const tape = $('#tapeTime'), hv = $('#hv'), fx = $('#vfx'), rec = $('#record');
+  // the tape starts at 21:41:07 and counts on
+  const base = Date.UTC(2003, 2, 27, 21, 41, 7), born = Date.now();
+  const tick = () => {
+    const d = new Date(base + Date.now() - born);
+    tape.textContent = `2003.03.27 ${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}:${pad(d.getUTCSeconds())}`;
+  };
+  tick(); setInterval(tick, 1000);
+  // the header counter feeds the hero line
+  new MutationObserver(() => { hv.textContent = viewers.textContent; }).observe(viewers, { childList: true, characterData: true, subtree: true });
+  // the record below the break stays clean: hide the tape texture once it is on screen
+  const sync = () => { fx.hidden = rec.getBoundingClientRect().top < innerHeight * 0.5; };
+  addEventListener('scroll', sync, { passive: true }); addEventListener('resize', sync); sync();
 }

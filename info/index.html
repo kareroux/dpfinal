@@ -9,9 +9,34 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=VT323&display=swap">
-<link rel="stylesheet" href="style.css?v=15">
+<link rel="stylesheet" href="style.css?v=15b">
 </head>
 <body>
+
+<!-- v15b hero: the homepage as a tape of the closing time (decor only, no interaction besides the scroll cue) -->
+<section class="hero" id="hero" aria-label="첫 화면">
+  <div class="h-water" aria-hidden="true">
+    <svg class="hf hf1" viewBox="0 0 14 7" width="42" height="21"><g fill="#ff9a4a"><rect x="2" y="1" width="9" height="5"/><rect x="0" y="2" width="2" height="3"/><rect x="11" y="2" width="3" height="3"/></g><rect x="9" y="2" width="1" height="1" fill="#10162a"/></svg>
+    <svg class="hf hf2" viewBox="0 0 14 7" width="30" height="15"><g fill="#ffb347"><rect x="2" y="1" width="9" height="5"/><rect x="0" y="2" width="2" height="3"/><rect x="11" y="2" width="3" height="3"/></g><rect x="9" y="2" width="1" height="1" fill="#10162a"/></svg>
+    <svg class="hf hf3" viewBox="0 0 14 7" width="36" height="18"><g fill="#ff9a4a"><rect x="2" y="1" width="9" height="5"/><rect x="0" y="2" width="2" height="3"/><rect x="11" y="2" width="3" height="3"/></g><rect x="9" y="2" width="1" height="1" fill="#10162a"/></svg>
+    <svg class="hf hf4" viewBox="0 0 14 7" width="26" height="13"><g fill="#d6e4ff"><rect x="2" y="1" width="9" height="5"/><rect x="0" y="2" width="2" height="3"/><rect x="11" y="2" width="3" height="3"/></g><rect x="9" y="2" width="1" height="1" fill="#10162a"/></svg>
+    <span class="h-glass"></span>
+  </div>
+  <p class="osd o-tl"><span class="rec"><i></i>REC</span> CAM 01</p>
+  <p class="osd o-tr">SP 0:00:00</p>
+  <p class="osd o-bl">PLAY &#9654;</p>
+  <p class="osd o-br" id="tapeTime">2003.03.27 21:41:07</p>
+  <div class="h-main">
+    <p class="h-welcome">해저마을 아쿠아리움 홈페이지</p>
+    <h1 class="h-title" data-t="해저마을 아쿠아리움">해저마을 아쿠아리움</h1>
+    <p class="h-closed">오늘 관람이 끝났습니다</p>
+    <p class="h-hrs">관람 10:00 ~ 21:00</p>
+    <p class="h-wrong">아직 관람 중인 분이 계십니다. 천천히 둘러보셔도 괜찮아요^^</p>
+    <p class="h-count">관람객 12명 · 퇴장 0명 · 지금 이 화면을 보는 분 <b id="hv">1</b>명</p>
+  </div>
+  <a class="h-cue" href="#top"><span>&#9660; 관람 안내</span></a>
+</section>
+<div class="vfx" id="vfx" aria-hidden="true"><i class="v-noise"></i><i class="v-band"></i><i class="v-vig"></i><i class="v-scan"></i></div>
 
 <!-- archive bar: what you are looking at is a cached copy -->
 <header class="archive">
@@ -67,7 +92,7 @@
   <section class="box visit" id="visit">
     <h2 class="bh">관람 안내<small>문의 032-000-0327</small></h2>
     <div class="vgrid">
-      <table class="hrs">
+      <div><table class="hrs">
         <tr><th>관람 시간</th><td>10:00 ~ 21:00 (입장 마감 20:00)</td></tr>
         <tr><th>휴관</th><td>연중무휴</td></tr>
         <tr><th>먹이 주기</th><td>매일 11:00, 17:00 (하루 두 번)</td></tr>
@@ -76,11 +101,13 @@
         <tr><th>로비 뽑기</th><td>1F 기념품점 옆, 한 분당 하루 열 번까지</td></tr>
         <tr><th>체험 장소</th><td>전시장 컴퓨터 앞 (<a href="../demo/">/demo</a>)</td></tr>
       </table>
+      <p class="counter12">오늘 관람객 12명 · 퇴장 0명</p></div>
       <div>
         <h3>관람 수칙</h3>
         <ol class="rules" id="rules"></ol>
         <h3>관내 안내판</h3>
         <ul class="signs" id="signs" aria-label="관내 안내판"></ul>
+        <p class="calmsign">이 안내판은 오늘도 제자리에 있습니다. 걱정하지 마세요.</p>
       </div>
     </div>
   </section>
@@ -294,6 +321,7 @@
           <tr><td>수조캠 9칸과 층별 안내 (v11)</td><td>평범한 아쿠아리움 홈페이지 (v12)</td><td>v10 경비원 화면의 뼈대가 남아 있었다. 보리 컨셉의 네 화면(수조, 뽑기, 돌보기 방송, 순환 카메라)을 홈페이지 코너 넷으로 옮기고, 아무것도 잘못되지 않은 평범한 안내 페이지로 만들었다.</td></tr>
           <tr><td>네 코너가 나란히 (v12)</td><td>수조와 뽑기만 고정, 방송과 순환 카메라는 팝업 창 (v13)</td><td>네 칸이 같은 무게로 놓여서 무엇을 만져야 하는지 흐렸다. 손으로 만지는 둘(수조, 뽑기)만 페이지에 두고, 저절로 바뀌는 둘(방송, 카메라)은 2003년식 팝업 창으로 스스로 열리고 닫히게 했다. 창은 제목줄을 끌어 옮긴다.</td></tr>
           <tr><td>수조와 뽑기를 이 페이지에서 직접 체험 (v13)</td><td>정보 중심으로 개편, 뽑기와 수조 체험은 /demo로 이동 (v15)</td><td>이야기와 놀이는 두 조명과 이어진 전시장 컴퓨터(/demo)가 맡는 것으로 팀이 역할을 나눴다. /info는 해저마을 홈페이지의 모습은 그대로 두고, 프로젝트를 소개하는 정보를 숨기지 않고 페이지 아래쪽에 두었다.</td></tr>
+          <tr><td>정보 중심으로 개편, 뽑기와 수조 체험은 /demo로 이동 (v15)</td><td>첫 화면(테이프 재생 화면) 추가, 녹화 화면 질감, 컴퓨터에서 글자 크기와 대비 키움 (v15b)</td><td>정보 페이지인데 처음에 보이는 것이 없었고, 컴퓨터에서는 작은 글씨가 읽기 힘들었다. 폐장 시간의 녹화 화면을 첫 화면으로 두고 아래 홈페이지에는 옅은 줄무늬와 잡음만 얹었다. 만든 기록은 깨끗하게 둔다.</td></tr>
           <tr><td><span class="tbd">[계획]</span></td><td><span class="tbd">[결과]</span></td><td><span class="tbd">[이유]</span></td></tr>
         </table>
       </div>
@@ -396,7 +424,7 @@
 
 })();
 </script>
-<script type="module" src="b3.js?v=15"></script>
+<script type="module" src="b3.js?v=15b"></script>
 <script src="v/switch.js"></script>
 </body>
 </html>
