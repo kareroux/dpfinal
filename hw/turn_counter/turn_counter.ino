@@ -8,6 +8,7 @@
 //
 // Serial 115200, one line each:
 //   TURN n          the handle passed; n counts from 1 since power-up (the web counts its own turns)
+//   CAPSULE k       every TURNS_PER_CAPSULE turns, one capsule (matches the lamp's flash in garapon_r8)
 //   STAT ir=0/1 cm=x.x turns=n    about 4 times a second, for setting up
 // Commands (single characters): Z = set the count back to 0, P = print a STAT line now.
 
@@ -18,6 +19,7 @@ const uint8_t PIN_ECHO = 8;
 const float NEAR_CM = 12.0;          // the handle is "in front" when closer than this
 const float FAR_CM = 16.0;           // and has left when farther than this (gap stops chatter)
 const unsigned long MIN_GAP_MS = 350; // a real turn takes longer than this; anything faster is a bounce
+const uint8_t TURNS_PER_CAPSULE = 3;  // keep equal to TURNS_PER_CAPSULE in garapon_r8
 
 unsigned long turns = 0;
 unsigned long lastTurnMs = 0;
@@ -63,6 +65,7 @@ void loop() {
   if (near && !anyNear && millis() - lastTurnMs > MIN_GAP_MS) {   // the handle just arrived
     turns++; lastTurnMs = millis();
     Serial.print(F("TURN ")); Serial.println(turns);
+    if (turns % TURNS_PER_CAPSULE == 0) { Serial.print(F("CAPSULE ")); Serial.println(turns / TURNS_PER_CAPSULE); }
   }
   anyNear = near;
 
