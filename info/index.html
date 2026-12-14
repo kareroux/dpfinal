@@ -9,22 +9,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=VT323&display=swap">
-<link rel="stylesheet" href="style.css?v=16k">
+<link rel="stylesheet" href="style.css?v=16l">
 </head>
 <body>
 
-<!-- archive bar: what you are looking at is a cached copy -->
-<header class="archive">
-  <div class="in">
-    <a class="alogo" href="./" title="다시보기 웹보관소"><b>다시<i>보기</i>»</b><small>웹 보관소</small></a>
-    <div class="years" id="years" aria-label="저장된 날짜"></div>
-    <div class="ameta">
-      <div class="row"><span class="docno" id="docno">AQ-03-0327</span><span class="viewers" title="접속"><i></i><b id="viewers">1</b></span><a class="qmark" href="#about" title="이 홈페이지를 만든 기록" aria-label="이 홈페이지를 만든 기록으로">?</a></div>
-      <span id="capLabel">2003년 3월 27일 21:41 저장, 사본 4개</span>
-    </div>
-  </div>
-  <p class="aerr" id="aerr"></p>
-</header>
+
 <button type="button" class="axbar" id="axbar">이 사이트는 다음 ActiveX 컨트롤을 설치하려고 합니다: <b>'수조 흔들림 감지'</b> (해저마을 아쿠아리움). 설치하려면 여기를 누르십시오...</button>
 
 <main id="top">
@@ -354,7 +343,7 @@
           <tr><td>2인용 사운드 협동 게임 (데시벨 레이더)</td><td>조명 두 점과 CCTV 화면</td><td><span class="tbd">[이유]</span></td></tr>
           <tr><td>조명 쇼케이스 소개 페이지</td><td>수상한 단체의 분양 안내문, 설명은 이 칸으로</td><td>12/11 교수님 면담: 설명이 앞에 나오면 신비감이 깨진다. 잘 작동하는 조명이 있으니 설명 없이도 사람들이 스스로 찾는다.</td></tr>
           <tr><td>정보가 꽉 찬 안내문 (명조체, 표와 섹션 제목)</td><td>한 화면에 한 문장, 방송 화면, 픽셀 한글</td><td>정돈되고 친절한 화면은 무섭지 않았다. 한국 레퍼런스 33점을 모아 화면 문법을 가져왔다.</td></tr>
-          <tr><td>한 화면 한 문장 (v6)</td><td>오래전에 저장된 홈페이지 사본 (v8)</td><td>빈 화면만 이어지니 슬라이드쇼 같았다. 웹 보관소 사본, 연도별 캐시 같은 웹의 틀을 살렸다. 지난 버전은 왼쪽 아래 설정 버튼에서 모두 볼 수 있다.</td></tr>
+          <tr><td>한 화면 한 문장 (v6)</td><td>오래전에 저장된 홈페이지 사본 (v8)</td><td>빈 화면만 이어지니 슬라이드쇼 같았다. 연도별 캐시 사본 같은 웹의 틀을 살렸다. 지난 버전은 왼쪽 아래 설정 버튼에서 모두 볼 수 있다.</td></tr>
           <tr><td>보기만 하는 사본 (v8)</td><td>만지면 반응하는 사본, 휴대폰 기준 (v9)</td><td>전시품처럼 보기만 하면 무섭지 않았다. 손가락으로 끌기, 흔들기, 진동, 이름을 기억하는 방명록을 넣었다.</td></tr>
           <tr><td>방송국 홈페이지 (v9)</td><td>지하 수족관 야간 경비원의 업무 화면 (v10)</td><td>사이트여야 하는 이유를 만들었다. 손가락으로 돌리는 뽑기 기계와 수조캠을 넣었다.</td></tr>
           <tr><td>경비원 설정 (v10)</td><td>폐장 후 아쿠아리움의 2003년 홈페이지 (v11)</td><td>세계관을 팀에서 하나로 정했다. 뽑기를 돌릴수록 수조 속 물고기가 바뀌고, 마지막에 화면 속 아이가 관람객이었음을 알게 되는 이야기. 웹사이트의 뽑기, 수조 체험판, 수조캠, 안내 방송이 실시간 수조캠과 같은 10단계를 따른다. 조명과 직접 이어지는 기능은 실시간 수조캠에만 두고, 이 페이지는 휴대폰에서 혼자 돌려 볼 수 있게 했다. 문구 일부는 Gemini가 쓰고 팀이 골랐다.</td></tr>
@@ -416,6 +405,20 @@
 
 
 </main>
+
+<!-- archive bar: kept as a decoration at the bottom, nothing in it can be clicked -->
+<footer class="archive" aria-hidden="true" inert>
+  <div class="in">
+    <span class="alogo"><b>다시<i>보기</i>»</b></span>
+    <div class="years" id="years" aria-label="저장된 날짜"></div>
+    <div class="ameta">
+      <div class="row"><span class="docno" id="docno">AQ-03-0327</span><span class="viewers" title="접속"><i></i><b id="viewers">1</b></span><span class="qmark">?</span></div>
+      <span id="capLabel">2003년 3월 27일 21:41 저장, 사본 4개</span>
+    </div>
+  </div>
+  <p class="aerr" id="aerr"></p>
+</footer>
+
 
 <footer class="foot">
   <p>(주)해저마을 아쿠아리움, 이 문서는 2003. 3. 27. 이후 갱신되지 않았습니다. 마지막 열람 <span id="lastSeen"></span></p>
@@ -496,15 +499,10 @@
     const s = document.createElement('span'); s.dataset.y = String(y).slice(2);
     const c = CAPS[y];
     if (c) {
-      const a = document.createElement('a');
-      a.href = y === 2003 ? './' : `./?cap=${y}`; a.title = c.label; a.setAttribute('aria-label', c.label);
+      const a = document.createElement('i');
       a.style.left = `${c.mark * 100}%`; a.style.height = `${c.h * 1.6}px`;
       if (String(y) === curCap) a.classList.add('here');
       s.appendChild(a);
-    }
-    if (y === 2026) {   // the live one is not a cache: it is the tank cameras
-      const a = document.createElement('a'); a.href = '../demo/'; a.title = '지금, 실시간 수조캠'; a.setAttribute('aria-label', '지금, 실시간 수조캠');
-      a.style.left = '40%'; a.style.height = '30px'; a.style.background = '#c8102e'; s.appendChild(a);
     }
     if (y >= 2015 && y <= 2016) s.classList.add('smear');
     yrs.appendChild(s);
