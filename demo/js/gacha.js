@@ -162,12 +162,12 @@ export function createGacha(ctx) {
   conf.visible = false; s.add(conf);
 
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), one = new THREE.Vector3(1, 1, 1), v3 = new THREE.Vector3(), cc = new THREE.Color();
-  let prevLevel = 0, motion = 0, jt = -1, fired = false, swirl = 0, fade = 0;
+  let prevLevel = 0, motion = 0, jt = -1, fired = false, swirl = 0, fade = 0, rearmed = false;
 
   const EXIT = new THREE.Vector3(0, 0.17, 0.4), REST_Z = 0.85;
 
   function startJackpot() {
-    jt = 0; fired = true; fade = 1;
+    jt = 0; fired = true; fade = 1; rearmed = false;
     const c = PALETTE[Math.floor(Math.random() * PALETTE.length)];
     topHalf.material.color.set(c);
     topHalf.position.set(0, 0, 0); topHalf.rotation.set(0, 0, 0);
@@ -270,7 +270,12 @@ export function createGacha(ctx) {
           orbLight.intensity = 3 * e;
           orbHalo.material.opacity = 0.85 * e;
         }
-        if (jt > 7) jt = 7.0001;
+        if (jt > 7) {
+          jt = 7.0001;
+          // turned by direction (arrow keys or T lines), not by an absolute G level:
+          // drop the level back to 0 once the capsule is out, so the next turn can fire again
+          if (!rearmed && inp.serialLevel === null) { rearmed = true; inp.setLevel(0); }
+        }
       }
       if (!fired && fade > 0) {
         fade = Math.max(0, fade - dt * 0.8);

@@ -4,7 +4,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { makePost } from './fx.js?v=22';
 import * as rooms from './rooms.js?v=3';
 import { createAquarium } from './aquarium.js?v=30';
-import { createGacha } from './gacha.js?v=3';
+import { createGacha } from './gacha.js?v=4';
 import { Input } from './input.js?v=3';
 
 RectAreaLightUniformsLib.init();
