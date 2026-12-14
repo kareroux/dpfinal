@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=VT323&display=swap">
-<link rel="stylesheet" href="style.css?v=16n">
+<link rel="stylesheet" href="style.css?v=16o">
 </head>
 <body>
 
@@ -36,9 +36,10 @@
         <rect class="b" x="21" y="6" width="1" height="1"/><rect class="b" x="20" y="3" width="2" height="2"/><rect class="b" x="22" y="0" width="1" height="1"/>
       </svg><b>랜<em>선</em></b><span>아쿠아리움</span></h1>
       <div class="login hours" id="hours">
-        <b id="openNow">지금 관람 가능합니다</b>
+        <b id="openNow">지금 현장 관람 가능합니다</b>
         <span class="hrow">평일(월~금) 10:00 ~ 21:00</span>
         <span class="hrow">주말, 공휴일 09:00 ~ 22:00</span>
+        <span class="hrow lan" id="lanLine">관람시간 후에도 랜선 관람은 언제든 가능해요!</span>
         <button type="button" class="rsv">지금 예약하기 ▶</button>
       </div>
     </div>
@@ -467,7 +468,7 @@
   // open or closed, by the visitor's own clock; 예약하기 is only for show
   const openTick = () => { const d = new Date(), wk = d.getDay() % 6 === 0, h = d.getHours() + d.getMinutes() / 60;
     const open = wk ? (h >= 9 && h < 22) : (h >= 10 && h < 21);
-    $('#openNow').textContent = open ? '지금 관람 가능합니다' : '오늘 관람이 끝났습니다'; };
+    $('#openNow').textContent = open ? '지금 현장 관람 가능합니다' : '현장 관람 시간이 아닙니다'; $('#lanLine').hidden = open; };
   openTick(); setInterval(openTick, 30000);
   $('#lastSeen').textContent = stamp(new Date()).slice(0, 16);
 

@@ -1413,3 +1413,5 @@ footer.archive { border-bottom: 0; border-top: 1px solid #bbb; margin-top: 24px;
 .hours .rsv { all: unset; margin-top: 4px; padding: 2px 10px; font: 700 11px/1.6 var(--f-gulim); color: #000; background: var(--c-board); border: 2px solid; border-color: #fff #404040 #404040 #fff; cursor: pointer; }
 .hours .rsv:active { border-color: #404040 #fff #fff #404040; }
 @media (max-width: 640px) { .hours { justify-items: center; } }
+.hours .lan { color: #ffe08a; }
+.hours .lan[hidden] { display: none; }
