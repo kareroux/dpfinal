@@ -940,7 +940,7 @@ button.login:focus-visible { outline: 2px dashed #f0c020; }
 .cam-stage .osd { font-size: 16px; }
 .cam-stage .osd.br { bottom: 8px; right: 12px; font-size: 14px; color: rgba(233, 236, 243, .74); }
 /* align orange LED fish pixels strictly inside the dark tank glass in cam03.jpg */
-.cam-stage .fishcam { left: 14%; top: 16%; width: 66%; height: 40%; z-index: 2; }
+.cam-stage .fishcam { display: none; }
 .cam-cap {
   display: flex;
   justify-content: space-between;
