@@ -1375,3 +1375,6 @@ button.login:focus-visible { outline: 2px dashed #f0c020; }
 }
 .cam-stage .notice-strip { margin-top: 6px; }
 .cam-stage .notice-strip p { white-space: normal; overflow: visible; text-overflow: clip; }
+
+/* v16h: fewer rules; the one that matters tonight stands out */
+#rules li:last-child { color: #ffe08a; }
