@@ -1,14 +1,17 @@
 /*
   GARAPON R8 = R7 + capsule flash every 3 turns + battery saving.
 
-  POWER BUDGET (6 AA, lamp runs ~3 h on R7):
+  POWER BUDGET (6 AA, lamp ran ~3 h on R7 with the UNO fed through VIN):
+  - Feed the UNO from the UBEC 5 V into the 5V pin, not VIN: through VIN the
+    on-board regulator drops out near 7 V (about 1.15 V per cell), so the
+    board resets while most of the battery is still left.
   - The UNO board itself (regulator, USB chip, power LED) draws roughly
     40-50 mA that code cannot remove. The MCU savings below are small.
   - The two white LED strips draw most of the current, so the biggest gains
-    are the output cap (MAX_OUTPUT_PCT) and the idle dim / deep idle.
+    are the idle dim / deep idle.
 
   CHANGED FROM R7:
-  - Output cap: 100% brightness now maps to MAX_OUTPUT_PCT (70%) PWM duty.
+  - Output cap: MAX_OUTPUT_PCT (kept at 100%, so full brightness is as in R7).
   - Capsule flash: every TURNS_PER_CAPSULE full turns (either direction) the
     lamp flashes to 100% for ~120 ms, eases back over ~400 ms, prints CAPSULE n.
     The flash never changes the stored brightness level.
@@ -56,7 +59,7 @@
 
 // ---- R8 tunables (all in one place) ----
 const float    TURNS_PER_CAPSULE = 3.0f;      // full turns (360 deg each, either direction) per flash
-const float    MAX_OUTPUT_PCT    = 70.0f;     // % PWM duty at 100% brightness; LED strips draw most of the current
+const float    MAX_OUTPUT_PCT    = 100.0f;    // % PWM duty at 100% brightness (full, as in R7; lower it to save battery)
 const uint32_t IDLE_DIM_MS       = 120000UL;  // ms inside the gyro deadband before dimming
 const float    IDLE_LEVEL_PCT    = 35.0f;     // % of the current output while idle-dimmed
 const uint32_t DEEP_IDLE_MS      = 900000UL;  // ms without rotation before the LED goes fully off (> IDLE_DIM_MS)
