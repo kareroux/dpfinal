@@ -565,7 +565,7 @@ body::after { content: ''; position: fixed; inset: 0; pointer-events: none; z-in
 .login { font: 11px/1.6 var(--f-gulim); color: #9ec6c0; text-align: right; border: 1px solid #3a4a60; background: #0a1420; padding: 4px 10px; }
 .login b { color: #ffe08a; }
 .login a { color: #7fa8a2; }
-.gnb { grid-template-columns: repeat(5, 1fr); }
+.gnb { grid-template-columns: repeat(4, 1fr); }
 .gnb > a { min-height: 38px; letter-spacing: .12em; font-size: 12px; }
 .cols { display: grid; grid-template-columns: minmax(0, 1fr) 270px; gap: 14px; align-items: start; }
 .maincol, .side { min-width: 0; }
@@ -1281,7 +1281,7 @@ button.login:focus-visible { outline: 2px dashed #f0c020; }
 
 .portal-acts {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 6px;
   margin-top: 6px;
 }
@@ -1355,7 +1355,7 @@ button.login:focus-visible { outline: 2px dashed #f0c020; }
   .v16-side .box.gacha .machine { width: 130px; }
   .v16-side .globe i:nth-child(5) { left: 97px; }
   .v16-side .globe i:nth-child(9) { left: 88px; }
-  .portal-acts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .portal-acts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .wbtn { font-size: 11px; padding: 6px 3px; }
 }
 @media (max-width: 360px) {

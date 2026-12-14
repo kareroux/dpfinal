@@ -4,7 +4,7 @@
 // computer (/demo). Here everything stays at the first night: 12 orange fish, a machine you can turn but that
 // sends its capsules to the exhibition, a broadcast that comes on once, a camera that walks its first rounds.
 // Nothing here talks to the lamps; that is /demo's job. Words live in copy.js.
-import { COPY } from './copy.js?v=16j';   // versioned so a phone never mixes an old copy.js with this file
+import { COPY } from './copy.js?v=16k';   // versioned so a phone never mixes an old copy.js with this file
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -306,7 +306,7 @@ eps.innerHTML = COPY.care.map((_, k) => `<button type="button" data-k="${k}"${k 
 eps.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b && !b.disabled) { buzz(10); cutIn(Number(b.dataset.k)); } });
 ch3.addEventListener('click', () => cutIn());
 // shortly after you arrive, today's episode comes on once, so you know what this window is
-setTimeout(() => { if (!document.hidden) cutIn(); }, 3500);
+// v16k: the CH 03 care programme no longer opens on /info (its popup stays in the page, unused)
 // snow on the empty channel, only while the window is open
 {
   const sc = $('.snow', ch3), sx = sc.getContext('2d'), si = sx.createImageData(sc.width, sc.height);
