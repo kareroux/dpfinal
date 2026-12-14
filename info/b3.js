@@ -1,12 +1,10 @@
-// /info v13: 폐장 후 아쿠아리움, as the aquarium's own ordinary homepage. the tank and the machine are the page;
-// the broadcast and the wandering camera are pop-up windows. The same night as the live tank cameras (/demo), on a phone, by finger.
-// Ten turns of the lobby 뽑기 move the night along (Bori's concept doc):
-//   turns 1-3  food. the orange fish rush to it and glow.
-//   turns 4-6  a pale fish joins. it does not follow your hand.
-//   turns 7-9  another pale fish, and one orange fish drifts to the top and dims ("resting").
-//   turn 10    the globe is empty. only pale fish are left, and now they follow your hand.
-// Nothing here talks to the lamps; that is /demo's job. Words live in copy.js.
-import { COPY } from './copy.js?v=13';   // versioned so a phone never mixes an old copy.js with this file
+// /info v14: 폐장 후 아쿠아리움, 마지막 관람객. the aquarium's own ordinary homepage. the tank and the machine are the page;
+// the closing announcement and the CCTV are pop-up windows. Same night as the live tank cameras (/demo), on a phone, by finger.
+// The night guard watches the building after closing. Twelve visitors never left. Each turn of the lobby 뽑기:
+//   one visitor is gone from the CCTV (a flicker of static, then the same place empty) and one fish falls into the empty tank.
+//   fish 1-11 are orange, fish 12 is white and it is the twelfth visitor, the one wearing your guestbook name. After turn 12
+//   only the white fish follows your hand. Nothing here says so. Nothing here talks to the lamps; that is /demo's job. Words live in copy.js.
+import { COPY } from './copy.js?v=14';   // versioned so a phone never mixes an old copy.js with this file
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -18,11 +16,12 @@ const store = {
 };
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const name = () => store.get('name') || '';
-const TURNS = COPY.capsules.length;   // 10
+const TURNS = COPY.capsules.length;   // 12
 
 // ---------- feedback: vibrate where the phone can, a small nudge where it cannot ----------
 function buzz(pattern = 20) {
-  if (navigator.vibrate) { try { navigator.vibrate(pattern); } catch { /* blocked */ } }
+  // browsers block vibrate() until the page has been tapped once; skip it quietly until then
+  if (navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) { try { navigator.vibrate(pattern); } catch { /* blocked */ } }
   if (calm) return;
   const big = Array.isArray(pattern) || pattern > 60;
   document.body.classList.remove('quake', 'quake-s'); void document.body.offsetWidth;
@@ -49,45 +48,44 @@ function dialog(title, msg, buttons = ['확인'], icon = '!') {
 const T = '해저마을 아쿠아리움';
 
 // ---------- the night ----------
-// ?b3=p7 jumps to turn 7 (for the presentation); the settings panel's reset clears everything
-const q = new URLSearchParams(location.search).get('b3');
-if (q && /^p\d+$/.test(q)) { store.set('pulls', String(Math.min(TURNS, Number(q.slice(1))))); store.set('hand', ''); }
+// ?b3=p7 jumps to turn 7 (for the presentation), ?b3=reset clears everything this page remembers. both are removed from the URL
+// afterwards, so a reload keeps the state.
+const qp = new URLSearchParams(location.search), q = qp.get('b3');
+if (q === 'reset') {
+  try { Object.keys(localStorage).filter((k) => k.startsWith('b3.')).forEach((k) => localStorage.removeItem(k)); } catch { /* private mode */ }
+} else if (q && /^p\d+$/.test(q)) store.set('pulls', String(Math.min(TURNS, Number(q.slice(1)))));
+if (q) { qp.delete('b3'); const u = location.pathname + (qp.toString() ? '?' + qp : '') + location.hash; try { history.replaceState(null, '', u); } catch { /* ignore */ } }
 let pulls = Math.min(TURNS, Number(store.get('pulls') || 0));
-const stageOf = (p) => (p === 0 ? 0 : p <= 3 ? 1 : p <= 6 ? 2 : p < TURNS ? 3 : 4);
-const paleFor = (p) => (p <= 3 ? 0 : p < TURNS ? p - 3 : 12);
-const restFor = (p) => (p <= 6 ? 0 : p < TURNS ? p - 6 : 12);
-let stage = stageOf(pulls);
+// 12 turns -> 6 announcement lines: 1-2, 3-4, 5-6, 7-8, 9-11, 12 (turn 0 airs line 1 on arrival)
+const lineOf = (p) => (p <= 2 ? 0 : p <= 4 ? 1 : p <= 6 ? 2 : p <= 8 ? 3 : p < TURNS ? 4 : 5);
+const msgOf = (p) => (p === 0 ? 0 : p < TURNS ? 1 : 2);
 
 // ---------- the tank: 16x16, row 0 at the bottom, like the lamp ----------
+// it starts empty. every turn one fish falls in from the top: fish 1-11 are orange, fish 12 is white.
 const N = 16;
 const cv = $('#led'), g = cv.getContext('2d'), img = g.createImageData(N, N);
 const tankMsg = $('#tankMsg'), nO = $('#nO'), nP = $('#nP');
-const fish = [], foods = [];
+const fish = [], splashes = [];
 const rnd = (a, b) => a + Math.random() * (b - a);
-function addFish(kind, from) {
-  const f = { kind, x: rnd(2, 13), y: rnd(2, 12), vx: rnd(-1, 1), vy: rnd(-.5, .5), rest: 0, glow: 0 };
-  if (from === 'top') { f.y = 15; f.x = rnd(5, 10); f.vy = -1.5; }
+const FALL = 1.0;   // seconds a new fish takes to fall
+function addFish(i, falling) {
+  const f = { kind: i === TURNS - 1 ? 'w' : 'o', x: rnd(2, 13), y: rnd(2, 12), vx: rnd(-1, 1), vy: rnd(-.5, .5), glow: 0 };
+  if (falling) { f.fall = { t: 0, y1: rnd(5, 10) }; f.x = rnd(4, 11); f.y = 16.5; f.vx = f.vy = 0; }
   fish.push(f); return f;
 }
-function restOne(instant) {
-  const o = fish.filter((f) => f.kind === 'o' && !f.rest);
-  if (!o.length) return;
-  const f = o[Math.floor(Math.random() * o.length)];
-  f.rest = instant ? 1 : 0.001;
-  if (instant) { f.y = rnd(14.4, 15); f.vx = 0; f.vy = 0; }
-}
 // rebuild tonight from the saved turn count
-for (let i = 0; i < 12; i++) addFish('o');
-for (let i = 0; i < paleFor(pulls); i++) addFish('p');
-for (let i = 0; i < restFor(pulls); i++) restOne(true);
+for (let i = 0; i < pulls; i++) addFish(i);
+window.__b3 = { fish };   // read-only peek for tests
 
-const setMsg = () => { tankMsg.textContent = COPY.tank_msgs[stage] || ''; };
+const setMsg = () => { tankMsg.textContent = COPY.tank_msgs[msgOf(pulls)] || ''; };
 setMsg();
-let hudO = -1, hudP = -1;
+let hudO = -1, hudW = -1;
+const feedState = $('#feedState'), logTank = $('#logTank');
 function hud() {
-  const o = fish.filter((f) => f.kind === 'o' && !f.rest).length, p = fish.filter((f) => f.kind === 'p').length;
+  const o = fish.filter((f) => f.kind === 'o').length, w = fish.length - o;
   if (o !== hudO) { hudO = o; nO.textContent = o; }
-  if (p !== hudP) { hudP = p; nP.textContent = p; }
+  if (w !== hudW) { hudW = w; nP.textContent = w; }
+  feedState.textContent = `수조 ${fish.length}`; logTank.textContent = String(fish.length);
 }
 
 // your finger is the hand. the lamp has 4 sensors along the bottom; here the whole glass counts.
@@ -99,56 +97,39 @@ function pointAt(e) {
   if (s !== Math.floor(tx / 4)) buzz(10);
   tx = nx * N; ty = (1 - ny) * N;
 }
-cv.addEventListener('pointerdown', (e) => { touching = true; cv.setPointerCapture(e.pointerId); pointAt(e); handOnGlass(); });
+cv.addEventListener('pointerdown', (e) => { touching = true; cv.setPointerCapture(e.pointerId); pointAt(e); });
 cv.addEventListener('pointermove', (e) => { if (touching || e.pointerType === 'mouse') { if (e.pointerType === 'mouse') touching = true; pointAt(e); shakeByHand(e); } });
 const lift = () => { if (touching) scatter(tx, ty); touching = false; };
 cv.addEventListener('pointerup', lift); cv.addEventListener('pointercancel', lift); cv.addEventListener('pointerleave', (e) => e.pointerType === 'mouse' && lift());
 
-// double tap drops a pellet
-let lastTap = 0;
-cv.addEventListener('pointerup', (e) => {
-  const now = Date.now();
-  if (now - lastTap < 320 && foods.length < 4) { const r = cv.getBoundingClientRect(); dropFood(((e.clientX - r.left) / r.width) * N); }
-  lastTap = now;
-});
-function dropFood(x) { foods.push({ x: Math.max(.5, Math.min(14.5, x)), y: 15.5 }); buzz(10); }
-
 function scatter(x, y) {
   for (const f of fish) {
-    if (f.rest) continue;
+    if (f.fall) continue;
     const dx = f.x - x, dy = f.y - y, d = Math.hypot(dx, dy) || 1;
     if (d < 5) { f.vx += (dx / d) * 4; f.vy += (dy / d) * 2; }
   }
 }
 
 function step(dt) {
-  const s = dt / 1000, follows = (f) => f.kind === 'o' || stage === 4;
-  for (let k = foods.length - 1; k >= 0; k--) { foods[k].y -= 1.6 * s; if (foods[k].y < 0.2) foods.splice(k, 1); }
+  const s = dt / 1000, done = pulls >= TURNS;
+  for (let k = splashes.length - 1; k >= 0; k--) { splashes[k].t += s; if (splashes[k].t > 0.7) splashes.splice(k, 1); }
   for (const f of fish) {
-    if (f.rest) {   // drifting up, dimming, then still
-      f.rest = Math.min(1, f.rest + s / 4);
-      f.vx *= 0.9; f.vy = 0; f.x += f.vx * s; f.y += (14.7 - f.y) * Math.min(1, s * 0.9);
+    if (f.fall) {   // falling in from the top, then a small splash of light where it lands
+      f.fall.t += s;
+      const p = Math.min(1, f.fall.t / FALL);
+      f.y = 16.5 + (f.fall.y1 - 16.5) * p * p;
+      if (p >= 1) { splashes.push({ x: f.x, y: f.y, t: 0 }); f.vy = -.4; delete f.fall; buzz(8); }
       continue;
     }
     let ax = rnd(-3, 3), ay = rnd(-1.5, 1.5), rush = false;
     if (touching && tx >= 0) {
       const dx = tx - f.x, dy = Math.min(ty, 4) - f.y, d = Math.hypot(dx, dy) || 1;
-      if (follows(f)) { if (d < (stage === 4 ? 24 : 11)) { ax += (dx / d) * 10; ay += (dy / d) * 10; rush = true; f.glow = Math.min(1, f.glow + s * 1.2); } }
-      else if (d < 4) { ax -= (dx / d) * 6; ay -= (dy / d) * 6; }      // the new ones keep away from your hand
-    }
-    if (f.kind === 'o' && foods.length) {
-      let best = null, bd = 99;
-      for (const fd of foods) { const d = Math.hypot(fd.x - f.x, fd.y - f.y); if (d < bd) { bd = d; best = fd; } }
-      ax += ((best.x - f.x) / (bd || 1)) * 12; ay += ((best.y - f.y) / (bd || 1)) * 12; rush = true;
-      if (bd < .8) { foods.splice(foods.indexOf(best), 1); f.glow = 1; }
-    }
-    if (f.kind === 'p' && stage < 4) {   // they stay near the orange ones
-      let near = null, nd = 99;
-      for (const o of fish) { if (o.kind !== 'o' || o.rest) continue; const d = Math.hypot(o.x - f.x, o.y - f.y); if (d < nd) { nd = d; near = o; } }
-      if (near && nd > 1.6) { ax += ((near.x - f.x) / nd) * 2.5; ay += ((near.y - f.y) / nd) * 2.5; }
+      // before the twelfth turn the orange fish come to the finger; after it only the white one does, and the orange ones keep away
+      if (f.kind === (done ? 'w' : 'o')) { if (d < (done ? 24 : 11)) { ax += (dx / d) * 10; ay += (dy / d) * 10; rush = true; f.glow = Math.min(1, f.glow + s * 1.2); } }
+      else if (d < 9) { ax -= (dx / d) * 9; ay -= (dy / d) * 9; }
     }
     for (const o of fish) {
-      if (o === f || o.rest) continue;
+      if (o === f || o.fall) continue;
       const dx = f.x - o.x, dy = f.y - o.y, d = Math.hypot(dx, dy);
       if (d > 0 && d < 1) { ax += (dx / d) * 5; ay += (dy / d) * 5; }
     }
@@ -164,21 +145,32 @@ function step(dt) {
 
 const buf = new Float32Array(N * N * 3);
 let clock = 0;
+function glowAt(x, y, rad, b, R, G, B) {
+  for (let r = Math.floor(y) - 3; r <= Math.floor(y) + 3; r++) for (let c = Math.floor(x) - 3; c <= Math.floor(x) + 3; c++) {
+    if (r < 0 || r >= N || c < 0 || c >= N) continue;
+    const d = Math.hypot(c - x, r - y); if (d > rad) continue;
+    const v = b * (1 - d / rad) ** 2, p = 3 * (r * N + c);
+    buf[p] += R * v; buf[p + 1] += G * v; buf[p + 2] += B * v;
+  }
+}
 function render() {
   const sh = 0.13 + 0.03 * Math.sin(clock / 2200);
   for (let i = 0; i < N * N; i++) { buf[3 * i] = 40 * sh; buf[3 * i + 1] = 90 * sh; buf[3 * i + 2] = 255 * sh; }
   for (const f of fish) {
-    const pale = f.kind === 'p';
-    const b = f.rest ? Math.max(0.16, 1 - f.rest) : (pale ? (stage === 4 ? 0.9 : 0.68) : 0.8) + 0.2 * f.glow;
-    const [R, G, B] = pale ? [214, 228, 255] : [255, 170, 90];
-    for (let r = Math.floor(f.y) - 2; r <= Math.floor(f.y) + 2; r++) for (let c = Math.floor(f.x) - 2; c <= Math.floor(f.x) + 2; c++) {
-      if (r < 0 || r >= N || c < 0 || c >= N) continue;
-      const d = Math.hypot(c - f.x, r - f.y); if (d > 1.7) continue;
-      const v = b * (1 - d / 1.7) ** 2, p = 3 * (r * N + c);
-      buf[p] += R * v; buf[p + 1] += G * v; buf[p + 2] += B * v;
+    const white = f.kind === 'w';
+    const b = (white ? 0.9 : 0.8) + 0.2 * f.glow;
+    const [R, G, B] = white ? [225, 236, 255] : [255, 170, 90];
+    glowAt(f.x, f.y, 1.7, b, R, G, B);
+    if (f.fall) glowAt(f.x, f.y + 1.6, 1.2, b * .45, R, G, B);   // a short streak above the falling fish
+  }
+  for (const sp of splashes) {   // an expanding ring of light
+    const k = sp.t / 0.7, rad = 0.8 + k * 2.4;
+    for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+      const d = Math.abs(Math.hypot(c - sp.x, r - sp.y) - rad); if (d > .9) continue;
+      const v = (1 - d / .9) * (1 - k) * .9, p = 3 * (r * N + c);
+      buf[p] += 190 * v; buf[p + 1] += 220 * v; buf[p + 2] += 255 * v;
     }
   }
-  for (const fd of foods) { const r = Math.round(fd.y), c = Math.round(fd.x); if (r >= 0 && r < N) { const p = 3 * (r * N + c); buf[p] += 200; buf[p + 1] += 180; buf[p + 2] += 110; } }
   for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
     const p = 3 * (r * N + c), o = 4 * ((N - 1 - r) * N + c);
     img.data[o] = Math.min(255, buf[p]); img.data[o + 1] = Math.min(255, buf[p + 1]); img.data[o + 2] = Math.min(255, buf[p + 2]); img.data[o + 3] = 255;
@@ -193,11 +185,17 @@ function camFish(now) {
   if (now - camLast < 120) return; camLast = now;   // CCTV frame rate
   for (const [c, x] of camCanvases) {
     x.clearRect(0, 0, c.width, c.height);
+    const at = (f) => [Math.round((f.x / 15) * (c.width - 3)), Math.round(((15 - f.y) / 15) * (c.height - 2))];
     for (const f of fish) {
-      const a = f.rest ? Math.max(.08, 1 - f.rest) * .8 : .85;
-      x.fillStyle = f.kind === 'p' ? `rgba(214,228,255,${a})` : `rgba(255,170,90,${a})`;
-      const px = Math.round((f.x / 15) * (c.width - 3)), py = Math.round(((15 - f.y) / 15) * (c.height - 2));
+      x.fillStyle = f.kind === 'w' ? 'rgba(225,236,255,.95)' : 'rgba(255,170,90,.85)';
+      const [px, py] = at(f);
       x.fillRect(px, py, 2, 1); x.fillRect(px + (f.vx < 0 ? 2 : -1), py, 1, 1);
+      if (f.fall) { x.fillStyle = 'rgba(225,236,255,.35)'; x.fillRect(px, py - 3, 1, 2); }
+    }
+    for (const sp of splashes) {
+      const [px, py] = at(sp), k = sp.t / 0.7, rr = 2 + Math.round(k * 7);
+      x.fillStyle = `rgba(200,225,255,${(1 - k) * .8})`;
+      x.fillRect(px - rr, py, 2, 1); x.fillRect(px + rr, py, 2, 1); x.fillRect(px, py - Math.ceil(rr / 3), 2, 1);
     }
   }
 }
@@ -222,7 +220,7 @@ let lastShake = 0, shakeTold = false;
 async function shaken() {
   const now = Date.now(); if (now - lastShake < 900) return; lastShake = now;
   buzz([60, 40, 60]);
-  for (const f of fish) if (!f.rest) { f.vx += rnd(-5, 5); f.vy += rnd(-3, 3); }
+  for (const f of fish) if (!f.fall) { f.vx += rnd(-5, 5); f.vy += rnd(-3, 3); }
   $('#tank').classList.add('slosh'); setTimeout(() => $('#tank').classList.remove('slosh'), 600);
   if (!shakeTold && !dlgOpen) { shakeTold = true; await dialog(T, esc(COPY.dialogs.shake)); }
 }
@@ -256,7 +254,7 @@ ax.addEventListener('click', async () => {
 });
 
 // ---------- the two pop-up windows ----------
-// the tank and the machine never change place. the care programme and the wandering camera open by themselves
+// the tank and the machine never change place. the closing announcement and the CCTV open by themselves
 // as 2003 pop-up windows, close by themselves, and can be dragged by the title bar or closed with ×.
 const narrow = matchMedia('(max-width: 760px)');
 const pops = { care: $('#popCare'), tour: $('#popTour') };
@@ -274,14 +272,14 @@ function closePop(name) {
   const w = pops[name]; clearTimeout(popT[name]);
   if (w.dataset.keep) return;
   w.hidden = true;
-  if (name === 'tour') { clearTimeout(tourT); scheduleTour(); }
 }
-// a window that opens by itself never sits on the machine: it moves to the other side (or, on a phone, the other end)
+// a window that opens by itself never sits on the machine or on the other window: it moves to the other side (or, on a phone, the other end)
 const hits = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
 function dodge(w) {
   if (w.dataset.moved) return;   // you put it there yourself
   // try the four corners and keep the one that covers least of the machine and the tank
   const keep = ['#gacha .machine', '#gacha .gside', '#led', '#chute'].map((s) => $(s).getBoundingClientRect());
+  Object.values(pops).forEach((o) => { if (o !== w && !o.hidden) keep.push(o.getBoundingClientRect()); });   // and not on the other open window
   const cover = (r) => keep.reduce((s, k) => s + Math.max(0, Math.min(r.right, k.right) - Math.max(r.left, k.left)) * Math.max(0, Math.min(r.bottom, k.bottom) - Math.max(r.top, k.top)), 0);
   const top0 = narrow.matches ? 8 : 70;
   const spots = [['auto', '8px', '8px', 'auto'], [`${top0}px`, '8px', 'auto', 'auto'], [`${top0}px`, 'auto', 'auto', '8px'], ['auto', 'auto', '8px', '8px']];   // top right bottom left
@@ -326,28 +324,28 @@ Object.entries(pops).forEach(([name, w]) => {
 });
 $$('[data-open]').forEach((a) => a.addEventListener('click', (e) => {
   e.preventDefault();
-  if (a.dataset.open === 'popCare') cutIn(); else { openPop('tour', 14000); nextPlace(); }
+  if (a.dataset.open === 'popCare') cutIn(); else openPop('tour', 14000);
 }));
 
-// ---------- 우리 물고기 돌보기 (CH 03) ----------
-// snow, until something happens in the tank; then the programme is on for a few seconds.
+// ---------- CH 03 폐장 안내 ----------
+// snow, until something happens in the tank; then the announcement is on for a few seconds.
 const ch3 = $('#ch3'), ch3t = $('#ch3t'), careNo = $('#careNo'), eps = $('#eps');
 let ch3T;
-function cutIn(k = stage, ms = 6500) {
+function cutIn(k = lineOf(pulls), ms = 6500) {
   openPop('care', ms + 2500);
   ch3t.textContent = COPY.care[k]; careNo.textContent = String(k + 1);
   ch3.classList.remove('on'); void ch3.offsetWidth; ch3.classList.add('on');
   $$('button', eps).forEach((b, i) => b.classList.toggle('now', i === k));
   clearTimeout(ch3T); ch3T = setTimeout(() => { ch3.classList.remove('on'); $$('button', eps).forEach((b) => b.classList.remove('now')); }, ms);
 }
-// 다시 보기: one button per episode aired so far
+// 다시 보기: one button per announcement aired so far
 function careUpdate() {
-  eps.innerHTML = COPY.care.map((_, k) => `<button type="button" data-k="${k}"${k > stage ? ' disabled' : ''} aria-label="${k + 1}회 다시 보기">${k + 1}</button>`).join('');
+  eps.innerHTML = COPY.care.map((_, k) => `<button type="button" data-k="${k}"${k > lineOf(pulls) ? ' disabled' : ''} aria-label="${k + 1}번 다시 보기">${k + 1}</button>`).join('');
 }
 eps.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b && !b.disabled) { buzz(10); cutIn(Number(b.dataset.k)); } });
 ch3.addEventListener('click', () => cutIn());
 careUpdate();
-// shortly after you arrive, today's episode comes on once, so you know what this window is
+// shortly after you arrive, the first announcement comes on once, so you know what this window is
 setTimeout(() => { if (!document.hidden) cutIn(); }, 3500);
 // snow on the empty channel, only while the window is open
 {
@@ -364,80 +362,76 @@ setTimeout(() => { if (!document.hidden) cutIn(); }, 3500);
   requestAnimationFrame(snow);
 }
 
-// ---------- 순환 카메라: the wandering camera ----------
-// it opens every so often (more often as the night goes on), shows one place after another every 6-10 s, then
-// closes. the places open up with the night; from the tunnel on it sometimes drops to a child's eye height (about 1 m),
-// always a little closer to the tank. at the end it stays in front of the tank.
-const tourCam = $('#tourCam'), tourImg = $('#tourImg'), tourSign = $('#tourSign'), tourPlace = $('#tourPlace'), tourNote = $('#tourNote'), signsUl = $('#signs');
-const srcOf = (t) => (t.img.startsWith('cam') ? `img/cam/${t.img}.jpg` : `img/${t.img}.jpg`);
-let tourAt = -1, tourT, tourOpenT;
-const placesNow = () => COPY.tour.filter((t) => t.stage <= stage && (stage === 4 ? t.tank : !t.tank));
-function showPlace(t) {
-  tourCam.classList.add('switch');
+// ---------- 관내 CCTV: twelve tiles, one visitor standing in each ----------
+// every visitor is an ordinary person seen from behind, far away, standing still and swaying a little.
+// each turn empties one tile, in a fixed order: the tile flickers with static for 0.6 s and shows the same place without the person.
+// the person is never seen leaving. the last tile (the lobby) holds a small figure with the guestbook name on a tag.
+const WHO = {   // viewBox 0 0 20 44 (adult) / 0 0 20 36 (child); the fill is currentColor
+  adult: '<svg viewBox="0 0 20 44" aria-hidden="true"><circle cx="10" cy="8" r="3.6"/><path d="M3.5 15.5Q3.5 12.6 7 12.2H13Q16.5 12.6 16.5 15.5L17 28H14V43H10.8V29H9.2V43H6V28H3Z"/></svg>',
+  bag: '<svg viewBox="0 0 20 44" aria-hidden="true"><circle cx="10" cy="8" r="3.6"/><path d="M3.5 15.5Q3.5 12.6 7 12.2H13Q16.5 12.6 16.5 15.5L17 28H14V43H10.8V29H9.2V43H6V28H3Z"/><rect x="4.6" y="14" width="10.8" height="12" rx="2.2" fill="#1b2128"/></svg>',
+  child: '<svg viewBox="0 0 20 36" aria-hidden="true"><circle cx="10" cy="8" r="4.3"/><path d="M4.6 15.4Q4.6 13 7.6 12.6H12.4Q15.4 13 15.4 15.4L15.8 25H13.5V35H10.6V26H9.4V35H6.5V25H4.2Z"/></svg>',
+  tag: '<svg viewBox="0 0 20 36" aria-hidden="true"><circle cx="10" cy="8" r="4.3"/><path d="M4.6 15.4Q4.6 13 7.6 12.6H12.4Q15.4 13 15.4 15.4L15.8 25H13.5V35H10.6V26H9.4V35H6.5V25H4.2Z"/><rect x="7" y="16" width="6" height="4.2" rx=".6" fill="#e8eefc"/></svg>',
+};
+WHO.tall = WHO.adult;
+const HEIGHT = { adult: 46, tall: 60, child: 36, bag: 48, tag: 38 };   // % of the tile
+const cctv = $('#cctv');
+cctv.innerHTML = COPY.tour.map((t, i) => `<div class="ct${i < pulls ? ' gone' : ''}" data-i="${i}" role="img" aria-label="${esc(t.cam)} ${esc(t.place)}">
+  <img src="${t.img.startsWith('cam') ? `img/cam/${t.img}.jpg` : `img/${t.img}.jpg`}" alt="" loading="lazy">
+  <span class="who ${t.who === 'tall' ? 'tall' : ''}" style="--x:${t.x}%;--h:${HEIGHT[t.who]}%;--d:${-(i * 0.7).toFixed(1)}s" aria-hidden="true">${WHO[t.who]}</span>
+  <i class="st" aria-hidden="true"></i>
+  <span class="cl">${esc(t.cam)} ${esc(t.place)}</span><span class="ck">21:40</span>${i === TURNS - 1 ? '<span class="nm"></span>' : ''}
+</div>`).join('');
+const tiles = $$('.ct', cctv);
+// the lobby tile shows the guestbook name (or 관람객) on the OSD
+const visitorName = () => name() || '관람객';
+const cctvName = () => { $('.nm', tiles[TURNS - 1]).textContent = visitorName(); };
+cctvName();
+// the OSD clock of every tile
+const tileClock = () => { const d = new Date(), s = `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`; $$('.ck', cctv).forEach((c) => (c.textContent = s)); };
+tileClock(); setInterval(() => { if (!pops.tour.hidden) tileClock(); }, 1000);
+// turn i's tile: static for 0.6 s, the person is gone while the screen is covered
+function flick(i) {
+  const t = tiles[i]; if (!t || t.classList.contains('gone')) return;
+  if (calm) { t.classList.add('gone'); return; }
+  t.classList.add('flick');
+  setTimeout(() => t.classList.add('gone'), 300);
+  setTimeout(() => t.classList.remove('flick'), 650);
+}
+// after a turn the guard's screen opens and shows the tile going dark; after the twelfth it stays open
+function cctvTurn(i) {
   setTimeout(() => {
-    tourImg.src = srcOf(t); tourImg.alt = `${t.place} CCTV 화면`;
-    tourSign.textContent = t.sign; tourPlace.textContent = `${t.cam} ${t.place}`;
-    tourCam.classList.toggle('low', !!t.low);
-    tourCam.classList.toggle('tankview', !!t.tank);
-    tourNote.textContent = t.tank ? '대형 수조 앞, 높이 1m.' : t.low ? `${t.place}, 높이 1m.` : '관내를 차례로 비춥니다.';
-    tourCam.classList.remove('switch');
-  }, calm ? 0 : 160);
+    if (i === TURNS - 1) pops.tour.dataset.keep = '1';
+    openPop('tour', 12000);
+    setTimeout(() => flick(i), 350);
+  }, narrow.matches ? 3400 : 1300);
 }
-function nextPlace() {
-  const ps = placesNow();
-  const fresh = ps.filter((t) => t.stage === stage);   // the newest places come up more often
-  const pool = fresh.length && Math.random() < 0.6 ? fresh : ps;
-  let i = COPY.tour.indexOf(pool[Math.floor(Math.random() * pool.length)]);
-  if (i === tourAt && ps.length > 1) i = COPY.tour.indexOf(ps[(ps.indexOf(COPY.tour[i]) + 1) % ps.length]);
-  tourAt = i; showPlace(COPY.tour[i]);
-  clearTimeout(tourT); if (stage < 4 && !pops.tour.hidden) tourT = setTimeout(nextPlace, 6000 + Math.random() * 4000);
+// first visit: the guard's screen opens by itself once. after the last turn it is already there
+if (pulls >= TURNS) { pops.tour.dataset.keep = '1'; setTimeout(() => openPop('tour'), 5000); }
+else {
+  const first = () => {
+    if (document.hidden || (narrow.matches && !pops.care.hidden)) { setTimeout(first, 8000); return; }
+    if (pops.tour.hidden) openPop('tour', 12000);
+  };
+  setTimeout(first, 14000);
 }
-function scheduleTour(first) {
-  clearTimeout(tourOpenT);
-  if (stage === 4) return;
-  const wait = first ? 14000 : [38000, 30000, 24000, 18000][stage] + Math.random() * 8000;
-  tourOpenT = setTimeout(() => {
-    if (document.hidden || !pops.care.hidden && narrow.matches) return scheduleTour();
-    openPop('tour', 13000 + Math.random() * 5000); nextPlace();
-  }, wait);
-}
-function signsUpdate() {
-  const seen = []; COPY.tour.forEach((t) => { if (t.stage <= stage && !seen.includes(t.sign)) seen.push(t.sign); });
-  signsUl.innerHTML = seen.map((s) => `<li>${esc(s)}</li>`).join('');
-}
-// a new stage: once the broadcast has had its say, the camera goes to look
-function tourAfterStage() {
-  clearTimeout(tourOpenT);
-  tourOpenT = setTimeout(() => {
-    if (stage === 4) { pops.tour.dataset.keep = '1'; openPop('tour'); nextPlace(); }
-    else { openPop('tour', 15000); nextPlace(); }
-  }, narrow.matches ? 9500 : 2500);
-}
-tourCam.addEventListener('click', () => { if (stage < 4) nextPlace(); });
-signsUpdate(); showPlace(placesNow()[0] || COPY.tour[0]);
-if (stage === 4) { pops.tour.dataset.keep = '1'; setTimeout(() => { openPop('tour'); nextPlace(); }, 5000); } else scheduleTour(true);
 
-// the ending: at turn 10 the camera reaches the tank at child height. a small hand on the glass,
-// where your hand is.
-const feedState = $('#feedState');
-function showHand(col) {
-  const left = `${50 + (col / 16) * 22}%`;   // on the tank's glass, in both pictures
-  [$('#feed'), tourCam].forEach((el) => {
-    let h = $('.hand', el); if (!h) { h = document.createElement('i'); h.className = 'hand'; el.appendChild(h); }
-    h.style.left = left;
-  });
-  feedState.textContent = '관람객 1';
+// ---------- 야간 근무일지 ----------
+// one line per turn, rebuilt from the saved turn count, so it is still there after a reload
+const logL = $('#logL'), logNone = $('#logNone');
+const logLine = (n) => {   // n = 1..12
+  const t = COPY.tour[n - 1], m = 40 + n;
+  return `<li><time>21:${pad(m % 60)}</time> ${esc(t.cam)} 관람객 안내 완료 (잔류 ${TURNS - n}명)</li>`;
+};
+function renderLog() {
+  let h = ''; for (let n = 1; n <= pulls; n++) h += logLine(n);
+  if (pulls >= TURNS) h += '<li class="last">잔류 관람객 0, 이상 없음</li>';
+  logL.innerHTML = h; logNone.hidden = pulls > 0;
 }
-function handOnGlass() {
-  if (stage !== 4 || store.get('hand')) return;
-  store.set('hand', String(Math.round(tx)));
-  showHand(tx); buzz([40, 80, 40]);
-  pops.tour.dataset.keep = '1'; openPop('tour'); showPlace(COPY.tour.find((t) => t.tank));
-}
+renderLog();
 
 // ---------- the lobby 뽑기 ----------
 const knob = $('#knob'), chute = $('#chute'), left = $('#gLeft'), card = $('#gCard');
-const CAP_COL = ['#ff9a4a', '#ffb347', '#ffc861', '#e8eefc', '#e8eefc', '#e8eefc', '#e8eefc', '#e8eefc', '#e8eefc', '#cfd3da'];
+const CAP_COL = ['#ff9a4a', '#ffb347', '#ffc861', '#ff9a4a', '#ffb347', '#ffc861', '#ff9a4a', '#ffb347', '#ffc861', '#ff9a4a', '#ffb347', '#e8eefc'];
 const setLeft = () => { left.textContent = String(TURNS - pulls); $('#gacha').classList.toggle('empty', pulls >= TURNS); $$('.globe i').forEach((b, i) => (b.hidden = i < pulls)); };
 setLeft();
 let turning = false, acc = 0, lastA = 0, nextTick = 90, ready = true;
@@ -479,34 +473,28 @@ function dispense() {
 function openCap(i, cap) {
   cap.classList.add('open'); buzz(25); $('#gTip').hidden = true;
   pulls = i + 1; store.set('pulls', String(pulls)); setLeft();
-  const prev = stage; stage = stageOf(pulls);
   const c = COPY.capsules[i];
+  const label = name() ? c.label.replace('{name}', name()) : '관람객님의 물고기';   // the twelfth capsule carries the guestbook name
   setTimeout(() => {
     chute.innerHTML = '';
     card.hidden = false;
-    card.className = 'gcard' + (i >= 3 ? ' pale' : '') + (i === TURNS - 1 ? ' empty' : '');
-    card.innerHTML = `<canvas width="12" height="8" aria-hidden="true"></canvas><b>${esc(c.label)}</b><p>${esc(c.card)}</p>`;
+    card.className = 'gcard' + (i === TURNS - 1 ? ' pale' : '');
+    card.innerHTML = `<canvas width="12" height="8" aria-hidden="true"></canvas><b>${esc(label)}</b><p>${esc(c.card)}</p>`;
     sprite($('canvas', card), i);
-    // what the capsule does to the tank
-    if (i < 3) { [6, 8, 10].forEach((x, k) => setTimeout(() => dropFood(x + rnd(-1, 1)), k * 260)); }
-    else if (i < TURNS - 1) { addFish('p', 'top'); if (i >= 6) setTimeout(() => restOne(false), 1200); }
-    else { while (fish.filter((f) => f.kind === 'p').length < 12) addFish('p', 'top'); fish.forEach((f) => { if (f.kind === 'o' && !f.rest) f.rest = 0.001; }); }
-    setMsg(); cutIn(); careUpdate(); hud(); setTimeout(hud, 1300);
-    if (stage !== prev) { signsUpdate(); tourAfterStage(); }
+    // what the capsule does: a fish falls into the tank, the announcement airs, the log gains a line, the guard's screen goes dark in one tile
+    addFish(i, true);
+    setMsg(); cutIn(); careUpdate(); renderLog(); hud();
+    cctvTurn(i);
     ready = true;
   }, 450);
 }
 function sprite(c, i) {
   const x = c.getContext('2d');
-  if (i === TURNS - 1) { x.fillStyle = '#9aa0aa'; x.fillRect(2, 2, 8, 1); x.fillRect(2, 5, 6, 1); return; }   // a slip of paper, nothing else
-  if (i < 3) { x.fillStyle = '#c98a3a'; [[3, 3], [5, 4], [7, 3], [4, 5], [6, 6], [8, 5]].forEach(([a, b]) => x.fillRect(a, b, 1, 1)); return; }
   const px = ['..........', '..####..#.', '.######.##', '#.######..', '.######.##', '..####..#.'];
-  x.fillStyle = 'rgb(214,228,255)';
+  x.fillStyle = i === TURNS - 1 ? 'rgb(225,236,255)' : 'rgb(255,170,90)';
   px.forEach((row, y) => [...row].forEach((ch, xx) => { if (ch === '#') x.fillRect(xx + 1, y + 1, 1, 1); }));
   x.fillStyle = '#000'; x.fillRect(3, 3, 1, 1);
 }
-
-if (store.get('hand')) showHand(Number(store.get('hand')));
 
 // ---------- words on the page ----------
 $('#ticker').textContent = [...COPY.ticker, ...COPY.ticker].join('  ─  ');
@@ -545,7 +533,7 @@ gbForm.addEventListener('submit', (e) => {
   store.set('name', who);
   const list = gbSaved(); list.push({ who, msg, when: stamp() }); store.set('gb', JSON.stringify(list.slice(-5)));
   gbForm.msg.value = '';
-  renderGb(); buzz(15);
+  renderGb(); cctvName(); buzz(15);
   setTimeout(() => { gbList.prepend(entry({ who: '관리실', msg: COPY.guestbook_reply.replace('{name}', who), when: stamp(), cls: 'reply' })); buzz(30); }, 4200);
   setTimeout(() => { const o = $('li.old', gbList); if (o) { o.classList.add('found'); o.scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' }); } }, 9000);
 });
@@ -586,3 +574,4 @@ const idle = () => {
 };
 ['pointerdown', 'keydown', 'scroll', 'touchstart'].forEach((ev) => addEventListener(ev, idle, { passive: true }));
 idle();
+

@@ -661,11 +661,6 @@ button.login:focus-visible { outline: 2px dashed #f0c020; }
 .gcard.pale p { color: #e6eeff; }
 .gcard.empty { border-style: dashed; border-color: #888; }
 
-/* the small hand on CAM 01's glass */
-.hand { position: absolute; bottom: 30%; width: 18px; height: 14px; margin-left: -9px; z-index: 2; pointer-events: none;
-  background: radial-gradient(ellipse at 50% 60%, rgba(235,240,255,.55), rgba(235,240,255,0) 70%); filter: blur(1px); }
-.screen .hand { opacity: .85; }
-
 /* closing */
 .closeline { margin: 6px 0 0; color: #ddd; font-size: 14px; }
 
@@ -728,27 +723,6 @@ button.login:focus-visible { outline: 2px dashed #f0c020; }
 .eps button:focus-visible { outline: 2px dashed #f0c020; }
 .box .note { margin: 6px 0 0; font-size: 11px; color: #667; }
 
-/* 관내 둘러보기: the wandering camera. a sign often fills the frame */
-.tourcam { position: relative; margin: 0; aspect-ratio: 888 / 528; overflow: hidden; background: #000; cursor: pointer; border: 1px solid #2a3145; }
-.tourcam img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) contrast(1.3) brightness(.8); }
-.tourcam::after { content: ''; position: absolute; inset: 0; z-index: 3; background: repeating-linear-gradient(0deg, rgba(0,0,0,.3) 0 1px, transparent 1px 3px); pointer-events: none; }
-.tourcam .osd { font-size: 15px; }
-.tourcam .sign { position: absolute; z-index: 2; left: 50%; bottom: 13%; transform: translateX(-50%); width: max-content; max-width: 84%; padding: 6px 12px;
-  background: #ecece6; color: #141414; border: 3px solid #141414; font: 700 clamp(13px, 3.6vw, 18px)/1.3 var(--f-gulim); text-align: center; filter: contrast(1.2) brightness(.85); }
-.tourcam .lowtag { position: absolute; z-index: 4; left: 12px; bottom: 8px; display: none; font: 15px/1 var(--f-mono); color: #ffe08a; text-shadow: 2px 2px 0 #000; }
-.tourcam.low .lowtag { display: block; }
-/* child's eye height: lower, a little closer, a slow sway */
-.tourcam.low img { transform: scale(1.22) translateY(7%); filter: grayscale(1) sepia(.25) contrast(1.25) brightness(.85); animation: sway 5s ease-in-out infinite; }
-.tourcam.low .sign { bottom: auto; top: 18%; }
-.tourcam.switch img, .tourcam.switch .sign { visibility: hidden; }
-@keyframes sway { 50% { transform: scale(1.24) translate(1.5%, 6%) rotate(.6deg); } }
-.tourcam .hand { bottom: 38%; width: 34px; height: 28px; margin-left: -17px; z-index: 2; filter: blur(.6px);
-  background: radial-gradient(ellipse at 50% 60%, rgba(245,248,255,.95), rgba(235,240,255,.4) 45%, rgba(235,240,255,0) 72%); }
-.cam01 .hand { bottom: 36%; }
-.tourcam.tankview .sign { top: auto; bottom: 8%; }
-.signs { display: flex; flex-wrap: wrap; gap: 4px; margin: 8px 0 0; padding: 0; list-style: none; }
-.signs li { padding: 2px 6px; border: 1px solid #3a4a60; background: #0f1622; color: #cfd6e0; font-size: 11px; }
-
 /* 관람 안내 */
 .vgrid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 16px; }
 .hrs { width: 100%; border-collapse: collapse; }
@@ -769,9 +743,7 @@ button.login:focus-visible { outline: 2px dashed #f0c020; }
   .today-in { grid-template-columns: minmax(0, 1fr); }
   .cam01 { width: 70%; justify-self: end; margin-top: -4px; }
   .box .gbox { grid-template-columns: minmax(0, 1fr); }
-  .tourcam .osd.tr { display: none; }
 }
-@media (prefers-reduced-motion: reduce) { .tourcam.low img { animation: none; } }
 
 /* v12b: the capsule is waiting */
 .gtip { color: #fff; background: #1a2350; border-left: 3px solid var(--c-floor); padding: 4px 8px; }
@@ -789,7 +761,7 @@ button.login:focus-visible { outline: 2px dashed #f0c020; }
 .pop { position: fixed; z-index: 60; width: 300px; background: #d4d0c8; color: #000; border: 2px solid; border-color: #fff #404040 #404040 #fff; box-shadow: 3px 3px 0 #000; font: 12px/1.5 var(--f-gulim); }
 .pop[hidden] { display: none; }
 #popCare { right: 16px; top: 96px; }
-#popTour { left: 16px; bottom: 16px; width: 330px; }
+#popTour { left: 16px; bottom: 16px; width: 420px; }
 .pop .wt { display: flex; align-items: center; gap: 8px; padding: 3px 4px 3px 6px; background: linear-gradient(90deg, #000080, #1084d0); color: #fff; font: 700 12px/1.3 var(--f-gulim); cursor: move; touch-action: none; user-select: none; }
 .pop.dragging .wt { background: linear-gradient(90deg, #808080, #b0b0b0); }
 .pop .wt .live { font-weight: 400; font-size: 11px; color: #ffb0a8; animation: blink 1s steps(1) infinite; }
@@ -798,7 +770,6 @@ button.login:focus-visible { outline: 2px dashed #f0c020; }
 .pop .wb { display: block; padding: 6px; }
 .pop .tvscreen { border: 2px solid; border-color: #404040 #fff #fff #404040; }
 .pop .tvbar { color: #333; }
-.pop .tourcam { border: 2px solid; border-color: #404040 #fff #fff #404040; }
 .pop .tnote { margin: 4px 0 0; font-size: 11px; color: #333; }
 .pop-in { animation: popin .18s steps(3); }
 @keyframes popin { from { transform: scale(.85); opacity: .4; } }
@@ -813,3 +784,52 @@ button.login:focus-visible { outline: 2px dashed #f0c020; }
   .pop .ptitle { font-size: 22px; }
 }
 @media (prefers-reduced-motion: reduce) { .pop-in { animation: none; } }
+
+/* ================= v14: the empty tank fills one fish per turn; the CCTV shows the twelve visitors who never left ================= */
+/* twelve capsules in the globe: eleven orange, the last one white */
+.globe i:nth-child(n) { --k: #ff9a4a; }
+.globe i:nth-child(2n) { --k: #ffb347; }
+.globe i:nth-child(3n) { --k: #ffc861; }
+.globe i:nth-child(11) { left: 40px; bottom: 60px; --k: #ffb347; }
+.globe i:nth-child(12) { left: 106px; bottom: 58px; --k: #e8eefc; }
+.gcard.pale { border-color: var(--c-pale); }
+
+/* 관내 CCTV: 4 x 3 tiles */
+.cctv { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3px; padding: 3px; background: #000; border: 2px solid; border-color: #404040 #fff #fff #404040; }
+.ct { position: relative; aspect-ratio: 4 / 3; overflow: hidden; background: #000; }
+.ct img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) contrast(1.25) brightness(.8); }
+.ct::after { content: ''; position: absolute; inset: 0; z-index: 3; background: repeating-linear-gradient(0deg, rgba(0,0,0,.28) 0 1px, transparent 1px 3px); pointer-events: none; }
+.ct .cl, .ct .ck, .ct .nm { position: absolute; z-index: 4; font: 11px/1 var(--f-mono); color: #f4f6f8; text-shadow: 1px 1px 0 #000; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: calc(100% - 6px); }
+.ct .cl { top: 3px; left: 3px; }
+.ct .ck { bottom: 3px; right: 3px; font-size: 10px; color: #cfd6e0; }
+.ct .nm { bottom: 3px; left: 3px; max-width: 48%; color: #ffe08a; }
+/* an ordinary person far away, seen from behind: a dark silhouette that sways a little */
+.ct .who { position: absolute; z-index: 2; bottom: 7%; left: var(--x, 45%); height: var(--h, 46%); aspect-ratio: 1 / 2; transform-origin: 50% 100%;
+  color: #080a0d; filter: drop-shadow(0 0 1px rgba(255,255,255,.18)); animation: ctsway 5.5s ease-in-out infinite; animation-delay: var(--d, 0s); }
+.ct .who svg { display: block; width: 100%; height: 100%; fill: currentColor; overflow: visible; }
+.ct .who.tall { aspect-ratio: 1 / 2.15; }
+.ct.gone .who { display: none; }
+@keyframes ctsway { 0%, 100% { transform: translateX(0) rotate(0); } 50% { transform: translateX(1.5px) rotate(1.2deg); } }
+/* static: it covers the tile for 0.6 s and the person is removed while it is covered */
+.ct .st { position: absolute; inset: -10%; z-index: 5; opacity: 0; pointer-events: none;
+  background: #777 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.85'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.95'/%3E%3C/svg%3E"); }
+.ct.flick .st { animation: ctstat .65s steps(1) 1; }
+@keyframes ctstat {
+  0% { opacity: .5; transform: translate(0, 0); } 10% { opacity: 1; transform: translate(-8%, 4%); } 30% { opacity: 1; transform: translate(6%, -5%); }
+  55% { opacity: 1; transform: translate(-4%, 6%); } 80% { opacity: .7; transform: translate(3%, 0); } 92% { opacity: .35; transform: none; } 100% { opacity: 0; }
+}
+.log .bh small b { color: var(--c-accent); font-weight: 400; }
+.lognone { margin: 0; color: #667; font-size: 12px; }
+.logl { margin: 0; padding: 0; list-style: none; font: 13px/1.7 var(--f-gulim); color: #cfd6e0; max-height: 260px; overflow: auto; }
+.logl li { padding: 1px 0; border-bottom: 1px dashed #1c2736; }
+.logl time { margin-right: 6px; font: 15px/1 var(--f-mono); color: #9ec6c0; }
+.logl li.last { color: #fff; border-bottom: 0; padding-top: 4px; }
+@media (max-width: 760px) {
+  #popTour .wb { padding: 5px; }
+  .ct .cl { font-size: 9px; top: 2px; left: 2px; } .ct .ck { font-size: 8px; } .ct .nm { font-size: 9px; }
+}
+@media (prefers-reduced-motion: reduce) { .ct .who { animation: none; } .ct.flick .st { animation: none; } }
+.ptitle b:only-child { transform: rotate(-2deg); font-size: 1.15em; }
+.ct .cl { font: 10px/1 var(--f-gulim); }
+.ct .who { filter: drop-shadow(0 0 1.5px rgba(255,255,255,.38)); }
+@media (max-width: 760px) { .ct .cl { font-size: 9px; } }
