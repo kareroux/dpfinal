@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=VT323&display=swap">
-<link rel="stylesheet" href="style.css?v=16c">
+<link rel="stylesheet" href="style.css?v=16d">
 </head>
 <body>
 
@@ -65,28 +65,23 @@
             <span id="feedNote">수조캠 — 누르거나 올리면 수조 조명이 켜집니다</span>
             <span class="broken-tag" title="이미지를 불러올 수 없습니다" aria-hidden="true"><i class="broken-ico"></i>banner_03.gif</span>
           </figcaption>
+        </figure>
+
+        <div class="tank-col">
+          <table class="tank-meta" aria-label="수조 정보">
+            <tr><th>위치</th><td>B1 · 해저 터널 앞</td></tr>
+            <tr><th>조명</th><td>16×16 LED</td></tr>
+            <tr><th>물고기</th><td>주황 12마리</td></tr>
+            <tr><th>녹화</th><td>03.27 21:41 저장</td></tr>
+            <tr><th>상태</th><td>폐장 · 수조 불 켜 둠</td></tr>
+            <tr><th>연동</th><td><a href="../demo/">전시장 실시간 수조캠 ▶</a></td></tr>
+          </table>
           <div class="notice-strip" aria-label="관내 공지">
             <span class="nbadge">공지</span>
             <span class="ndate">03.27</span>
             <p>폐장 후에도 수조 불은 밤새 켜져 있습니다.</p>
             <span class="nnew" aria-hidden="true">N</span>
           </div>
-        </figure>
-
-        <div class="tank-col">
-          <div class="tank" id="tank">
-            <div class="wt">대형수조 녹화보기.exe<span>_ □ ×</span></div>
-            <div class="tank-in">
-              <canvas id="led" width="16" height="16" aria-label="16 곱하기 16 LED 수조 녹화 화면. 물고기들이 천천히 헤엄칩니다."></canvas>
-              <div class="sensors" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-              <p class="hudN"><span class="o">주황 <b id="nO">12</b></span><span class="p">하양 <b id="nP">0</b></span></p>
-            </div>
-            <p class="tank-msg" id="tankMsg"></p>
-          </div>
-          <table class="tank-meta" aria-label="수조 정보">
-            <tr><th>조명</th><td>16×16 LED · 주황 12마리</td></tr>
-            <tr><th>연동</th><td><a href="../demo/">전시장 실시간 수조캠 ▶</a></td></tr>
-          </table>
         </div>
       </div>
 
@@ -293,7 +288,7 @@
           <thead><tr><th>항목</th><th>조명</th><th>화면</th></tr></thead>
           <tr><th>색</th><td>주황 물고기와 푸른 물빛, 나중에 들어오는 하얀 물고기</td><td>흑백 CCTV에 돌아오는 색은 이 셋뿐. 강조색 <code>--c-accent</code>, <code>--c-accent-2</code>, <code>--c-pale</code></td></tr>
           <tr><th>상태</th><td>손을 댐과 뗌, 뽑기 단계, 단계별 물고기 구성</td><td>실시간 수조캠(/demo)의 물고기와 남은 캡슐, 안내 방송 문구, 순환 카메라의 장소</td></tr>
-          <tr><th>움직임</th><td>물고기가 손 위로 모였다 흩어짐, 먹이에 몰려듦, 위로 떠올라 꺼짐</td><td>같은 규칙의 물고기(조명 펌웨어 코드를 웹으로 옮김). 이 웹사이트의 수조 녹화보기는 같은 물고기가 혼자 헤엄치는 모습만 보여 준다</td></tr>
+          <tr><th>움직임</th><td>물고기가 손 위로 모였다 흩어짐, 먹이에 몰려듦, 위로 떠올라 꺼짐</td><td>같은 규칙의 물고기(조명 펌웨어 코드를 웹으로 옮김). 이 웹사이트의 CAM 01 화면에는 같은 물고기가 혼자 헤엄치는 모습만 비친다</td></tr>
           <tr><th>형태 모티프</th><td>어항의 상자형 수조, 뽑기의 유리구와 캡슐</td><td>수조캠 속 수조와 뽑기 기계, 이 페이지의 뽑기 기계와 캡슐</td></tr>
           <tr><th>이름</th><td>어항, 뽑기</td><td>CAM 01 대형 수조, CAM 02 로비 뽑기</td></tr>
           <tr><th>화면에서 조명으로</th><td><span class="tbd">[먹이, 하얀 물고기 추가, 주황 물고기 휴식, 손 따라오기]</span></td><td><span class="tbd">[수조캠의 단계 진행]</span></td></tr>
@@ -536,7 +531,7 @@
 
 })();
 </script>
-<script type="module" src="b3.js?v=16c"></script>
+<script type="module" src="b3.js?v=16d"></script>
 <script src="v/switch.js"></script>
 </body>
 </html>

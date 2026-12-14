@@ -1039,7 +1039,7 @@ button.login:focus-visible { outline: 2px dashed #f0c020; }
   vertical-align: middle;
 }
 .tank-meta tr:first-child th, .tank-meta tr:first-child td { border-top: 0; }
-.tank-meta th { width: 3.2em; font-weight: 400; color: #9ec6c0; background: #0c131e; }
+.tank-meta th { width: 3.6em; font-weight: 400; color: #9ec6c0; background: #0c131e; }
 .tank-meta td { color: #d6dce6; }
 .tank-meta a { color: #ffe08a; text-decoration: none; }
 .tank-meta a:hover { text-decoration: underline; }
@@ -1359,4 +1359,11 @@ button.login:focus-visible { outline: 2px dashed #f0c020; }
 }
 @media (max-width: 360px) {
   .v16-side .box.gacha .gbox { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* v16d: the tank window is gone; on a computer CAM 01 grows to fill the left box down to the camera strip */
+@media (min-width: 981px) {
+  .hero-stage { flex: 1; align-items: stretch; grid-template-columns: minmax(0, 2.3fr) minmax(0, 1fr); }
+  .cam-stage .screen { aspect-ratio: auto; flex: 1; min-height: 260px; }
+  .tank-col .notice-strip p { white-space: normal; overflow: visible; text-overflow: clip; }
 }

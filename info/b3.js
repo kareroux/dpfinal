@@ -4,7 +4,7 @@
 // computer (/demo). Here everything stays at the first night: 12 orange fish, a machine you can turn but that
 // sends its capsules to the exhibition, a broadcast that comes on once, a camera that walks its first rounds.
 // Nothing here talks to the lamps; that is /demo's job. Words live in copy.js.
-import { COPY } from './copy.js?v=16c';   // versioned so a phone never mixes an old copy.js with this file
+import { COPY } from './copy.js?v=16d';   // versioned so a phone never mixes an old copy.js with this file
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -52,8 +52,9 @@ const T = '해저마을 아쿠아리움';
 
 // ---------- the tank: 16x16, row 0 at the bottom, like the lamp ----------
 const N = 16;
-const cv = $('#led'), g = cv.getContext('2d'), img = g.createImageData(N, N);
-const tankMsg = $('#tankMsg'), nO = $('#nO');
+// the tank window left /info in v16d; the fish still swim offscreen and show up on CAM 01
+const cv = $('#led') || Object.assign(document.createElement('canvas'), { width: 16, height: 16 }), g = cv.getContext('2d'), img = g.createImageData(N, N);
+const tankMsg = $('#tankMsg') || {}, nO = $('#nO') || {};
 const fish = [], foods = [];
 const rnd = (a, b) => a + Math.random() * (b - a);
 for (let i = 0; i < 12; i++) fish.push({ x: rnd(2, 13), y: rnd(2, 12), vx: rnd(-1, 1), vy: rnd(-.5, .5), glow: 0 });
@@ -183,7 +184,7 @@ async function shaken() {
   const now = Date.now(); if (now - lastShake < 900) return; lastShake = now;
   buzz([60, 40, 60]);
   for (const f of fish) { f.vx += rnd(-5, 5); f.vy += rnd(-3, 3); }
-  $('#tank').classList.add('slosh'); setTimeout(() => $('#tank').classList.remove('slosh'), 600);
+  $('#tank')?.classList.add('slosh'); setTimeout(() => $('#tank')?.classList.remove('slosh'), 600);
   if (!shakeTold && !dlgOpen) { shakeTold = true; await dialog(T, esc(COPY.dialogs.shake)); }
 }
 let mx = [], lastDir = 0;
