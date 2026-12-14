@@ -5,7 +5,7 @@
    Every change to /info gets its own small version, so any earlier state can be opened again. */
 (() => {
   const VERSIONS = [
-    { id: '15g', path: '', date: '12/15', label: '컴퓨터에서 첫 화면이 꽉 차게 (현재)' },
+    { id: '15g', path: 'v/15g/', date: '12/15', label: '컴퓨터에서 첫 화면이 꽉 차게(확대만)' },
     { id: '15f', path: 'v/15f/', date: '12/15', label: '수조를 녹화보기로(손 따라오기는 /demo)' },
     { id: '15e', path: 'v/15e/', date: '12/15', label: 'v13으로 돌아가 스토리만 빼고 기록을 아래로' },
     { id: '15d', path: 'v/15d/', date: '12/15', label: '2001 방송국 홈 구조, 타원 사진과 입체 버튼 (거절)' },
