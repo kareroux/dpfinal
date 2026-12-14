@@ -320,20 +320,78 @@ export function createAquarium(ctx) {
   const newbies = [];
   const newGoal = (f) => f.goal.set((Math.random() - 0.5) * 2 * (CX + 0.4), BY0 + Math.random() * 3.4, -1.8 - Math.random() * 5);
   const capR = 0.32;
-  const capTopM = new THREE.MeshPhysicalMaterial({ color: 0xff4d6d, roughness: 0.18, clearcoat: 1, clearcoatRoughness: 0.05, transparent: true, side: THREE.DoubleSide });
-  const capBotM = new THREE.MeshPhysicalMaterial({ color: 0xf4f1ea, roughness: 0.22, clearcoat: 1, transparent: true, side: THREE.DoubleSide });
+  const capTopM = new THREE.MeshPhysicalMaterial({ color: 0xff4d6d, emissive: 0xff4d6d, emissiveIntensity: 0.22, roughness: 0.16, clearcoat: 1, clearcoatRoughness: 0.05, transparent: true, side: THREE.DoubleSide });
+  const capBotM = new THREE.MeshPhysicalMaterial({ color: 0xf4f1ea, emissive: 0xff4d6d, emissiveIntensity: 0.08, roughness: 0.22, clearcoat: 1, transparent: true, side: THREE.DoubleSide });
+  const capSeamM = new THREE.MeshStandardMaterial({ color: 0xdce4ec, metalness: 0.9, roughness: 0.18, transparent: true });
   const cap = new THREE.Group();
   const capTop = mesh(new THREE.SphereGeometry(capR, 32, 16, 0, PI * 2, 0, PI / 2), capTopM, 0, 0, 0);
   const capBot = mesh(new THREE.SphereGeometry(capR, 32, 16, 0, PI * 2, PI / 2, PI / 2), capBotM, 0, 0, 0);
-  cap.add(capTop, capBot);
+  const capSeam = mesh(new THREE.TorusGeometry(capR + 0.004, 0.014, 8, 36), capSeamM, 0, 0, 0, { cast: false });
+  capSeam.rotation.x = PI / 2;
+  cap.add(capTop, capBot, capSeam);
   const capGlow = new THREE.PointLight(0xffb070, 0, 5, 2); cap.add(capGlow);
-  const capHalo = new THREE.Sprite(new THREE.SpriteMaterial({ map: X.glow(), color: 0xffb070, transparent: true, opacity: 0.8, depthWrite: false, blending: THREE.AdditiveBlending }));
-  capHalo.scale.setScalar(1.6); cap.add(capHalo);
+  const capHalo = new THREE.Sprite(new THREE.SpriteMaterial({ map: X.glow(), color: 0xffb070, transparent: true, opacity: 0.65, depthWrite: false, blending: THREE.AdditiveBlending }));
+  capHalo.scale.setScalar(1.4); cap.add(capHalo);
   cap.visible = false; s.add(cap);
+
+  // Clear acrylic delivery pipe descending from the ceiling into the top of the tank (connects from CAM 06 뽑기)
+  const OUTLET = new THREE.Vector3(-0.22, 4.95, -1.85);
+  const outletAcrylic = new THREE.ShaderMaterial({
+    uniforms: {
+      uCapY: { value: 99.0 },
+      uCapCol: { value: new THREE.Color(0xffffff) },
+      uCapGlow: { value: 0.0 },
+    },
+    vertexShader: `
+      varying vec3 vNormalW;
+      varying vec3 vPosW;
+      void main() {
+        vec4 wp = modelMatrix * vec4(position, 1.0);
+        vPosW = wp.xyz;
+        vNormalW = normalize(mat3(modelMatrix) * normal);
+        gl_Position = projectionMatrix * viewMatrix * wp;
+      }`,
+    fragmentShader: `
+      uniform float uCapY, uCapGlow;
+      uniform vec3 uCapCol;
+      varying vec3 vNormalW;
+      varying vec3 vPosW;
+      void main() {
+        vec3 N = normalize(vNormalW);
+        if (!gl_FrontFacing) N = -N;
+        vec3 V = normalize(cameraPosition - vPosW);
+        float ndv = clamp(abs(dot(N, V)), 0.0, 1.0);
+        float fres = pow(1.0 - ndv, 2.1);
+        vec3 L = normalize(vec3(0.35, 0.75, 0.55));
+        float spec = pow(max(dot(N, normalize(L + V)), 0.0), 56.0);
+        float dy = vPosW.y - uCapY;
+        float capHit = exp(-dy * dy * 2.2) * uCapGlow;
+        vec3 col = mix(vec3(0.55, 0.85, 0.96), vec3(0.92, 0.99, 1.0), fres) + vec3(0.85, 0.98, 1.0) * spec * 0.9 + uCapCol * capHit * (0.55 + fres * 1.1);
+        float alpha = clamp(0.08 + fres * 0.55 + spec * 0.5 + capHit * 0.25, 0.0, 0.86);
+        gl_FragColor = vec4(col, alpha);
+      }`,
+    transparent: true, depthWrite: false, side: THREE.DoubleSide,
+  });
+  const outletSteel = new THREE.MeshStandardMaterial({ color: 0x9cb4c2, metalness: 0.88, roughness: 0.25 });
+  const outletDark = new THREE.MeshStandardMaterial({ color: 0x1a303c, metalness: 0.65, roughness: 0.42 });
+  const outletGrp = new THREE.Group();
+  outletGrp.position.set(OUTLET.x, 0, OUTLET.z);
+  const pipeBody = mesh(new THREE.CylinderGeometry(0.24, 0.24, 3.6, 32, 1, true), outletAcrylic, 0, OUTLET.y + 1.85, 0, { cast: false, receive: false });
+  pipeBody.renderOrder = 4;
+  // Machined stainless compression collar + flared bell nozzle submerged at the top of the view
+  const pipeCollar = mesh(new THREE.CylinderGeometry(0.268, 0.268, 0.11, 32), outletSteel, 0, OUTLET.y + 0.62, 0, { cast: false });
+  const pipeGasket = mesh(new THREE.CylinderGeometry(0.258, 0.258, 0.145, 32), outletDark, 0, OUTLET.y + 0.62, 0, { cast: false });
+  const nozzleProf = [new THREE.Vector2(0.235, 0.16), new THREE.Vector2(0.245, 0.08), new THREE.Vector2(0.295, 0.0), new THREE.Vector2(0.265, -0.025), new THREE.Vector2(0.225, 0.05)];
+  const pipeNozzle = mesh(new THREE.LatheGeometry(nozzleProf, 36), outletSteel, 0, OUTLET.y, 0, { cast: false });
+  const pipeLip = mesh(new THREE.TorusGeometry(0.28, 0.016, 10, 36), outletDark, 0, OUTLET.y - 0.006, 0, { cast: false });
+  pipeLip.rotation.x = PI / 2;
+  outletGrp.add(pipeBody, pipeGasket, pipeCollar, pipeNozzle, pipeLip);
+  s.add(outletGrp);
+
   // bubbles that trail the falling capsule and burst out when it opens
-  const BUB = 60, bubP = new Float32Array(BUB * 3).fill(-99), bubV = new Float32Array(BUB);
+  const BUB = 72, bubP = new Float32Array(BUB * 3).fill(-99), bubV = new Float32Array(BUB);
   const bubG = new THREE.BufferGeometry(); bubG.setAttribute('position', new THREE.BufferAttribute(bubP, 3));
-  const bubbles = new THREE.Points(bubG, new THREE.PointsMaterial({ color: 0xe8fbff, size: 0.05, transparent: true, opacity: 0.7, depthWrite: false }));
+  const bubbles = new THREE.Points(bubG, new THREE.PointsMaterial({ color: 0xe8fbff, size: 0.055, transparent: true, opacity: 0.72, depthWrite: false }));
   bubbles.frustumCulled = false; s.add(bubbles);
   let bubI = 0;
   const bubble = (at, spread) => { const i = bubI++ % BUB; bubP.set([at.x + (Math.random() - 0.5) * spread, at.y + (Math.random() - 0.5) * spread, at.z + (Math.random() - 0.5) * spread], i * 3); bubV[i] = 0.5 + Math.random() * 0.8; };
@@ -555,24 +613,56 @@ export function createAquarium(ctx) {
         }
         strayIM.instanceMatrix.needsUpdate = true;
       }
-      // capsule from the 뽑기: falls in from the surface, sinks rocking, pops open, a fish swims out
+      // capsule from the 뽑기: shoots down the clear acrylic delivery pipe, exits the stainless nozzle with bubbles, sinks rocking, pops open, a fish swims out
+      outletAcrylic.uniforms.uCapGlow.value = 0;
+      if (!drop && Math.random() < dt * 1.4) bubble(OUTLET, 0.22); // subtle ambient micro-bubble at nozzle rim
       if (!drop && drops.length) {
-        drop = { c: drops.shift(), t: 0, x: (Math.random() - 0.5) * 1.4, z: -1.7 - Math.random() * 0.3, open: false };
-        capTopM.color.set(drop.c); capGlow.color.set(drop.c); capHalo.material.color.set(drop.c); capHalo.material.opacity = 0.8;
+        drop = { c: drops.shift(), t: 0, x: OUTLET.x + (Math.random() - 0.5) * 1.1, z: OUTLET.z + (Math.random() - 0.5) * 0.25, open: false, exited: false };
+        capTopM.color.set(drop.c); capTopM.emissive.set(drop.c); capBotM.emissive.set(drop.c);
+        capGlow.color.set(drop.c); capHalo.material.color.set(drop.c); capHalo.material.opacity = 0.6;
+        outletAcrylic.uniforms.uCapCol.value.set(drop.c);
         capTop.position.set(0, 0, 0); capTop.rotation.set(0, 0, 0);
-        capTopM.opacity = capBotM.opacity = 1; cap.visible = true;
+        cap.scale.setScalar(0.68);
+        capTopM.opacity = capBotM.opacity = capSeamM.opacity = 1; cap.visible = true;
       }
       if (drop) {
-        const SINK = 2.4, u = (drop.t += dt);
+        const PIPE_T = 0.55, SINK = 1.95, u = (drop.t += dt);
         if (!drop.open) {
-          const k = Math.min(1, u / SINK), e = 1 - Math.pow(1 - k, 2.4);
-          cap.position.set(drop.x + Math.sin(u * 2.3) * 0.12 * k, 8.2 + (2.6 - 8.2) * e, drop.z);
-          cap.rotation.set(Math.sin(u * 1.9) * 0.5, u * 1.2, Math.cos(u * 1.5) * 0.35);
-          capGlow.intensity = 2.5;
-          if (Math.random() < dt * 25) bubble(cap.position, 0.15);
-          if (u > SINK + 0.25) {
+          if (u < PIPE_T) {
+            // Sliding briskly down inside the clear vertical acrylic delivery pipe
+            const pk = u / PIPE_T;
+            const py = 6.75 + (OUTLET.y - 6.75) * (pk * pk * (1.8 - 0.8 * pk));
+            cap.position.set(OUTLET.x, py, OUTLET.z);
+            cap.rotation.set(u * 4.0, u * 2.5, 0);
+            cap.scale.setScalar(0.68);
+            capGlow.intensity = 2.4;
+            outletAcrylic.uniforms.uCapY.value = py;
+            outletAcrylic.uniforms.uCapGlow.value = 1.15;
+          } else {
+            if (!drop.exited) {
+              drop.exited = true;
+              for (let i = 0; i < 18; i++) bubble(OUTLET, 0.36);
+            }
+            const su = u - PIPE_T;
+            const k = Math.min(1, su / SINK), e = 1 - Math.pow(1 - k, 2.3);
+            const pop = Math.min(1, su / 0.25);
+            cap.scale.setScalar(0.68 + 0.32 * (1 - Math.pow(1 - pop, 3)));
+            cap.position.set(
+              OUTLET.x + (drop.x - OUTLET.x) * e + Math.sin(su * 2.3) * 0.12 * k,
+              OUTLET.y + (2.55 - OUTLET.y) * e,
+              OUTLET.z + (drop.z - OUTLET.z) * e
+            );
+            cap.rotation.set(Math.sin(su * 1.9) * 0.5, su * 1.2, Math.cos(su * 1.5) * 0.35);
+            capGlow.intensity = 2.2;
+            if (su < 0.45) {
+              outletAcrylic.uniforms.uCapY.value = OUTLET.y;
+              outletAcrylic.uniforms.uCapGlow.value = (1 - su / 0.45) * 0.7;
+            }
+            if (Math.random() < dt * 24) bubble(cap.position, 0.16);
+          }
+          if (u > PIPE_T + SINK + 0.22) {
             drop.open = true; drop.ot = u;
-            for (let i = 0; i < 26; i++) bubble(cap.position, 0.35);
+            for (let i = 0; i < 28; i++) bubble(cap.position, 0.38);
             const f = { pos: cap.position.clone(), goal: new THREE.Vector3(), col: new THREE.Color(drop.c), born: t,
               yaw: (Math.random() - 0.5) * 1.6, pitch: 0.2, bank: 0, speed: 1.6, cruise: 0.32 + Math.random() * 0.18, len: 0.62 + Math.random() * 0.1,
               q: new THREE.Quaternion(), e: new THREE.Euler() };
@@ -583,10 +673,12 @@ export function createAquarium(ctx) {
         } else {
           const o = Math.min(1, (u - drop.ot) / 0.9), e = 1 - Math.pow(1 - o, 3);
           capTop.position.set(0, 0.28 * e, -0.05 * e); capTop.rotation.x = -1.3 * e;
-          capGlow.intensity = 9 * (1 - o) * (1 - o); capHalo.material.opacity = 0.8 + 1.5 * (1 - o) * (1 - o) - o * 0.8; capHalo.scale.setScalar(1.6 + 2.5 * e);
+          capGlow.intensity = 5.5 * (1 - o) * (1 - o);
+          capHalo.material.opacity = 0.65 * (1 - o * 0.9) + 0.65 * (1 - o) * (1 - o);
+          capHalo.scale.setScalar(1.4 + 2.0 * e);
           cap.position.y -= dt * 0.25;
           const fadeOut = Math.min(1, Math.max(0, (u - drop.ot - 1.2) / 1.6));
-          capTopM.opacity = capBotM.opacity = 1 - fadeOut;
+          capTopM.opacity = capBotM.opacity = capSeamM.opacity = 1 - fadeOut;
           if (fadeOut >= 1) { cap.visible = false; drop = null; }
         }
       }

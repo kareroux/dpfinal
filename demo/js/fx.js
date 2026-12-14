@@ -39,14 +39,26 @@ export function makePost() {
 
         float ca = (0.0010 + 0.004 * r2) * (1.0 - uClean * 0.8) + uGlitch * 0.006;
         vec3 col = vec3(tap(uv + vec2(ca, 0.0)).r, tap(uv).g, tap(uv - vec2(ca, 0.0)).b);
-        if (uBloom > 0.0) {                               // soft glow around bright areas
+        if (uBloom > 0.0) {                               // soft optical halation without discrete dot ghosts
           vec3 b = vec3(0.0);
+          float wSum = 0.0;
+          // Interleaved gradient noise rotates the spiral per pixel so small bright sources blend smoothly
+          float rot = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) * 6.2831853;
+          vec2 rad = vec2(0.018, 0.028);
           for (int i = 0; i < 24; i++) {
-            float a = float(i) * 2.39996, rr = sqrt(float(i) + 0.5) / 4.9;
-            vec2 o = vec2(cos(a), sin(a)) * rr * vec2(0.05, 0.08);
-            b += max(tap(uv + o) - 0.55, 0.0);
+            float a = float(i) * 2.3999632 + rot;
+            float rr = sqrt((float(i) + 0.5) / 24.0);
+            float w = exp(-3.4 * rr * rr);
+            vec2 o = vec2(cos(a), sin(a)) * rr * rad;
+            vec3 s = tap(uv + o);
+            float lum = max(s.r, max(s.g, s.b));
+            float knee = smoothstep(0.62, 1.15, lum);
+            vec3 ex = max(s - 0.62, 0.0) * knee;
+            ex = ex / (1.0 + ex * 0.75);                  // compress HDR spikes so bulbs never blow out to white blobs
+            b += ex * w;
+            wSum += w;
           }
-          col += b / 24.0 * uBloom * 3.0;
+          col += (b / wSum) * uBloom * 1.45;
         }
         col = aces(col * uExposure);
         col = pow(col, vec3(1.0 / 2.2));
