@@ -5,7 +5,8 @@
    Every change to /info gets its own small version, so any earlier state can be opened again. */
 (() => {
   const VERSIONS = [
-    { id: '16g', path: 'v/16g/', date: '12/15', label: '첫 화면 설명줄 빼기(캡션·연동·배너), 제목 왼쪽 정렬 (현재)' },
+    { id: '16h', path: 'v/16h/', date: '12/15', label: '관람 안내 줄이기(수칙 4개, 표 3줄), 폐장 칸 한 줄 (현재)' },
+    { id: '16g', path: 'v/16g/', date: '12/15', label: '첫 화면 설명줄 빼기(캡션·연동·배너), 제목 왼쪽 정렬' },
     { id: '16f', path: 'v/16f/', date: '12/15', label: '제목 옆 작은 글씨·카메라 설명 빼기' },
     { id: '16e', path: 'v/16e/', date: '12/15', label: '수조 정보 표 빼고 CAM 01 한 화면으로' },
     { id: '16d', path: 'v/16d/', date: '12/15', label: '수조 녹화보기 창을 빼고 CAM 01을 크게' },
