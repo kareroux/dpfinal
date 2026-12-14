@@ -143,12 +143,12 @@
             <table class="spec">
               <tr><th>화면</th><td class="link">CAM 02 로비 뽑기</td></tr>
               <tr><th>크기</th><td><span class="tbd">[가로 × 세로 × 높이 mm]</span></td></tr>
-              <tr><th>하우징</th><td><span class="tbd">[구조]</span></td></tr>
+              <tr><th>하우징</th><td>노란 반투명 원통(뽑기통)을 흰 A자 프레임이 받치고, 크랭크 손잡이로 돌린다. 전장과 건전지는 원통 안에서 함께 돈다.</td></tr>
               <tr><th>체결</th><td><span class="tbd">[체결, 조인트 방법]</span></td></tr>
-              <tr><th>회로</th><td><span class="tbd">[회로]</span></td></tr>
-              <tr><th>컨트롤러</th><td><span class="tbd">[보드]</span></td></tr>
-              <tr><th>광원</th><td><span class="tbd">[LED]</span></td></tr>
-              <tr><th>입력</th><td>손잡이 회전. 뽑기통 안에 아이폰을 넣어 바퀴 수를 센다 (<a href="#link">연동 안내</a>) <span class="tbd">[센서]</span></td></tr>
+              <tr><th>회로</th><td>MPU6050 자이로(레벨 시프터 거쳐 A4/A5), DFR0457 MOSFET(D9)으로 LED 스트립 PWM, 5 V UBEC, AA 6개</td></tr>
+              <tr><th>컨트롤러</th><td>Arduino UNO R3</td></tr>
+              <tr><th>광원</th><td>백색 5 V LED 스트립 2개. 오른쪽으로 돌리면 밝아지고 왼쪽은 어두워진다(4.5바퀴 전체 범위), 세 바퀴마다 한 번 번쩍.</td></tr>
+              <tr><th>입력</th><td>손잡이 회전. 원통 안 MPU6050 자이로가 회전을 잡아 밝기를 바꾸고 바퀴 수를 센다. 바퀴 수는 블루투스로 전시장 컴퓨터에 보낸다 (<a href="#link">연동 안내</a>).</td></tr>
             </table>
           </article>
           <article class="item" id="fishbowl">
@@ -202,11 +202,11 @@
           <tr><th>움직임</th><td>물고기가 손 위로 모였다 흩어짐, 먹이에 몰려듦, 위로 떠올라 꺼짐</td><td>같은 규칙의 물고기(조명 펌웨어 코드를 /demo로 옮김)</td></tr>
           <tr><th>형태 모티프</th><td>어항의 상자형 수조, 뽑기의 유리구와 캡슐</td><td>수조캠 속 수조와 뽑기 기계, 캡슐</td></tr>
           <tr><th>이름</th><td>어항, 뽑기</td><td>CAM 01 대형 수조, CAM 02 로비 뽑기</td></tr>
-          <tr><th>가라폰의 신호</th><td>뽑기통 안에 넣은 아이폰이 통이 도는 것을 센다</td><td>아이폰이 릴레이(Cloudflare)로 바퀴 수를 보내고, /demo가 받는다. 세 바퀴마다 캡슐이 나온다</td></tr>
+          <tr><th>가라폰의 신호</th><td>원통 안 Arduino가 자이로로 바퀴 수를 센다</td><td>블루투스 모듈(HC-05)이 바퀴 수를 무선으로 보내고, /demo가 블루투스 시리얼 포트로 받는다. 세 바퀴마다 캡슐이 나온다</td></tr>
           <tr><th>어항의 신호</th><td>Arduino UNO가 USB 시리얼로 대화한다</td><td>/demo가 브라우저 Web Serial로 시리얼에 연결한다. 센서 값은 조명에서 화면으로, 물고기를 늘리는 명령은 화면에서 조명으로 간다</td></tr>
           <tr><th>화면에서 조명으로</th><td><span class="tbd">[먹이, 하얀 물고기 추가, 주황 물고기 휴식, 손 따라오기]</span></td><td><span class="tbd">[수조캠의 단계 진행]</span></td></tr>
         </table>
-        <p>신호 경로. 어항: 조명의 센서, Arduino, USB 시리얼, 브라우저 Web Serial, 실시간 수조캠 화면. 가라폰: 뽑기통 속 아이폰, 릴레이, 실시간 수조캠 화면(전시장 컴퓨터와 두 조명은 서로 직접 선으로 이어지지 않는다). <span class="tbd">[화면에서 조명으로 가는 경로]</span></p>
+        <p>신호 경로. 어항: 조명의 센서, Arduino, USB 시리얼, 브라우저 Web Serial, 실시간 수조캠 화면. 가라폰: 원통 속 자이로, Arduino, 블루투스, 브라우저 Web Serial, 실시간 수조캠 화면(원통이 돌기 때문에 가라폰은 선 없이 블루투스로 잇는다). <span class="tbd">[화면에서 조명으로 가는 경로]</span></p>
       </div>
     </section>
 
