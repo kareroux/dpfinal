@@ -98,7 +98,7 @@ function sizeTargets() {
   for (const f of feeds) {
     const big = !!f.live;
     const r = big ? f.el.getBoundingClientRect() : smallRect;
-    const scale = (big ? PR : Math.min(PR, 1) * 0.8) * (big && f.res ? f.res : 1);
+    const scale = (big ? PR : Math.min(PR, 1) * 0.30) * (big && f.res ? f.res : 1);
     let w = Math.max(64, Math.round(r.width * scale)), h = Math.max(48, Math.round(r.height * scale));
     f.aspect = r.width / Math.max(1, r.height);
     if (f.lowH && h > f.lowH) { h = f.lowH; w = Math.round(h * f.aspect); }   // PS1 feeds: few big crisp pixels
@@ -235,15 +235,15 @@ function frame() {
     u.tDiffuse.value = f.rt.texture;
     u.uTime.value = t;
     u.uSat.value = f.sat;
-    u.uExposure.value = f.exposure || 1;
+    u.uExposure.value = (f.exposure || 1) * (isBig ? 1 : 0.82);
     u.uGlitch.value = f.glitch + (f.lost > 0 ? 0.6 : 0);
     u.uLost.value = f.lost > 0 ? 0.85 : 0;
-    u.uDim.value = isBig ? 1 : 0.78;
+    u.uDim.value = isBig ? 1 : 0.58;
     u.uSeed.value = f.seed;
     u.uBloom.value = (f.bloom || 0) * f.sat;
-    u.uClean.value = (f.clean || 0) * f.sat;
+    u.uClean.value = isBig ? (f.clean || 0) : -1.1;
     u.uQuant.value = f.lowH ? 1 : 0;
-    u.uVig.value = 1 + ((f.vignette || 1) - 1) * f.sat;
+    u.uVig.value = isBig ? (f.vignette || 1) : 1.75;
     u.uRes.value.set(r.width * PR, r.height * PR);
     renderer.setRenderTarget(null);
     renderer.setViewport(r.left, H - r.bottom, r.width, r.height);
