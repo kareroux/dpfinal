@@ -3,13 +3,6 @@
 // The play copy of v13 (capsule cards, tank messages, CH 03 broadcast, tour places) now belongs to /demo and is not here.
 // Edit the words here; b3.js reads this file.
 export const COPY = {
-  "ticker": [
-    "해저마을 봄맞이 개편! 대형 수조 새 단장 완료^^",
-    "3월 매주 토요일 오후 2시 물고기 먹이주기 체험 열려요!",
-    "단체 관람 및 유치원 견학은 안내 데스크로 문의해 주세요.",
-    "폐장 후에도 혼자 남으신 분은 수조 앞을 천천히 둘러보세요.",
-    "로비 기념품점 옆 뽑기 기계가 새 캡슐로 가득 채워졌어요!"
-  ],
   "rules": [
     "관람 중에는 사진 플래시를 꺼 주세요. 물고기들이 놀랄 수 있어요.",
     "수조 유리를 세게 두드리지 마시고 손바닥만 살며시 대어 주세요.",
@@ -40,7 +33,7 @@ export const COPY = {
   "guestbook_reply": "{name}님, 다시 찾아주셔서 반가워요^^ 수조 친구들도 금방 알아볼 거예요!",
   "guestbook_old": "주황물고기 손대니까 따라왓어요!! 나도 여기 오래 잇고십다",
   "dialogs": {
-    "closed": "지금은 폐장 시간이에요. 그래도 들어와 계신 분은 마지막까지 천천히 보고 가셔도 좋아요^^"
+    "way": "해저마을 아쿠아리움은 DOT 전시장 안에 있습니다. 전시실 번호는 [TBD]. 정문으로 들어오셔서 불이 켜진 수조 쪽으로 오시면 됩니다. 나가는 길은 안내 데스크에 물어 주세요^^"
   },
   "closing": {
     "title": "편안한 밤 되세요",

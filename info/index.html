@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=VT323&display=swap">
-<link rel="stylesheet" href="style.css?v=15c">
+<link rel="stylesheet" href="style.css?v=15d">
 </head>
 <body>
 
@@ -27,87 +27,70 @@
 </header>
 <main id="top">
 
-<div class="aq" id="lamps">
-  <header class="aq-head">
+<!-- the homepage, laid out like a 2001 table site: one narrow column on black -->
+<div class="site" id="lamps">
+  <header class="masthead">
+    <i class="flag fl-l" aria-hidden="true"></i><i class="flag fl-r" aria-hidden="true"></i>
     <p class="welcome">해저마을 아쿠아리움 홈페이지에 오신 것을 환영합니다</p>
-    <div class="toprow">
-      <h1 class="logo"><i class="flag" aria-hidden="true"></i><b>해저<em>마을</em></b><span>아쿠아리움</span></h1>
-      <button type="button" class="login" id="hours"><b>오늘 관람이 끝났습니다</b><br>관람 10:00 ~ 21:00, 지금 <span class="clock"></span></button>
-    </div>
-    <div class="ticker" aria-hidden="true"><span id="ticker"></span></div>
-    <nav class="menu gnb" aria-label="바로가기">
-      <a href="#demo" style="--bg:url(img/cam/cam03.jpg);--tint:#5f7d96"><span>전시장 체험</span></a>
-      <a href="#visit" style="--bg:url(img/cam/cam02.jpg);--tint:#666"><span>관람 안내</span></a>
-      <a href="#guestbook" style="--bg:url(img/cam/cam05.jpg);--tint:#a07a3c"><span>방명록</span></a>
-      <a href="#record" style="--bg:url(img/cam/cam09.jpg);--tint:#5f8a52"><span>만든 기록</span></a>
-    </nav>
+    <h1 class="title"><b>해저<em>마을</em></b> <span>아쿠아리움</span></h1>
+    <p class="hours">오늘 관람이 끝났습니다 · 관람 10:00 ~ 21:00</p>
   </header>
 
-  <!-- first screen: a 2003 portal main area. The big tank and the gacha live in /demo; the banner is the way in -->
-  <div class="main3">
-    <section class="box mainvis" id="demo" aria-label="전시장 체험">
-      <h2 class="bh">전시장 체험<small>B1 대형 수조, 1F 로비 뽑기</small></h2>
-      <a class="slides" id="slides" href="../demo/" aria-label="전시장 화면 보기">
-        <span class="slide on" data-i="0"><img src="img/ai_hero_room.jpg" alt="불이 꺼진 대형 수조 홀" width="1672" height="941"><b class="cap">해저마을 봄맞이 개편! 대형 수조 새 단장</b></span>
-        <span class="slide" data-i="1"><img src="img/cam/cam06.jpg" alt="흑백 CCTV 화면. 줄무늬 벽 앞에 뽑기 기계가 서 있다." width="888" height="528" loading="lazy"><b class="cap">로비 뽑기 기념품점 옆으로 이사했어요</b></span>
-        <span class="slide" data-i="2"><img src="img/ai_porthole.jpg" alt="둥근 창 너머 어항 조명이 켜져 있다." width="1672" height="941" loading="lazy"><b class="cap">폐장 후에도 수조는 쉬지 않아요^^</b></span>
-        <span class="osd o-l"><i class="recdot"></i>REC <em id="camName">CAM 01</em></span>
-        <span class="osd o-r" id="slTime">2003.03.27 21:41:07</span>
-        <span class="go">전시장 화면 보기 &#9654;</span>
-      </a>
-      <div class="dots" role="group" aria-label="배너 넘기기"><button type="button" data-i="0" class="on" aria-label="첫째 배너"></button><button type="button" data-i="1" aria-label="둘째 배너"></button><button type="button" data-i="2" aria-label="셋째 배너"></button></div>
-    </section>
-    <div class="side3">
-      <section class="box notice" aria-label="공지사항">
-        <h2 class="bh">공지사항<small>더보기 +</small></h2>
-        <ul>
-          <li><span>03.27</span>[안내] 폐장 후 관내에 남아 계신 관람객은 안내 데스크로 와 주세요</li>
-          <li><span>03.25</span>[알림] 대형 수조 물고기 수 변동 안내</li>
-          <li><span>03.21</span>[이벤트] 봄맞이 방명록 이벤트</li>
-          <li><span>03.14</span>[안내] 로비 뽑기 1F 기념품점 옆 이전</li>
-        </ul>
-      </section>
-      <section class="box today" aria-label="오늘의 관람">
-        <h2 class="bh">오늘의 관람<small>2003.03.27</small></h2>
-        <table class="hrs"><tr><th>관람 시간</th><td>10:00 ~ 21:00</td></tr><tr><th>오늘 상태</th><td><b class="closed">폐장</b></td></tr><tr><th>관람객</th><td>12명 · 퇴장 0명</td></tr></table>
-      </section>
-      <section class="box quick" aria-label="빠른 안내">
-        <h2 class="bh">빠른 안내</h2>
-        <div class="qgrid">
-          <a href="#visit"><i class="qi qi-v" aria-hidden="true"></i>관람 안내</a>
-          <a href="#guestbook"><i class="qi qi-g" aria-hidden="true"></i>방명록</a>
-          <a href="#record"><i class="qi qi-r" aria-hidden="true"></i>만든 기록</a>
-          <a href="../demo/"><i class="qi qi-d" aria-hidden="true"></i>전시장 체험</a>
-        </div>
-      </section>
-    </div>
+  <div class="hero" id="demo">
+    <!-- the whole photo is the exhibition entrance -->
+    <a class="oval" href="../demo/" aria-label="전시장 입구, 대형 수조와 로비 뽑기 화면 보기">
+      <span class="ph"><img src="img/ai_hero_room.jpg" alt="불이 꺼진 대형 수조 홀" width="1672" height="941"></span>
+      <span class="emblem" aria-hidden="true">
+        <span class="em-top"><svg class="fish" viewBox="0 0 40 24" width="34" height="20"><path d="M2 12 C8 3 22 2 30 10 L38 4 L36 12 L38 20 L30 14 C22 22 8 21 2 12 Z" fill="#ff9a3c" stroke="#5a1f00" stroke-width="1.5"/><circle cx="10" cy="10" r="2" fill="#2a0e00"/></svg>해저<em>마을</em></span>
+        <span class="em-bot">아쿠아리움<i class="broken"></i></span>
+      </span>
+      <span class="place"><i>B1 대형 수조 · 1F 로비 뽑기 · 2F 기념품점</i><i>그리고 바닷가 마을 여러분</i></span>
+      <span class="broken-pair" aria-hidden="true"><i class="broken"></i><i class="broken"></i></span>
+    </a>
+    <p class="hcap"><a href="../demo/">로비 뽑기와 대형 수조는 전시장에서 직접 돌려 보세요</a></p>
+
+    <nav class="menu" aria-label="바로가기">
+      <a class="m1" href="../demo/" style="--img:url(img/cam/cam03_on.jpg)"><span>전시장 체험</span></a>
+      <a class="m2" href="#visit" style="--img:url(img/cam/cam02.jpg)"><span>관람 안내</span></a>
+      <a class="m3" href="#guestbook" style="--img:url(img/cam/cam05.jpg)"><span>방명록</span></a>
+      <a class="m4" href="#record" style="--img:url(img/ai_workshop.jpg)"><span>만든 기록</span></a>
+      <button class="m5" type="button" id="way" style="--img:url(img/cam/cam09.jpg)"><span>오시는 길</span></button>
+    </nav>
   </div>
 
-  <section class="box visit" id="visit">
-    <h2 class="bh">관람 안내<small>문의 032-000-0327</small></h2>
-    <div class="vgrid">
-      <div><table class="hrs">
-        <tr><th>관람 시간</th><td>10:00 ~ 21:00 (입장 마감 20:00)</td></tr>
-        <tr><th>휴관</th><td>연중무휴</td></tr>
-        <tr><th>먹이 주기</th><td>매일 11:00, 17:00 (하루 두 번)</td></tr>
-        <tr><th>미아 보호소</th><td>B2 안내 데스크 옆</td></tr>
-        <tr><th>대형 수조</th><td>B1, 손바닥만 살며시 대어 주세요</td></tr>
-        <tr><th>로비 뽑기</th><td>1F 기념품점 옆, 한 분당 하루 열 번까지</td></tr>
-        <tr><th>체험 장소</th><td>전시장 컴퓨터 앞 (<a href="../demo/">/demo</a>)</td></tr>
-      </table>
-      <p class="counter12">오늘 관람객 12명 · 퇴장 0명</p></div>
-      <div>
-        <h3>관람 수칙</h3>
-        <ol class="rules" id="rules"></ol>
-        <h3>관내 안내판</h3>
-        <ul class="signs" id="signs" aria-label="관내 안내판"></ul>
-        <p class="calmsign">이 안내판은 오늘도 제자리에 있습니다. 걱정하지 마세요.</p>
-      </div>
-    </div>
+  <section class="favorites" aria-labelledby="favH">
+    <h2 class="sh" id="favH">즐겨 찾는 수조</h2>
+    <ul class="favs">
+      <li><a href="#fishbowl"><img src="img/cam/cam03_on.jpg" alt="CAM 01, 불이 켜진 대형 수조" loading="lazy"><b class="osd"><i class="recdot"></i>CAM 01 대형 수조</b></a></li>
+      <li><a href="#garapon"><img src="img/cam/cam06_on.jpg" alt="CAM 02, 줄무늬 벽 앞의 로비 뽑기 기계" loading="lazy"><b class="osd">CAM 02 로비 뽑기</b></a></li>
+      <li><a href="#hardware" class="warm"><img src="img/tmp_lamp_34.jpg" alt="어항 조명, 곡면 창 뒤의 물고기" loading="lazy"><b class="osd">CAM 03 어항 조명</b></a></li>
+      <li><a href="../demo/" class="blue"><img src="img/cam/cam09.jpg" alt="CAM 04, 둥근 창이 있는 해저 터널" loading="lazy"><b class="osd">CAM 04 해저 터널</b></a></li>
+      <li><a href="../demo/" class="rose"><img src="img/cam/cam05.jpg" alt="CAM 05, 구름 벽지가 있는 미아 보호소" loading="lazy"><b class="osd">CAM 05 미아 보호소</b></a></li>
+      <li><a href="../demo/" class="nosig" aria-label="CAM 07, 신호 없음"><b class="osd">CAM 07</b><span>신호 없음</span></a></li>
+    </ul>
   </section>
 
-  <section class="box gb" id="guestbook">
-    <h2 class="bh">방명록</h2>
+  <section class="visit" id="visit">
+    <h2 class="sh">관람 안내 <small>문의 032-000-0327</small></h2>
+    <table class="board hrs">
+      <tr><th>관람 시간</th><td>10:00 ~ 21:00 (입장 마감 20:00)</td></tr>
+      <tr><th>휴관</th><td>연중무휴</td></tr>
+      <tr><th>먹이 주기</th><td>매일 11:00, 17:00 (하루 두 번)</td></tr>
+      <tr><th>미아 보호소</th><td>B2 안내 데스크 옆</td></tr>
+      <tr><th>대형 수조</th><td>B1, 손바닥만 살며시 대어 주세요</td></tr>
+      <tr><th>로비 뽑기</th><td>1F 기념품점 옆, 한 분당 하루 열 번까지</td></tr>
+      <tr><th>체험 장소</th><td>전시장 컴퓨터 앞 (<a href="../demo/">/demo</a>)</td></tr>
+      <tr id="wayRow"><th>오시는 길</th><td>DOT 전시장 안, 전시실 <span class="tbd">[TBD]</span>. 불이 켜진 수조 쪽으로 오세요.</td></tr>
+    </table>
+    <table class="board two">
+      <tr><th>관람 수칙</th><th>관내 안내판</th></tr>
+      <tr><td><ol class="rules" id="rules"></ol></td><td><ul class="signs" id="signs" aria-label="관내 안내판"></ul><p class="calmsign">이 안내판은 오늘도 제자리에 있습니다. 걱정하지 마세요.</p></td></tr>
+    </table>
+    <p class="counter">오늘 관람객 <span class="odo">0012</span> 명 · 퇴장 <span class="odo">0000</span> 명</p>
+  </section>
+
+  <section class="gb" id="guestbook">
+    <h2 class="sh">방명록</h2>
     <form id="gbForm" autocomplete="off">
       <label>이름 <input name="who" maxlength="12" required></label>
       <label>남길 말 <input name="msg" maxlength="120" required></label>
@@ -115,17 +98,18 @@
     </form>
     <ul id="gbList"></ul>
   </section>
-</div>
 
-<section class="apply" id="closing">
-  <div class="sched"><h2><span id="closeT">폐장</span></h2><p class="closeline" id="closeLine"></p></div>
-  <div class="apply-row">
-    <div class="nosig-box"><b>실시간 수조 보기</b><span>대형 수조와 로비 뽑기는 전시장 컴퓨터에서 지금도 돌아가고 있습니다. QR을 찍으면 휴대폰에서도 수조캠을 볼 수 있습니다.</span></div>
-    <a class="exit" href="../demo/"><span class="qr" id="qr" aria-label="실시간 수조 QR 코드"></span><span>수조캠 ▶</span></a>
-  </div>
-  <p class="stay" id="stayLine"></p>
-</section>
-<p class="tolog"><a href="#record">만든 기록 보기 ↓</a></p>
+  <section class="closing" id="closing">
+    <h2 class="sh" id="closeT">폐장</h2>
+    <p class="closeline" id="closeLine"></p>
+    <table class="board live"><tr>
+      <td><b>실시간 수조 보기</b><br>대형 수조와 로비 뽑기는 전시장 컴퓨터에서 지금도 돌아가고 있습니다. QR을 찍으면 휴대폰에서도 수조캠을 볼 수 있습니다.</td>
+      <td class="qcell"><a class="exit" href="../demo/"><span class="qr" id="qr" aria-label="실시간 수조 QR 코드"></span><span>수조캠 ▶</span></a></td>
+    </tr></table>
+    <p class="stay" id="stayLine"></p>
+  </section>
+  <p class="tolog"><a href="#record">만든 기록 보기 ↓</a></p>
+</div>
 
 
 <div class="dlg" id="dlg" hidden></div>
@@ -362,10 +346,6 @@
     $$('.qr img').forEach((i) => (i.alt = '실시간 수조캠 QR 코드'));
   }
 
-  // clocks
-  const clocks = $$('.clock');
-  const tick = () => { const s = stamp(new Date()); clocks.forEach((c) => (c.textContent = s)); };
-  tick(); setInterval(tick, 1000);
   $('#lastSeen').textContent = stamp(new Date()).slice(0, 16);
 
   // leaving the tab
@@ -418,7 +398,7 @@
 
 })();
 </script>
-<script type="module" src="b3.js?v=15c"></script>
+<script type="module" src="b3.js?v=15d"></script>
 <script src="v/switch.js"></script>
 </body>
 </html>
