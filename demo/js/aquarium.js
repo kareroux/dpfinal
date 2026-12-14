@@ -14,7 +14,7 @@ import { box, mesh, newScene, cctvCam } from './rooms.js?v=4';
 
 const FISH_URL = 'https://cdn.jsdelivr.net/gh/KhronosGroup/glTF-Sample-Assets@main/Models/BarramundiFish/glTF-Binary/BarramundiFish.glb';
 const PI = Math.PI;
-const FISH = 12;                              // as on the lamp
+const FISH = 1;                              // as on the lamp
 const PLAT = 0.22;                            // viewing platform height; the glass starts here
 const TOP = 10, CEIL = 10;                     // glass top (out of frame), hall ceiling
 const CX = 2.7, SX = 4.5, SZ = -2.7;          // centre pane half-width; side panes run to (±SX, SZ)
@@ -613,7 +613,23 @@ export function createAquarium(ctx) {
   const bubble = (at, spread) => { const i = bubI++ % BUB; bubP.set([at.x + (Math.random() - 0.5) * spread, at.y + (Math.random() - 0.5) * spread, at.z + (Math.random() - 0.5) * spread], i * 3); bubV[i] = 0.5 + Math.random() * 0.8; };
   const drops = [];
   let drop = null;
-  ctx.bus?.addEventListener('capsule', (e) => drops.push(e.detail.color));
+  if (!ctx._vPool) {
+    ctx._vPool = [];
+    ctx._vPick = 0;
+    ctx.registerVisitor = (entry) => ctx._vPool.push(entry);
+    ctx.dismissVisitor = () => {
+      const alive = ctx._vPool.filter(e => !e.departed);
+      if (!alive.length) return;
+      const preferAq = (ctx._vPick++ % 2) === 0;
+      const pool = alive.filter(e => preferAq ? e.room === 'aq' : e.room !== 'aq');
+      const list = pool.length ? pool : alive;
+      const vis = list.filter(e => e.isVisible && e.isVisible());
+      const pick = (vis.length ? vis : list)[Math.floor(Math.random() * (vis.length ? vis.length : list.length))];
+      pick.departed = true;
+      pick.depart();
+    };
+  }
+  ctx.bus?.addEventListener('capsule', (e) => { drops.push(e.detail.color); ctx.dismissVisitor(); });
   const fishInfo = {};
   new GLTFLoader().load(FISH_URL, (gltf) => {
     let src = null;
@@ -654,6 +670,7 @@ export function createAquarium(ctx) {
     const pal = [0xf2c640, 0xd8eaf4, 0x9ec0d4, 0x4e86d0, 0xd8743a, 0x7ec8bc, 0xe8d8a8];
     strays.forEach((f, i) => strayIM.setColorAt(i, new THREE.Color(pal[i % pal.length])));
     strayIM.instanceColor.needsUpdate = true;
+    school.visible = false; big.visible = false; strayIM.visible = false;
     newIM = mk(NEW_MAX, (m) => { m.color = new THREE.Color(1, 1, 1); m.metalness = 0.12; m.roughness = 0.38; m.emissive = new THREE.Color(0x323232); m.emissiveIntensity = 0.7; }, 0.07, 10);
     for (let i = 0; i < NEW_MAX; i++) newIM.setColorAt(i, new THREE.Color(1, 1, 1));
     newIM.count = 0;
@@ -889,6 +906,17 @@ export function createAquarium(ctx) {
       strollAct.setEffectiveWeight(v.walkW);
       mixer.update(0.016);
       visitors.push(v);
+      ctx.registerVisitor?.({
+        room: 'aq',
+        departed: false,
+        isVisible: () => v.state !== 'wait' && v.state !== 'gone',
+        depart: () => {
+          v.departed = true;
+          if (v.state === 'gone') continue;
+        if (v.state === 'wait') { v.state = 'gone'; v.wrap.visible = false; }
+          else sendExit(v);
+        },
+      });
     }
     visitorInfo.loaded = visitors.length;
   }).catch((e) => { visitorInfo.error = String(e); });
@@ -1192,6 +1220,7 @@ export function createAquarium(ctx) {
             if (dist < reach) {
               v.queue.shift();
               if (wp.exit) {
+                if (v.departed) { v.state = 'gone'; v.wrap.visible = false; continue; }
                 v.state = 'wait';
                 v.wrap.visible = false;
                 v.timer = rnd(4, 13);

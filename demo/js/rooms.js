@@ -265,6 +265,92 @@ function makeShark(m) {
 }
 
 // ── 01 메인 수조 B (high corner CCTV of the live main tank) ──
+
+// ── lightweight shadowy CCTV visitors for ambient feeds (permanently depart on capsule) ──
+function addRoomVisitors(s, ctx, roomName, specs) {
+  if (!ctx._vPool) {
+    ctx._vPool = [];
+    ctx._vPick = 0;
+    ctx.registerVisitor = (entry) => ctx._vPool.push(entry);
+    ctx.dismissVisitor = () => {
+      const alive = ctx._vPool.filter(e => !e.departed);
+      if (!alive.length) return;
+      const preferAq = (ctx._vPick++ % 2) === 0;
+      const pool = alive.filter(e => preferAq ? e.room === 'aq' : e.room !== 'aq');
+      const list = pool.length ? pool : alive;
+      const vis = list.filter(e => e.isVisible && e.isVisible());
+      const pick = (vis.length ? vis : list)[Math.floor(Math.random() * (vis.length ? vis.length : list.length))];
+      pick.departed = true;
+      pick.depart();
+    };
+  }
+  const bodyM = new THREE.MeshStandardMaterial({ color: 0x0b1218, roughness: 0.92, metalness: 0.04 });
+  const shM = new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.42, depthWrite: false });
+  const list = specs.map((sp, i) => {
+    const g = new THREE.Group();
+    const sc = sp.scale || (0.94 + (i % 3) * 0.05);
+    g.scale.setScalar(sc);
+    const sh = new THREE.Mesh(new THREE.CircleGeometry(0.32, 16), shM);
+    sh.rotation.x = -Math.PI / 2; sh.position.y = 0.015; g.add(sh);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.115, 10, 8), bodyM); head.position.y = 1.58; g.add(head);
+    const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.21, 0.66, 10), bodyM); torso.position.y = 1.14; g.add(torso);
+    const legGeo = new THREE.CylinderGeometry(0.058, 0.046, 0.78, 8);
+    legGeo.translate(0, -0.39, 0);
+    const lLeg = new THREE.Mesh(legGeo, bodyM); lLeg.position.set(-0.085, 0.80, 0); g.add(lLeg);
+    const rLeg = new THREE.Mesh(legGeo, bodyM); rLeg.position.set(0.085, 0.80, 0); g.add(rLeg);
+    const armGeo = new THREE.CylinderGeometry(0.042, 0.036, 0.56, 8);
+    armGeo.translate(0, -0.28, 0);
+    const lArm = new THREE.Mesh(armGeo, bodyM); lArm.position.set(-0.20, 1.40, 0); g.add(lArm);
+    const rArm = new THREE.Mesh(armGeo, bodyM); rArm.position.set(0.20, 1.40, 0); g.add(rArm);
+    const x0 = sp.pts[0][0], z0 = sp.pts[0][1];
+    g.position.set(x0, 0, z0);
+    s.add(g);
+    const v = {
+      g, lLeg, rLeg, lArm, rArm,
+      pts: sp.pts, exit: sp.exit, idx: 0,
+      x: x0, z: z0, yaw: sp.yaw || 0,
+      state: 'gaze', timer: 2 + i * 2.3, phase: i * 1.9,
+      speed: 0.72 + (i % 2) * 0.14, departed: false,
+    };
+    ctx.registerVisitor({
+      room: roomName,
+      departed: false,
+      isVisible: () => v.state !== 'gone',
+      depart: () => { v.departed = true; v.state = 'exit'; },
+    });
+    return v;
+  });
+  return (dt, t) => {
+    for (const v of list) {
+      if (v.state === 'gone') continue;
+      let walking = false;
+      if (v.state === 'gaze') {
+        v.timer -= dt;
+        if (v.timer <= 0) { v.idx = (v.idx + 1) % v.pts.length; v.state = 'walk'; }
+      } else {
+        const tgt = v.state === 'exit' ? v.exit : v.pts[v.idx];
+        const dx = tgt[0] - v.x, dz = tgt[1] - v.z, dist = Math.hypot(dx, dz);
+        if (dist < 0.22) {
+          if (v.state === 'exit') { v.state = 'gone'; v.g.visible = false; continue; }
+          v.state = 'gaze'; v.timer = 4.5 + Math.random() * 6.5;
+        } else {
+          walking = true;
+          const want = Math.atan2(dx, dz);
+          let dy = want - v.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy));
+          v.yaw += THREE.MathUtils.clamp(dy, -2.4 * dt, 2.4 * dt);
+          const sp = v.state === 'exit' ? v.speed * 1.15 : v.speed;
+          v.x += (dx / dist) * sp * dt; v.z += (dz / dist) * sp * dt;
+        }
+      }
+      const sw = walking ? Math.sin(t * 5.2 + v.phase) * 0.36 : 0;
+      v.lLeg.rotation.x = sw; v.rLeg.rotation.x = -sw;
+      v.lArm.rotation.x = -sw * 0.65; v.rArm.rotation.x = sw * 0.65;
+      v.g.position.set(v.x, walking ? Math.abs(Math.sin(t * 5.2 + v.phase)) * 0.025 : 0, v.z);
+      v.g.rotation.y = v.yaw;
+    }
+  };
+}
+
 export function mainTankAngle(ctx) {
   const aq = ctx.aquarium;
   const s = aq.scene;
@@ -385,6 +471,10 @@ export function underwaterTunnel(ctx) {
   const p = new THREE.Vector3(), nxt = new THREE.Vector3();
   const camera = cctvCam(68, [1.2, 2.35, 5.2], [-0.2, 1.15, -6.5], { pan: 0.05, panSpeed: 0.05 });
 
+  const stepVisitors = addRoomVisitors(s, ctx, 'underwaterTunnel', [
+    { pts: [[-0.45, -1.5], [-0.35, -5.2], [0.25, -3.4]], exit: [0.0, 7.8], yaw: 3.0 },
+    { pts: [[0.55, -6.4], [0.35, -2.6], [-0.25, -7.8]], exit: [0.0, -16.5], yaw: 0.2 }
+  ]);
   return {
     scene: s, camera, exposure: 1.08,
     update(dt, t, inp, focused) {
@@ -414,6 +504,7 @@ export function underwaterTunnel(ctx) {
       const sa2 = (t + 0.25) * 0.12 + 0.8;
       shark.position.set(spx, spy, spz);
       shark.lookAt(Math.sin(Math.sin(sa2) * 0.92) * (R + 0.85), KNEE + Math.cos(Math.sin(sa2) * 0.92) * (R + 0.85), -3.2 + Math.cos(sa2) * 4.8);
+      stepVisitors(dt, t);
       camera.userData.step(dt, t, focused);
     },
   };
@@ -728,6 +819,10 @@ export function jellyfishGallery(ctx) {
   s.add(new THREE.HemisphereLight(0x5da4c4, 0x050a10, 0.28));
   const camera = cctvCam(66, [3.05, 2.75, 3.15], [-0.25, 1.45, -1.4], { pan: 0.05, panSpeed: 0.05 });
 
+  const stepVisitors = addRoomVisitors(s, ctx, 'jellyfishGallery', [
+    { pts: [[-1.1, -0.4], [-0.4, -1.8], [0.9, -1.2]], exit: [-4.6, 1.8], yaw: 2.5 },
+    { pts: [[1.25, 0.2], [0.55, -2.0], [-0.6, -0.9]], exit: [4.6, 2.2], yaw: -2.2 }
+  ]);
   return {
     scene: s, camera, exposure: 1.02,
     update(dt, t, inp, focused) {
@@ -766,6 +861,7 @@ export function jellyfishGallery(ctx) {
         bp.setY(i, y);
       }
       bp.needsUpdate = true;
+      stepVisitors(dt, t);
       camera.userData.step(dt, t, focused);
     },
   };
@@ -874,12 +970,16 @@ export function garage(ctx) {
   s.add(new THREE.HemisphereLight(0xb8c4d0, 0x0a0a0a, 0.12));
   const camera = cctvCam(70, [5.2, 2.6, 13.5], [-1.2, 0.3, 0], { pan: 0.1, panSpeed: 0.06 });
   const bad = tubes[1];
+  const stepVisitors = addRoomVisitors(s, ctx, 'garage', [
+    { pts: [[-1.2, 3.8], [0.8, 1.4], [-2.2, 0.6]], exit: [-11.5, 2.5], yaw: 1.8 }
+  ]);
   return {
     scene: s, camera, exposure: 1.2,
     update(dt, t, inp, focused) {
       const f = flicker(t, 8.4);
       bad.l.intensity = 5 * f;
       bad.tube.material.color.setRGB(2.4 * f, 2.5 * f, 2.4 * f);
+      stepVisitors(dt, t);
       camera.userData.step(dt, t, focused);
     },
   };
@@ -981,6 +1081,10 @@ export function exhibitCorridor(ctx) {
 
   const bad = spots[1];
   const camera = cctvCam(62, [1.85, 2.85, 9.6], [-0.55, 1.25, -3.5], { pan: 0.04, panSpeed: 0.05 });
+  const stepVisitors = addRoomVisitors(s, ctx, 'exhibitCorridor', [
+    { pts: [[-0.55, 2.2], [-0.65, -2.8], [0.45, -0.4]], exit: [0.0, 12.2], yaw: 3.1 },
+    { pts: [[0.6, -4.5], [-0.45, -1.2], [0.5, -6.2]], exit: [0.0, -13.0], yaw: 0.1 }
+  ]);
   return {
     scene: s, camera, exposure: 1.08,
     update(dt, t, inp, focused) {
@@ -989,6 +1093,7 @@ export function exhibitCorridor(ctx) {
       const f = flicker(t, 2.7);
       bad.l.intensity = 1.2 * f;
       bad.lamp.material.color.setRGB(1.9 * f, 2.2 * f, 2.3 * f);
+      stepVisitors(dt, t);
       camera.userData.step(dt, t, focused);
     },
   };

@@ -2,8 +2,8 @@ import * as THREE from 'three';
 import { RectAreaLightUniformsLib } from 'three/addons/lights/RectAreaLightUniformsLib.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { makePost } from './fx.js?v=23';
-import * as rooms from './rooms.js?v=4';
-import { createAquarium } from './aquarium.js?v=37';
+import * as rooms from './rooms.js?v=5';
+import { createAquarium } from './aquarium.js?v=38';
 import { createGacha } from './gacha.js?v=14';
 import { Input } from './input.js?v=4';
 
