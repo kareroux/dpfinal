@@ -319,14 +319,16 @@ export function createAquarium(ctx) {
   let newIM = null;
   const newbies = [];
   const newGoal = (f) => f.goal.set((Math.random() - 0.5) * 2 * (CX + 0.4), BY0 + Math.random() * 3.4, -1.8 - Math.random() * 5);
-  const capR = 0.2;
+  const capR = 0.32;
   const capTopM = new THREE.MeshPhysicalMaterial({ color: 0xff4d6d, roughness: 0.18, clearcoat: 1, clearcoatRoughness: 0.05, transparent: true, side: THREE.DoubleSide });
   const capBotM = new THREE.MeshPhysicalMaterial({ color: 0xf4f1ea, roughness: 0.22, clearcoat: 1, transparent: true, side: THREE.DoubleSide });
   const cap = new THREE.Group();
   const capTop = mesh(new THREE.SphereGeometry(capR, 32, 16, 0, PI * 2, 0, PI / 2), capTopM, 0, 0, 0);
   const capBot = mesh(new THREE.SphereGeometry(capR, 32, 16, 0, PI * 2, PI / 2, PI / 2), capBotM, 0, 0, 0);
   cap.add(capTop, capBot);
-  const capGlow = new THREE.PointLight(0xffb070, 0, 4, 2); cap.add(capGlow);
+  const capGlow = new THREE.PointLight(0xffb070, 0, 5, 2); cap.add(capGlow);
+  const capHalo = new THREE.Sprite(new THREE.SpriteMaterial({ map: X.glow(), color: 0xffb070, transparent: true, opacity: 0.8, depthWrite: false, blending: THREE.AdditiveBlending }));
+  capHalo.scale.setScalar(1.6); cap.add(capHalo);
   cap.visible = false; s.add(cap);
   // bubbles that trail the falling capsule and burst out when it opens
   const BUB = 60, bubP = new Float32Array(BUB * 3).fill(-99), bubV = new Float32Array(BUB);
@@ -555,8 +557,8 @@ export function createAquarium(ctx) {
       }
       // capsule from the 뽑기: falls in from the surface, sinks rocking, pops open, a fish swims out
       if (!drop && drops.length) {
-        drop = { c: drops.shift(), t: 0, x: (Math.random() - 0.5) * 1.6, z: -2.3 - Math.random() * 0.6, open: false };
-        capTopM.color.set(drop.c); capGlow.color.set(drop.c);
+        drop = { c: drops.shift(), t: 0, x: (Math.random() - 0.5) * 1.4, z: -1.7 - Math.random() * 0.3, open: false };
+        capTopM.color.set(drop.c); capGlow.color.set(drop.c); capHalo.material.color.set(drop.c); capHalo.material.opacity = 0.8;
         capTop.position.set(0, 0, 0); capTop.rotation.set(0, 0, 0);
         capTopM.opacity = capBotM.opacity = 1; cap.visible = true;
       }
@@ -572,7 +574,7 @@ export function createAquarium(ctx) {
             drop.open = true; drop.ot = u;
             for (let i = 0; i < 26; i++) bubble(cap.position, 0.35);
             const f = { pos: cap.position.clone(), goal: new THREE.Vector3(), col: new THREE.Color(drop.c), born: t,
-              yaw: (Math.random() - 0.5) * 1.6, pitch: 0.2, bank: 0, speed: 1.6, cruise: 0.32 + Math.random() * 0.18, len: 0.5 + Math.random() * 0.1,
+              yaw: (Math.random() - 0.5) * 1.6, pitch: 0.2, bank: 0, speed: 1.6, cruise: 0.32 + Math.random() * 0.18, len: 0.62 + Math.random() * 0.1,
               q: new THREE.Quaternion(), e: new THREE.Euler() };
             newGoal(f);
             if (newbies.length >= NEW_MAX) newbies.shift();
@@ -581,7 +583,7 @@ export function createAquarium(ctx) {
         } else {
           const o = Math.min(1, (u - drop.ot) / 0.9), e = 1 - Math.pow(1 - o, 3);
           capTop.position.set(0, 0.28 * e, -0.05 * e); capTop.rotation.x = -1.3 * e;
-          capGlow.intensity = 9 * (1 - o) * (1 - o);
+          capGlow.intensity = 9 * (1 - o) * (1 - o); capHalo.material.opacity = 0.8 + 1.5 * (1 - o) * (1 - o) - o * 0.8; capHalo.scale.setScalar(1.6 + 2.5 * e);
           cap.position.y -= dt * 0.25;
           const fadeOut = Math.min(1, Math.max(0, (u - drop.ot - 1.2) / 1.6));
           capTopM.opacity = capBotM.opacity = 1 - fadeOut;
