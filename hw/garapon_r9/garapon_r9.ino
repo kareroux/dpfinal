@@ -1,7 +1,7 @@
 /*
   GARAPON R9 = R8 with a gacha cycle:
   - Brightness follows rotation since the last capsule (either direction):
-    0 turns = MIN_GLOW, 3 turns = full.
+    0 turns = off (MIN_GLOW 0), 3 turns = full.
   - At 3 turns: party flash (PARTY_PULSES pulses at ~3 Hz, kept at or below
     3 flashes/s for visitors), a final full hold, then fade to MIN_GLOW and
     start again from 0. Rotation during the party is ignored.
@@ -76,7 +76,7 @@ const uint32_t DEEP_SAMPLE_US    = 40000UL;   // us between sensor reads in deep
 const uint32_t FLASH_RISE_MS     = 30UL;      // ms ramp up to 100%
 const uint32_t FLASH_HOLD_END_MS = 120UL;     // ms since flash start when the hold ends
 const uint32_t FLASH_FADE_MS     = 400UL;     // ms ease back to the current level
-const float    MIN_GLOW_PCT      = 4.0f;      // % output at 0 turns so the drum is never fully dark
+const float    MIN_GLOW_PCT      = 0.0f;      // % output at 0 turns (0 = off, saves battery)
 const uint8_t  PARTY_PULSES      = 6;         // celebration pulses
 const uint32_t PARTY_PERIOD_MS   = 340UL;     // ~2.9 Hz
 const uint32_t PARTY_ON_MS       = 170UL;     // bright part of each pulse
