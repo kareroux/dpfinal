@@ -210,7 +210,7 @@ export function createGacha(ctx) {
   const fl = mesh(new THREE.PlaneGeometry(RW * 2, ZFRONT - ZBACK), floorM, 0, 0.004, (ZFRONT + ZBACK) / 2, { cast: false });
   fl.rotation.x = -PI / 2; s.add(fl);
   // polished concrete floor reflector matching CAM 03
-  const refl = new Reflector(new THREE.PlaneGeometry(RW * 2, ZFRONT - ZBACK), { textureWidth: 1024, textureHeight: 1024, color: 0x8aa4b0, clipBias: 0.003 });
+  const refl = new Reflector(new THREE.PlaneGeometry(RW * 2, ZFRONT - ZBACK), { textureWidth: 256, textureHeight: 256, color: 0x8aa4b0, clipBias: 0.003 });
   refl.rotation.x = -PI / 2; refl.position.set(0, 0, (ZFRONT + ZBACK) / 2); s.add(refl);
 
   const wallM = photo('plastered_wall_04', 5, 1.8, { color: 0x355868 });
@@ -270,7 +270,7 @@ export function createGacha(ctx) {
   // ── Gift Hall Architecture: curated museum-shop shelving alcoves, display tables & counter (NO text) ──
   const souvenirPal = [0x3b7a94, 0xd8b98a, 0xc96c5a, 0x86b8c4, 0xe8e2d4, 0x4c6078, 0xdca560];
   const souvenirMats = souvenirPal.map(c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.45, metalness: 0.08 }));
-  const glassCaseM = new THREE.MeshPhysicalMaterial({ color: 0xdcf4ff, roughness: 0.08, transmission: 0.78, transparent: true, opacity: 0.35, clearcoat: 1 });
+  const glassCaseM = new THREE.MeshPhysicalMaterial({ color: 0xdcf4ff, roughness: 0.08, transparent: true, opacity: 0.26, depthWrite: false, clearcoat: 1 });
 
   // Procedural museum ocean art prints for framed posters & exhibition books (no text)
   const makeArtTex = (variant) => {
@@ -583,7 +583,7 @@ export function createGacha(ctx) {
   // Glass globe + internal chrome rod + stepped cast-crimson & brass crown cap
   const GY = 0.82 + 0.405, GR = 0.42;
   const globeMat = new THREE.MeshPhysicalMaterial({
-    color: 0xf4fbff, transmission: 0.92, thickness: 0.045, roughness: 0.04, ior: 1.48,
+    color: 0xf4fbff, transparent: true, opacity: 0.18, depthWrite: false, clearcoat: 1, roughness: 0.04, ior: 1.48,
     metalness: 0, clearcoat: 1.0, clearcoatRoughness: 0.04, envMapIntensity: 1.3, transparent: true,
   });
   machine.add(mesh(new THREE.SphereGeometry(GR, 64, 40), globeMat, 0, GY, 0, { cast: false, receive: false }));

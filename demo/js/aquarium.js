@@ -170,7 +170,7 @@ export function createAquarium(ctx) {
   const fl = mesh(new THREE.PlaneGeometry(RW * 2, RD - SZ), floorM, 0, 0, (RD + SZ) / 2, { cast: false });
   fl.rotation.x = -PI / 2; fl.position.y = 0.004; s.add(fl);
   // a real mirror under the semi-transparent floor: the glowing tank reflects softly in the dark polished concrete
-  const refl = new Reflector(new THREE.PlaneGeometry(RW * 2, RD - SZ), { textureWidth: 1024, textureHeight: 1024, color: 0x486e82, clipBias: 0.003 });
+  const refl = new Reflector(new THREE.PlaneGeometry(RW * 2, RD - SZ), { textureWidth: 256, textureHeight: 256, color: 0x486e82, clipBias: 0.003 });
   refl.rotation.x = -PI / 2; refl.position.set(0, 0, (RD + SZ) / 2); s.add(refl);
   const wallM = photo('plastered_wall_04', 2, 2, { color: 0x15252f }), darkM = photo('plastered_wall_04', 4, 2, { color: 0x09121a }), trimM = navy(0x283c48, 0.42);
   s.add(seg(-RW, SZ, -SX, SZ, 0, CEIL, wallM), seg(SX, SZ, RW, SZ, 0, CEIL, wallM));
