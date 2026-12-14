@@ -397,7 +397,7 @@ export function createAquarium(ctx) {
   });
 
   const target = new THREE.Vector3(), des = new THREE.Vector3(), push = new THREE.Vector3(), dummy = new THREE.Object3D(), m4 = new THREE.Matrix4(), sc = new THREE.Vector3(), p = new THREE.Vector3();
-  let lastSeen = -99, hadTarget = false;
+  let lastSeen = -99, hadTarget = false, wasGathering = false;
 
   const camera = cctvCam(60, camPos.toArray(), [0, 2.85, -2.5], { zoom: 57, zoomLook: [0.1, 2.0, -2.0] });
 
@@ -415,20 +415,23 @@ export function createAquarium(ctx) {
       if (n) { target.set(-1.9 + (sum / n) / 3 * 3.8, PLAT + 1.25, -1.7); lastSeen = t; hadTarget = true; }
       const gathering = n > 0;
       const scattering = !gathering && hadTarget && t - lastSeen < 1.1;
+      // hand just left: give every fish a new spot somewhere in the tank, so after the scatter they spread out
+      if (wasGathering && !gathering) fishes.forEach(newWander);
+      wasGathering = gathering;
 
       // Each fish swims forward along its own heading and can only turn so fast, banking into the turn,
       // so it changes direction in an arc instead of spinning on the spot.
       for (const f of fishes) {
         let speed = f.cruise, turn = 1.3;
         if (gathering) {
-          // come to the glass above the hand, then circle slowly there
+          // dart to the glass above the hand almost at once, then circle the spot
           push.copy(target).add(f.off).sub(f.pos);
           const d = push.length();
-          if (d > 0.7) { des.copy(push); speed = 1.2; turn = 2.0; }
-          else { des.set(-push.z, 0, push.x).multiplyScalar(f.mill > 3.14 ? 1 : -1).addScaledVector(push, 1.2); speed = 0.32; turn = 1.6; }
+          if (d > 0.7) { des.copy(push); speed = 4.2; turn = 6.0; }
+          else { des.set(-push.z, 0, push.x).addScaledVector(push, 1.2); speed = 1.1; turn = 3.5; }
         } else if (scattering) {
           des.copy(f.pos).sub(target); des.y += 0.3; des.z -= 0.8;
-          speed = 2.2; turn = 3.2;
+          speed = 3.4; turn = 4.5;
         } else {
           if (f.pos.distanceTo(f.wander) < 0.6 || Math.random() < dt * 0.08) newWander(f);
           des.copy(f.wander).sub(f.pos);
@@ -456,7 +459,7 @@ export function createAquarium(ctx) {
         f.bank += (-(yawStep / Math.max(dt, 1e-3)) * 0.25 - f.bank) * (1 - Math.exp(-dt * 4));
         // slow down a little in tight turns, like a real fish
         const target_speed = speed * (1 - Math.min(0.5, Math.abs(dy) * 0.25));
-        f.speed += (target_speed - f.speed) * (1 - Math.exp(-dt * 1.8));
+        f.speed += (target_speed - f.speed) * (1 - Math.exp(-dt * (gathering || scattering ? 7 : 1.8)));
 
         const cp = Math.cos(f.pitch);
         f.vel.set(Math.sin(f.yaw) * cp, Math.sin(f.pitch), Math.cos(f.yaw) * cp).multiplyScalar(f.speed);
