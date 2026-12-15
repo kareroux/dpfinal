@@ -5,7 +5,7 @@ import { makePost } from './fx.js?v=23';
 import * as rooms from './rooms.js?v=9';
 import { createAquarium } from './aquarium.js?v=48';
 import { createGacha } from './gacha.js?v=15';
-import { Input } from './input.js?v=9';
+import { Input } from './input.js?v=10';
 import { createStory } from './story.js?v=2';
 
 RectAreaLightUniformsLib.init();
@@ -249,6 +249,12 @@ const dots = { aquarium: linkBtn.querySelector('[data-k="aquarium"]'), gacha: li
 input.onChange = () => { for (const k in dots) dots[k].classList.toggle('on', input.links[k]); };
 if (!input.serialSupported) linkBtn.classList.add('na');
 linkBtn.addEventListener('click', () => input.connect().catch(() => {}));
+input.reconnect();
+// RESET (or R): reload the wall from its first state; lamps already allowed are reopened, which restarts them too
+const resetBtn = document.getElementById('resetBtn');
+const resetAll = () => location.reload();
+if (resetBtn) resetBtn.addEventListener('click', resetAll);
+addEventListener('keydown', (e) => { if ((e.key === 'r' || e.key === 'R') && !e.metaKey && !e.ctrlKey) resetAll(); });
 
 // software → fish: the cursor over CAM 03 leads the orange fish; a click drops food there,
 // and the 어항 lamp gets the same spot so its LED fish gather too

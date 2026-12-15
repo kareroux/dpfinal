@@ -149,9 +149,15 @@ export class Input {
     this.onChange();
   }
 
-  async connect() {
+  // ports this browser was already allowed to open: reopen them without the picker (after a reset reload)
+  async reconnect() {
     if (!this.serialSupported) return;
-    const port = await navigator.serial.requestPort();
+    for (const port of await navigator.serial.getPorts()) await this.connect(port).catch(() => {});
+  }
+
+  async connect(known) {
+    if (!this.serialSupported) return;
+    const port = known || await navigator.serial.requestPort();
     await port.open({ baudRate: 115200 });
     const rec = { writer: null, kind: null };
     try {
