@@ -1440,3 +1440,21 @@ footer.archive { border-bottom: 0; border-top: 1px solid #bbb; margin-top: 24px;
 .toprow { flex-direction: column; align-items: flex-start; gap: 2px; }
 .promo { margin: 0 0 0 112px; }
 @media (max-width: 640px) { .toprow { align-items: center; } .promo { margin: 0; } }
+
+/* 16s: 랜선아쿠아리움 소개 banner on top, over the lamp-at-home render */
+.intro { position: relative; margin: 0 0 14px; min-height: 230px; background: #000 url(img/ai_bedroom.jpg) right 30% / cover no-repeat; overflow: hidden; }
+.intro::before { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(0,0,0,.92) 0%, rgba(0,0,0,.75) 42%, rgba(0,0,0,0) 72%); }
+.intro > * { position: relative; }
+.intro-lines { margin: 18px 0 0; padding: 0 0 0 26px; display: grid; gap: 12px; max-width: 560px; }
+.intro-lines li { font: 700 16px/1.5 var(--f-gulim); color: var(--c-ink); text-shadow: 1px 1px 0 #000; }
+.intro-lines li::marker { color: #ffe08a; }
+@media (max-width: 640px) {
+  .intro { min-height: 300px; background-position: 70% 100%; background-size: auto 100%; }
+  .intro::before { background: linear-gradient(180deg, rgba(0,0,0,.9) 0%, rgba(0,0,0,.7) 55%, rgba(0,0,0,.1) 100%); }
+  .intro-lines li { font-size: 14px; }
+}
+.intro { min-height: 280px; background-size: auto 150%; background-position: right -40px top 62%; }
+.intro-lines { max-width: 660px; }
+.intro-lines li { word-break: keep-all; }
+.intro .nw { white-space: nowrap; }
+@media (max-width: 640px) { .intro { min-height: 320px; background-size: auto 100%; background-position: 72% 100%; } }
