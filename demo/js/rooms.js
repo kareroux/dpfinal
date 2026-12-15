@@ -284,7 +284,7 @@ function addRoomVisitors(s, ctx, roomName, specs) {
       pick.depart();
     };
   }
-  const bodyM = new THREE.MeshStandardMaterial({ color: 0x0b1218, roughness: 0.92, metalness: 0.04 });
+  const bodyM = new THREE.MeshStandardMaterial({ color: 0x6a7c8a, emissive: 0x5a6c7a, roughness: 0.92, metalness: 0.04 });   // lifted so the silhouettes read in the dim grey feeds
   const shM = new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.42, depthWrite: false });
   const list = specs.map((sp, i) => {
     const g = new THREE.Group();

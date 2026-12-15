@@ -381,8 +381,15 @@ export function createAquarium(ctx) {
     spots.forEach(([x, z], i) => { const h = size(); o.position.set(x, PLAT - 0.02, z); o.rotation.set(0, Math.random() * PI * 2, 0); o.scale.set(h * rnd(0.8, 1.2), h, h * rnd(0.8, 1.2)); o.updateMatrix(); im.setMatrixAt(i, o.matrix); });
     im.castShadow = true; im.frustumCulled = false; s.add(im); return im;
   };
+  // every model load is tracked so the wall can wait for all of them (see modelsReady)
+  const pendingLoads = [];
+  const loadP = (loader, url, onLoad, _prog, onErr) => {
+    pendingLoads.push(new Promise((res) => {
+      loader.load(url, (g) => { try { onLoad(g); } catch (e) { console.warn('model', url, e); } res(); }, undefined, (e) => { try { onErr?.(e); } catch (_) {} res(); });
+    }));
+  };
   const pl = new GLTFLoader();
-  pl.load(KELP_URL, (g) => {
+  loadP(pl, KELP_URL, (g) => {
     g.scene.updateMatrixWorld(true); let src = null; g.scene.traverse((o) => { if (o.isMesh && !src) src = o; }); if (!src) return;
     const geo = upright(src.geometry.clone().applyMatrix4(src.matrixWorld));
     const spots = plantSpots(34, 0.45);
@@ -399,7 +406,7 @@ export function createAquarium(ctx) {
     m.customProgramCacheKey = () => 'kelp';
     placeAll(geo, m, spots, () => rnd(1.4, 4.6));
   });
-  pl.load(CORAL_URL, (g) => {
+  loadP(pl, CORAL_URL, (g) => {
     g.scene.updateMatrixWorld(true);
     const grey = new THREE.Color(0x4b6a78);
     g.scene.traverse((o) => {
@@ -631,7 +638,7 @@ export function createAquarium(ctx) {
   }
   ctx.bus?.addEventListener('capsule', (e) => { drops.push(e.detail.color); ctx.dismissVisitor(); });
   const fishInfo = {};
-  new GLTFLoader().load(FISH_URL, (gltf) => {
+  loadP(new GLTFLoader(), FISH_URL, (gltf) => {
     let src = null;
     gltf.scene.updateMatrixWorld(true);
     gltf.scene.traverse((o) => { if (o.isMesh && !src) src = o; });
@@ -693,7 +700,7 @@ export function createAquarium(ctx) {
   };
   const loop = (cx, y, cz, rx, rz, sp, ph, bob) => (t, out) => { const a = t * sp + ph; return out.set(cx + Math.cos(a) * rx, y + Math.sin(a * 0.7) * bob, cz + Math.sin(a) * rz); };
   const gl = new GLTFLoader();
-  gl.load(MANTA_URL, (g) => {
+  loadP(gl, MANTA_URL, (g) => {
     addSwimmer(g, 2.6, loop(-1.0, 7.6, -7.5, 4.0, 2.2, -0.06, 2.0, 0.5), 0.5, new THREE.Color(0.85, 0.9, 1));
     addSwimmer(g, 2.0, loop(2.0, 5.8, -13, 5.0, 2.6, 0.05, 4.2, 0.4), 0.6, new THREE.Color(0.85, 0.9, 1));
   });
@@ -742,11 +749,11 @@ export function createAquarium(ctx) {
     m.onBeforeCompile = (sh) => {
       sh.fragmentShader = sh.fragmentShader.replace(
         '#include <fog_fragment>',
-        `gl_FragColor.rgb *= 0.34;
+        `gl_FragColor.rgb *= 0.5;
         vec3 vDir = normalize(vViewPosition);
         float ndv = clamp(abs(dot(normalize(normal), vDir)), 0.0, 1.0);
         float rimAmt = pow(1.0 - ndv, 2.35);
-        gl_FragColor.rgb += vec3(0.14, 0.48, 0.72) * rimAmt * ${rim.toFixed(3)};
+        gl_FragColor.rgb += vec3(0.20, 0.62, 0.90) * rimAmt * ${rim.toFixed(3)};
         #include <fog_fragment>`
       );
     };
@@ -834,7 +841,7 @@ export function createAquarium(ctx) {
   const rbLoader = new GLTFLoader();
   rbLoader.setMeshoptDecoder(MeshoptDecoder);
   const loadRB = (f) => new Promise((res, rej) => rbLoader.load(RB_BASE + f, res, undefined, rej));
-  Promise.all([
+  pendingLoads.push(Promise.all([
     loadRB('Female_Adult_01.low.glb'),
     loadRB('Female_Adult_04.low.glb'),
     loadRB('Male_Adult_01.low.glb'),
@@ -917,7 +924,7 @@ export function createAquarium(ctx) {
       });
     }
     visitorInfo.loaded = visitors.length;
-  }).catch((e) => { visitorInfo.error = String(e); });
+  }).catch((e) => { visitorInfo.error = String(e); }));
 
   const target = new THREE.Vector3(), des = new THREE.Vector3(), push = new THREE.Vector3(), dummy = new THREE.Object3D(), m4 = new THREE.Matrix4(), sc = new THREE.Vector3(), p = new THREE.Vector3(), heroMid = new THREE.Vector3();
   let lastSeen = -99, hadTarget = false, wasGathering = false, handGlowAmt = 0;
@@ -925,7 +932,7 @@ export function createAquarium(ctx) {
   const camera = cctvCam(60, camPos.toArray(), [0, 2.85, -2.5], { zoom: 57, zoomLook: [0.1, 2.0, -2.0] });
 
   return {
-    scene: s, camera, exposure: 1.08, fishInfo, bloom: 0.48, clean: 1, vignette: 1.45,
+    scene: s, camera, modelsReady: () => Promise.all(pendingLoads), exposure: 1.08, fishInfo, bloom: 0.48, clean: 1, vignette: 1.45,
     update(dt, t, inp, focused) {
       dt = Math.min(dt, 0.05);
       uTime.value = t;

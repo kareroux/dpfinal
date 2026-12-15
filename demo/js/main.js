@@ -2,8 +2,8 @@ import * as THREE from 'three';
 import { RectAreaLightUniformsLib } from 'three/addons/lights/RectAreaLightUniformsLib.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { makePost } from './fx.js?v=23';
-import * as rooms from './rooms.js?v=5';
-import { createAquarium } from './aquarium.js?v=40';
+import * as rooms from './rooms.js?v=7';
+import { createAquarium } from './aquarium.js?v=42';
 import { createGacha } from './gacha.js?v=14';
 import { Input } from './input.js?v=5';
 
@@ -106,7 +106,7 @@ function sizeTargets() {
   for (const f of feeds) {
     const big = !!f.live;
     const r = big ? f.el.getBoundingClientRect() : smallRect;
-    const scale = (big ? PR : Math.min(PR, 1) * 0.30) * (big && f.res ? f.res : 1);
+    const scale = (big ? PR : Math.min(PR, 1) * 0.40) * (big && f.res ? f.res : 1);
     let w = Math.max(64, Math.round(r.width * scale)), h = Math.max(48, Math.round(r.height * scale));
     f.aspect = r.width / Math.max(1, r.height);
     if (f.lowH && h > f.lowH) { h = f.lowH; w = Math.round(h * f.aspect); }   // PS1 feeds: few big crisp pixels
@@ -196,19 +196,25 @@ function showWall(why) {
   shown = true;
   window.__readyMs = Math.round(performance.now() - bootT0);
   window.__readyWhy = why;
+  if (why === 'timeout') setTimeout(warm, 100);
   bootEl?.classList.add('done');
   setTimeout(() => bootEl?.remove(), 800);
 }
-const modelsLoaded = new Promise((res) => {
+// explicit promises from the aquarium (fish, manta, kelp, coral, visitors) plus the loading manager going quiet
+// for a moment (textures that GLB parsing starts late), because the manager alone can report "idle" between steps
+const managerQuiet = new Promise((res) => {
   const m = THREE.DefaultLoadingManager;
   const prev = m.onLoad;
-  m.onLoad = () => { prev?.(); res(); setTimeout(warm, 300); };   // later loads warm again
-  setTimeout(() => { if (!m.isLoading) res(); }, 0);
+  let timer = 0;
+  const arm = () => { clearTimeout(timer); timer = setTimeout(() => { if (!m.isLoading) res(); else arm(); }, 700); };
+  m.onLoad = () => { prev?.(); arm(); setTimeout(warm, 300); };   // later loads warm again
+  arm();
 });
+const modelsLoaded = aqFeed.api.modelsReady().then(() => managerQuiet);
+// the hidden-variant warm-up (capsule shaders) keeps running after the wall is shown; it never changes what is visible
 Promise.all([Promise.all(bootJobs), modelsLoaded])
-  .then(() => new Promise((r) => setTimeout(r, 100)))
-  .then(() => warm())
-  .then(() => showWall('ready'))
+  .then(() => new Promise((r) => requestAnimationFrame(() => r())))
+  .then(() => { showWall('ready'); setTimeout(warm, 100); })
   .catch(() => showWall('error'));
 setTimeout(() => showWall('timeout'), GATE_TIMEOUT);
 setTimeout(warm, 20000);
