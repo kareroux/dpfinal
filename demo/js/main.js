@@ -56,7 +56,9 @@ let standerNo = 0;
 if (!CALM) ctx.bus.addEventListener('capsule', () => rooms.placeStander(ctx, ++standerNo));
 // a capsule opened on screen: tell the lamp (one line over the serial port, ignored when no port is open)
 let capsuleNo = 0;
-ctx.bus.addEventListener('capsule', () => input.send(`C ${++capsuleNo}`));
+// lines to the 어항 lamp go three times: FastLED blocks its UART while drawing, so one copy can be lost (the lamp counts repeats once)
+const sendTwice = (line) => { input.send(line); setTimeout(() => input.send(line), 60); setTimeout(() => input.send(line), 130); };
+ctx.bus.addEventListener('capsule', () => sendTwice(`C ${++capsuleNo}`));
 // the iPhone inside the 뽑기 drum sends its angle and turns through the relay; three turns fill the level
 import('../../phone/gacha-link.js?v=2').then(({ connectGacha }) => {
   connectGacha({
@@ -253,12 +255,23 @@ linkBtn.addEventListener('click', () => input.connect().catch(() => {}));
 {
   const el = aqFeed.el;
   const local = (e) => { const r = el.getBoundingClientRect(); return [((e.clientX - r.left) / r.width) * 2 - 1, -(((e.clientY - r.top) / r.height) * 2 - 1)]; };
-  el.addEventListener('pointermove', (e) => { const [x, y] = local(e); aqFeed.api.setPointer(x, y); });
-  el.addEventListener('pointerleave', () => aqFeed.api.setPointer(null));
+  // the lamp's 16x16 tank in tenths of an LED (0-150), col from the left, row from the bottom
+  const lampXY = (x, y) => [Math.round(Math.min(1, Math.max(-1, x)) * 75 + 75), Math.round(Math.min(1, Math.max(-1, y)) * 75 + 75)];
+  let lastP = 0, foodId = 0;
+  el.addEventListener('pointermove', (e) => {
+    const [x, y] = local(e); aqFeed.api.setPointer(x, y);
+    const now = performance.now();
+    if (now - lastP > 90) { lastP = now; const [c, r] = lampXY(x, y); input.sendTo('aquarium', `P ${c} ${r}`); }
+  });
+  el.addEventListener('pointerleave', () => { aqFeed.api.setPointer(null); input.sendTo('aquarium', 'P -'); });
   el.addEventListener('click', (e) => {
     const [x, y] = local(e);
     const sensor = aqFeed.api.dropFood(x, y);
-    if (sensor >= 0) { input.sendTo('aquarium', `FOOD ${sensor}`); lastAct.aquarium = clock.elapsedTime; }
+    if (sensor >= 0) {
+      const [c, r] = lampXY(x, y); const line = `FOOD ${sensor} ${c} ${r} ${++foodId}`;
+      input.sendTo('aquarium', line); setTimeout(() => input.sendTo('aquarium', line), 60); setTimeout(() => input.sendTo('aquarium', line), 130);
+      lastAct.aquarium = clock.elapsedTime;
+    }
   });
 }
 
