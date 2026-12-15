@@ -536,12 +536,10 @@ export function createAquarium(ctx) {
       yaw: Math.random() * PI * 2, pitch: 0, bank: 0, speed: 0.4, cruise: 0.35 + Math.random() * 0.5, len: 0.22 + Math.random() * 0.3, q: new THREE.Quaternion(), e: new THREE.Euler() };
     strayGoal(f); return f;
   });
-  // ── newcomers: every capsule from the 뽑기 drops in from the surface, opens, and a fish in the capsule's colour swims out.
-  // They wander the tank like the strays; only the 12 orange fish follow the hand.
-  const NEW_MAX = 24;
-  let newIM = null;
-  const newbies = [];
-  const newGoal = (f) => f.goal.set((Math.random() - 0.5) * 2 * (CX + 0.4), BY0 + Math.random() * 3.4, -1.8 - Math.random() * 5);
+  // ── newcomers: every capsule from the 뽑기 drops in from the surface, opens, and an orange fish swims out and joins the
+  // orange group (same instanced mesh and material, so it follows the hand, food and cursor like the rest).
+  // At most CAP_MAX capsule fish at once; beyond that the oldest one quietly rises and fades out.
+  const CAP_MAX = 10, CAP_SLACK = 3;
   const capR = 0.32;
   const capTopM = new THREE.MeshPhysicalMaterial({ color: 0xff4d6d, emissive: 0xff4d6d, emissiveIntensity: 0.22, roughness: 0.16, clearcoat: 1, clearcoatRoughness: 0.05, transparent: true, side: THREE.DoubleSide });
   const capBotM = new THREE.MeshPhysicalMaterial({ color: 0xf4f1ea, emissive: 0xff4d6d, emissiveIntensity: 0.08, roughness: 0.22, clearcoat: 1, transparent: true, side: THREE.DoubleSide });
@@ -684,7 +682,7 @@ export function createAquarium(ctx) {
       return im;
     };
     // true warm golden-amber koi orange (avoids magenta shift under cool blue lighting)
-    heroes = mk(FISH, (m) => { m.color = new THREE.Color(1.0, 0.62, 0.08); m.emissive = new THREE.Color(0xff7d12); m.emissiveMap = m.map; m.emissiveIntensity = 0.72; m.roughness = 0.36; m.metalness = 0.08; }, 0.07, 9);
+    heroes = mk(FISH + CAP_MAX + CAP_SLACK, (m) => { m.color = new THREE.Color(1.0, 0.62, 0.08); m.emissive = new THREE.Color(0xff7d12); m.emissiveMap = m.map; m.emissiveIntensity = 0.72; m.roughness = 0.36; m.metalness = 0.08; }, 0.07, 9);
     school = mk(NB, (m) => { m.color = new THREE.Color(0.76, 0.88, 0.98); m.metalness = 0.55; m.roughness = 0.25; m.emissive = new THREE.Color(0x123244); m.emissiveIntensity = 0.35; }, 0.08, 15);
     big = mk(cruisers.length, (m) => { m.color = new THREE.Color(0.55, 0.68, 0.78); m.roughness = 0.45; }, 0.05, 3);
     strayIM = mk(NS, (m) => { m.color = new THREE.Color(1, 1, 1); m.metalness = 0.15; m.roughness = 0.42; m.emissive = new THREE.Color(0x162c38); m.emissiveIntensity = 0.38; }, 0.07, 11);
@@ -692,9 +690,6 @@ export function createAquarium(ctx) {
     strays.forEach((f, i) => strayIM.setColorAt(i, new THREE.Color(pal[i % pal.length])));
     strayIM.instanceColor.needsUpdate = true;
     school.visible = false; big.visible = false; strayIM.visible = false;
-    newIM = mk(NEW_MAX, (m) => { m.color = new THREE.Color(1, 1, 1); m.metalness = 0.12; m.roughness = 0.38; m.emissive = new THREE.Color(0x323232); m.emissiveIntensity = 0.7; }, 0.07, 10);
-    for (let i = 0; i < NEW_MAX; i++) newIM.setColorAt(i, new THREE.Color(1, 1, 1));
-    newIM.count = 0;
     fishInfo.loaded = true;
   }, undefined, (e) => { fishInfo.error = String(e); });
 
@@ -1015,7 +1010,16 @@ export function createAquarium(ctx) {
 
       // Each fish swims forward along its own heading and can only turn so fast, banking into the turn,
       // so it changes direction in an arc instead of spinning on the spot.
-      for (const f of fishes) {
+      for (let fi = fishes.length - 1; fi >= 0; fi--) {
+        const f = fishes[fi];
+        if (f.leaving !== undefined) {
+          // oldest capsule fish: quietly rises toward the surface and shrinks away
+          f.leaving += dt; f.pos.y += dt * 0.9;
+          f.pitch += (0.5 - f.pitch) * (1 - Math.exp(-dt * 2));
+          f.e.set(-f.pitch, f.yaw, f.bank, 'YXZ'); f.q.setFromEuler(f.e);
+          if (f.leaving > 1.6) fishes.splice(fi, 1);
+          continue;
+        }
         let speed = f.cruise, turn = 1.3;
         if (mode === 'hand') {
           // dart to the glass above the hand almost at once, then circle the spot
@@ -1048,7 +1052,7 @@ export function createAquarium(ctx) {
         if (des.lengthSq() < 1e-8) des.set(Math.sin(f.yaw), 0, Math.cos(f.yaw));
         des.normalize();
         for (const o of fishes) {
-          if (o === f) continue;
+          if (o === f || o.leaving !== undefined) continue;
           push.copy(f.pos).sub(o.pos);
           const d = push.length();
           if (d < 0.55 && d > 1e-5) des.addScaledVector(push, (0.55 - d) * 2.5 / d);
@@ -1081,11 +1085,15 @@ export function createAquarium(ctx) {
       }
       if (heroes) {
         heroMid.set(0, 0, 0);
+        let nh = 0;
         fishes.forEach((f, i) => {
-          heroMid.add(f.pos);
-          heroes.setMatrixAt(i, m4.compose(f.pos, f.q, sc.setScalar(f.len)));
+          if (i >= heroes.instanceMatrix.count) return;
+          const k = f.leaving !== undefined ? Math.max(0.02, 1 - f.leaving / 1.6) : f.born !== undefined ? Math.min(1, 0.25 + (t - f.born) * 1.5) : 1;
+          if (f.leaving === undefined) { heroMid.add(f.pos); nh++; }
+          heroes.setMatrixAt(i, m4.compose(f.pos, f.q, sc.setScalar(f.len * k)));
         });
-        heroMid.multiplyScalar(1 / FISH);
+        heroes.count = Math.min(fishes.length, heroes.instanceMatrix.count);
+        heroMid.multiplyScalar(1 / Math.max(1, nh));
         heroLight.position.lerp(heroMid, 1 - Math.exp(-dt * 4));
         const wantHeroI = gathering ? 2.1 : 0.45;
         heroLight.intensity += (wantHeroI - heroLight.intensity) * (1 - Math.exp(-dt * 4));
@@ -1199,12 +1207,18 @@ export function createAquarium(ctx) {
           if (u > PIPE_T + SINK + 0.22) {
             drop.open = true; drop.ot = u;
             for (let i = 0; i < 28; i++) bubble(cap.position, 0.38);
-            const f = { pos: cap.position.clone(), goal: new THREE.Vector3(), col: new THREE.Color(drop.c), born: t,
-              yaw: (Math.random() - 0.5) * 1.6, pitch: 0.2, bank: 0, speed: 1.6, cruise: 0.32 + Math.random() * 0.18, len: 0.62 + Math.random() * 0.1,
-              q: new THREE.Quaternion(), e: new THREE.Euler() };
-            newGoal(f);
-            if (newbies.length >= NEW_MAX) newbies.shift();
-            newbies.push(f);
+            const nf = {
+              pos: cap.position.clone(), vel: new THREE.Vector3(), wander: new THREE.Vector3(), q: new THREE.Quaternion(),
+              off: new THREE.Vector3((Math.random() - 0.5) * 1.8, (Math.random() - 0.4) * 1.0, -Math.random() * 0.4),
+              cruise: 0.3 + Math.random() * 0.2, len: 0.48 + Math.random() * 0.14, mill: Math.random() * 6.3,
+              yaw: (Math.random() - 0.5) * 1.6, pitch: 0.2, bank: 0, speed: 1.6, e: new THREE.Euler(), born: t, cap: true,
+            };
+            newWander(nf);
+            fishes.push(nf);
+            const live = fishes.filter((o) => o.cap && o.leaving === undefined);
+            if (live.length > CAP_MAX) live[0].leaving = 0;
+            // never exceed the instance buffer: drop the oldest fish that is already leaving
+            while (fishes.length > FISH + CAP_MAX + CAP_SLACK) { const j = fishes.findIndex((o) => o.leaving !== undefined); if (j < 0) break; fishes.splice(j, 1); }
           }
         } else {
           const o = Math.min(1, (u - drop.ot) / 0.9), e = 1 - Math.pow(1 - o, 3);
@@ -1224,31 +1238,6 @@ export function createAquarium(ctx) {
         if (bubP[i * 3 + 1] > 9) bubP[i * 3 + 1] = -99;
       }
       bubG.attributes.position.needsUpdate = true;
-      if (newIM) {
-        newbies.forEach((f, i) => {
-          if (f.pos.distanceTo(f.goal) < 0.7 || Math.random() < dt * 0.06) newGoal(f);
-          des.copy(f.goal).sub(f.pos);
-          if (f.pos.x > SX - 0.5) des.x -= 3; if (f.pos.x < -SX + 0.5) des.x += 3;
-          if (f.pos.z > zFront(f.pos.x) - 0.5) des.z -= 3;
-          if (f.pos.y < BY0) des.y += 2; if (f.pos.y > BY1) des.y -= 2;
-          const wantYaw = Math.atan2(des.x, des.z), wantPitch = THREE.MathUtils.clamp(Math.atan2(des.y, Math.hypot(des.x, des.z)), -0.4, 0.4);
-          let dy = wantYaw - f.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy));
-          const step = THREE.MathUtils.clamp(dy, -1.4 * dt, 1.4 * dt);
-          f.yaw += step;
-          f.pitch += (wantPitch - f.pitch) * (1 - Math.exp(-dt * 1.5));
-          f.bank += (-(step / Math.max(dt, 1e-3)) * 0.25 - f.bank) * (1 - Math.exp(-dt * 4));
-          f.speed += (f.cruise * (1 - Math.min(0.5, Math.abs(dy) * 0.25)) - f.speed) * (1 - Math.exp(-dt * 0.8));
-          const cp = Math.cos(f.pitch);
-          f.pos.x += Math.sin(f.yaw) * cp * f.speed * dt; f.pos.y += Math.sin(f.pitch) * f.speed * dt; f.pos.z += Math.cos(f.yaw) * cp * f.speed * dt;
-          f.e.set(-f.pitch, f.yaw, f.bank, 'YXZ'); f.q.setFromEuler(f.e);
-          const grow = Math.min(1, 0.25 + (t - f.born) * 1.5);
-          newIM.setMatrixAt(i, m4.compose(f.pos, f.q, sc.setScalar(f.len * grow)));
-          newIM.setColorAt(i, f.col);
-        });
-        newIM.count = newbies.length;
-        newIM.instanceMatrix.needsUpdate = true;
-        if (newIM.instanceColor) newIM.instanceColor.needsUpdate = true;
-      }
 
       for (const w of swimmers) {
         w.mixer.update(dt);
