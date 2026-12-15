@@ -1384,7 +1384,7 @@ button.login:focus-visible { outline: 2px dashed #f0c020; }
 .cam-stage .notice-strip p { white-space: normal; overflow: visible; text-overflow: clip; }
 
 /* v16h: fewer rules; the one that matters tonight stands out */
-#rules li:last-child { color: var(--c-gold); }
+#rules li:nth-child(3) { color: var(--c-gold); }
 
 /* 16l: archive bar sits at the bottom as decoration, nothing in it reacts */
 footer.archive { border-bottom: 0; border-top: 1px solid #bbb; margin-top: 24px; pointer-events: none; user-select: none; }
