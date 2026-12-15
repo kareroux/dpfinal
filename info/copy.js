@@ -13,8 +13,8 @@ export const COPY = {
   ],
   "tank_msg": "녹화된 수조 화면이에요. 손 따라오기는 전시장에서 보세요^^",
   "gacha": {
-    "title": "물고기 가-챠",
-    "msg": "물고기 가-챠는 전시장에서 직접 돌려 주세요. 뽑은 캡슐 속 물고기는 전시장 대형 수조로 들어갑니다^^",
+    "title": "뽑기",
+    "msg": "뽑기는 전시장에서 직접 돌려 주세요. 뽑은 캡슐 속 물고기는 전시장 대형 수조로 들어갑니다^^",
     "buttons": ["전시장 화면 보기", "확인"]
   },
   "rules": [
@@ -62,7 +62,7 @@ export const COPY = {
   ],
   "cams": [
     { "id": "cam01", "code": "CAM 03", "floor": "B1", "place": "어항", "off": "img/cam/cam03.jpg", "on": "img/cam/cam03_on.jpg", "state": "관람객 0", "note": "수조캠, 누르거나 올리면 수조 조명이 켜져요", "fish": true },
-    { "id": "cam02", "code": "CAM 06", "floor": "1F", "place": "뽑기", "off": "img/cam/cam06.jpg", "on": "img/cam/cam06_on.jpg", "state": "캡슐 10", "note": "물고기 가-챠, 1층 기념품점 옆, 전시장에서 직접 돌려 보세요", "fish": false },
+    { "id": "cam02", "code": "CAM 06", "floor": "1F", "place": "뽑기", "off": "img/cam/cam06.jpg", "on": "img/cam/cam06_on.jpg", "state": "캡슐 10", "note": "뽑기, 1층 기념품점 옆, 전시장에서 직접 돌려 보세요", "fish": false },
     { "id": "cam04", "code": "CAM 02", "floor": "B1", "place": "해저 터널", "off": "img/cam/cam02.jpg", "on": "img/cam/cam02.jpg", "state": "폐장 완료", "note": "해저 터널, 오늘 관람은 21시에 끝났어요", "fish": false },
     { "id": "cam05", "code": "CAM 05", "floor": "B2", "place": "해파리관", "off": "img/cam/cam05.jpg", "on": "img/cam/cam05.jpg", "state": "소등", "note": "해파리관, 조명은 내일 아침 9시에 켜져요", "fish": false }
   ],
