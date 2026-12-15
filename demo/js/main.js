@@ -269,11 +269,10 @@ const openDebug = (open) => {
   dbg.classList.toggle('open', open);
   if (dbgBtn) dbgBtn.setAttribute('aria-pressed', String(open));
 };
-if (DEBUG) {
-  if (dbgBtn) dbgBtn.addEventListener('click', () => openDebug(!dbg.classList.contains('open')));
-  addEventListener('keydown', (e) => { if (e.key === 'd' || e.key === 'D') openDebug(!dbg.classList.contains('open')); });
-  openDebug(true);
-}
+// until the presentation the DEBUG button and D key work on /demo/ too; /debug/ opens the panel at start
+if (dbgBtn) dbgBtn.addEventListener('click', () => openDebug(!dbg.classList.contains('open')));
+addEventListener('keydown', (e) => { if (e.key === 'd' || e.key === 'D') openDebug(!dbg.classList.contains('open')); });
+if (DEBUG) openDebug(true);
 
 const irButtons = [...dbg.querySelectorAll('.ir button')];
 irButtons.forEach((b) => {
