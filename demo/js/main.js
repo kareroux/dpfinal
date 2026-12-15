@@ -25,6 +25,8 @@ let IDLE_FPS = 12;         // ambient feeds stutter like real DVR channels
 const SHADOW_EVERY = 2;    // the two big feeds with a shadow light redraw its depth map every 2nd render (fish and capsules move slowly)
 let SMALL_SCALE = 0.40;    // render scale of the four small feeds
 let BIG_RES = 1;           // extra scale on the two big feeds
+// /debug/ serves this same page: panel + D key, story popups off. /demo/ has neither.
+const DEBUG = /\/debug\/?$|\/debug\/index\.html$/.test(location.pathname);
 const QUALITY = /[?&]q=high(&|$)/.test(location.search) ? 'high' : 'auto';   // ?q=high turns the adaptive steps off
 const HOLD = 4;            // seconds subtle camera zoom holds after lamp activity
 const CYCLE_EVERY = 4.5;   // seconds between rotating one small ambient slot to the next room
@@ -265,12 +267,13 @@ document.getElementById('send').addEventListener('click', () => input.send('C 1'
 const serialLine = document.getElementById('serialLine');
 const openDebug = (open) => {
   dbg.classList.toggle('open', open);
-  dbgBtn.setAttribute('aria-pressed', String(open));
-  try { localStorage.setItem('dbg', open ? '1' : ''); } catch (e) {}
+  if (dbgBtn) dbgBtn.setAttribute('aria-pressed', String(open));
 };
-dbgBtn.addEventListener('click', () => openDebug(!dbg.classList.contains('open')));
-addEventListener('keydown', (e) => { if (e.key === 'd' || e.key === 'D') openDebug(!dbg.classList.contains('open')); });
-try { if (localStorage.getItem('dbg')) openDebug(true); } catch (e) {}
+if (DEBUG) {
+  if (dbgBtn) dbgBtn.addEventListener('click', () => openDebug(!dbg.classList.contains('open')));
+  addEventListener('keydown', (e) => { if (e.key === 'd' || e.key === 'D') openDebug(!dbg.classList.contains('open')); });
+  openDebug(true);
+}
 
 const irButtons = [...dbg.querySelectorAll('.ir button')];
 irButtons.forEach((b) => {
