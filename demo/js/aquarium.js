@@ -678,8 +678,7 @@ export function createAquarium(ctx) {
   }, undefined, (e) => { fishInfo.error = String(e); });
 
   // ── ambient life up top: never reacts to the sensors ──
-  // shark and manta rays: Quaternius models (CC0) via poly.pizza, with their own swim animations
-  const SHARK_URL = 'https://static.poly.pizza/840dac4f-e6b5-4015-88d7-ceb940a4b90e.glb';
+  // manta rays: Quaternius models (CC0) via poly.pizza, with their own swim animations
   const MANTA_URL = 'https://static.poly.pizza/32b4e08e-4605-4356-8bd3-e0cf32335a0f.glb';
   const swimmers = [];   // { obj, mixer, path(t) -> position }
   const fitLen = (obj, len) => { obj.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(obj), sz = b.getSize(new THREE.Vector3()); obj.scale.setScalar(len / Math.max(sz.x, sz.y, sz.z)); };
@@ -694,7 +693,6 @@ export function createAquarium(ctx) {
   };
   const loop = (cx, y, cz, rx, rz, sp, ph, bob) => (t, out) => { const a = t * sp + ph; return out.set(cx + Math.cos(a) * rx, y + Math.sin(a * 0.7) * bob, cz + Math.sin(a) * rz); };
   const gl = new GLTFLoader();
-  gl.load(SHARK_URL, (g) => addSwimmer(g, 3.6, loop(0.5, 6.6, -10, 6.0, 3.2, 0.045, 0.6, 0.35), 0.45));
   gl.load(MANTA_URL, (g) => {
     addSwimmer(g, 2.6, loop(-1.0, 7.6, -7.5, 4.0, 2.2, -0.06, 2.0, 0.5), 0.5, new THREE.Color(0.85, 0.9, 1));
     addSwimmer(g, 2.0, loop(2.0, 5.8, -13, 5.0, 2.6, 0.05, 4.2, 0.4), 0.6, new THREE.Color(0.85, 0.9, 1));
