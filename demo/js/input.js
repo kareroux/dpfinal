@@ -6,6 +6,8 @@
 //   F 0100             same, short form
 //   G 73               뽑기 light level 0–100
 //   T 1 / T -1 / T 0   뽑기 turning direction; the page ramps the level itself
+//   STATE=RUN ... brightness_pct=33.3 ...  세민's 뽑기 lamp (hw/garapon_r9) status line: the level follows its brightness
+//   CAPSULE 2          garapon / turn_counter: a capsule is due, so the level goes to 100%
 //   TURN 4 / CAPSULE 1 세민's turn_counter (hw/turn_counter): turn count; every 3rd turn drops a capsule,
 //                      handled like the iPhone's turns. CAPSULE adds nothing: TURN already lands on 100%.
 //
@@ -109,7 +111,15 @@ export class Input {
       this.serialDir = 0;
       this.phoneTurn(1, +m[1]);
       return;
+    } else if ((m = line.match(/^STATE=RUN\b.*\bbrightness_pct=([\d.]+)/))) {
+      if (this.phoneTarget === null) this.serialLevel = Math.min(100, +m[1]) / 100;
+      this.serialDir = 0;
+      this.links.gacha = true;
     } else if (/^CAPSULE\s+\d+/.test(line)) {
+      // garapon flashes and resets its own brightness right after this line, so play the jackpot from here
+      this.serialDir = 0;
+      this.phoneTarget = 1;
+      this.serialLevel = null;      // hold 100% until the lamp's next status line
       this.links.gacha = true;
     } else if ((m = line.match(/^T\s*(-?1|0)/))) {
       this.serialDir = +m[1];
