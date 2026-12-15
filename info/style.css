@@ -1502,3 +1502,19 @@ footer.archive { border-bottom: 0; border-top: 1px solid #bbb; margin-top: 24px;
   .intro .hours .rsv { grid-column: 1; grid-row: auto; justify-self: start; margin-top: 8px; }
   .intro .hours .lan { white-space: normal; justify-self: start; }
 }
+
+/* 16y: a bigger title card with room around it; the 소개 banner starts lower */
+.toprow { padding: 34px 0 30px; margin: 0 0 12px; }
+.toprow .logo { gap: 20px; }
+.toprow .logo .lmark { width: 176px; height: auto; }
+.toprow .logo b { font-size: 76px; text-shadow: 4px 4px 0 #333; }
+.toprow .logo span { font-size: 34px; margin-bottom: 8px; }
+.promo { margin: 14px 0 0 196px; font-size: 21px; }
+@media (max-width: 640px) {
+  .toprow { padding: 18px 0 16px; }
+  .toprow .logo { gap: 10px; }
+  .toprow .logo .lmark { width: 96px; }
+  .toprow .logo b { font-size: 44px; }
+  .toprow .logo span { font-size: 20px; }
+  .promo { margin: 10px 0 0; font-size: 14px; }
+}
