@@ -6,6 +6,8 @@
 //   F 0100             same, short form
 //   G 73               뽑기 light level 0–100
 //   T 1 / T -1 / T 0   뽑기 turning direction; the page ramps the level itself
+//   TURN 4 / CAPSULE 1 세민's turn_counter (hw/turn_counter): turn count; every 3rd turn drops a capsule,
+//                      handled like the iPhone's turns. CAPSULE adds nothing: TURN already lands on 100%.
 //
 // Lines the page writes back (same port, send(line)):
 //   C <n>              a capsule opened on screen (n = running capsule number); the lamp can light up.
@@ -102,6 +104,12 @@ export class Input {
       this.links.aquarium = true;
     } else if ((m = line.match(/^G\s*(\d{1,3})/))) {
       this.serialLevel = Math.min(100, +m[1]) / 100;
+      this.links.gacha = true;
+    } else if ((m = line.match(/^TURN\s+(\d+)/))) {
+      this.serialDir = 0;
+      this.phoneTurn(1, +m[1]);
+      return;
+    } else if (/^CAPSULE\s+\d+/.test(line)) {
       this.links.gacha = true;
     } else if ((m = line.match(/^T\s*(-?1|0)/))) {
       this.serialDir = +m[1];
