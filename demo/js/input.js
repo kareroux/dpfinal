@@ -12,6 +12,7 @@
 //                      handled like the iPhone's turns. CAPSULE adds nothing: TURN already lands on 100%.
 //
 // Lines the page writes back (same port, send(line)):
+//   FOOD 2             to the 어항 lamp only: food was dropped on screen above sensor 3 (0-3); its fish gather there
 //   C <n>              a capsule opened on screen (n = running capsule number); the lamp can light up.
 //                      어항 펌웨어가 이 줄을 받는 처리는 보리 펌웨어에서 추가 예정.
 //
@@ -35,6 +36,7 @@ export class Input {
     this.phoneTarget = null;   // level the iPhone turns are heading to; null when idle
     this.onChange = () => {};
     this.writer = null;        // serial write side, set by connect()
+    this.ports = [];           // { writer, kind: 'aquarium' | 'gacha' | null } per connected lamp
 
     addEventListener('keydown', (e) => {
       const i = '1234'.indexOf(e.key);
@@ -95,11 +97,29 @@ export class Input {
 
   // write one line to the connected port; silently nothing when there is no port
   send(line) {
-    try { this.writer?.write(line + '\n').catch(() => {}); } catch (e) { /* port gone */ }
+    for (const p of this.ports) this.writeTo(p, line);
+  }
+  // only to the lamp that identified itself as `kind` (it says so in its own lines)
+  sendTo(kind, line) {
+    for (const p of this.ports) if (p.kind === kind) this.writeTo(p, line);
+  }
+  writeTo(p, line) {
+    try { p.writer?.write(line + '\n').catch(() => {}); } catch (e) { /* port gone */ }
   }
 
-  parse(line) {
+  parse(line, port) {
     if (line) this.lastLine = line;
+    let m;
+    const g0 = this.links.gacha, a0 = this.links.aquarium;
+    this.links.gacha = this.links.aquarium = false;
+    const r = this.parseLine(line);
+    if (port && this.links.aquarium) port.kind = 'aquarium';
+    if (port && this.links.gacha) port.kind = 'gacha';
+    this.links.gacha ||= g0; this.links.aquarium ||= a0;
+    return r;
+  }
+
+  parseLine(line) {
     let m;
     if ((m = line.match(/(?:sensors|^F)\s*([01]{4})/))) {
       [...m[1]].forEach((c, i) => { this.serialIr[i] = c === '1'; });
@@ -133,11 +153,13 @@ export class Input {
     if (!this.serialSupported) return;
     const port = await navigator.serial.requestPort();
     await port.open({ baudRate: 115200 });
+    const rec = { writer: null, kind: null };
     try {
       const enc = new TextEncoderStream();
       enc.readable.pipeTo(port.writable).catch(() => {});
-      this.writer = enc.writable.getWriter();
+      rec.writer = this.writer = enc.writable.getWriter();
     } catch (e) { this.writer = null; }
+    this.ports.push(rec);
     const reader = port.readable.pipeThrough(new TextDecoderStream()).getReader();
     let buf = '';
     (async () => {
@@ -148,12 +170,13 @@ export class Input {
           buf += value;
           let k;
           while ((k = buf.indexOf('\n')) >= 0) {
-            this.parse(buf.slice(0, k).trim());
+            this.parse(buf.slice(0, k).trim(), rec);
             buf = buf.slice(k + 1);
           }
         }
       } catch (e) { /* unplugged */ }
-      this.writer = null;
+      this.ports = this.ports.filter((p) => p !== rec);
+      this.writer = this.ports.at(-1)?.writer ?? null;
       this.serialIr.fill(false);
       this.serialDir = 0;
       this.onChange();

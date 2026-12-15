@@ -931,10 +931,34 @@ export function createAquarium(ctx) {
 
   const camera = cctvCam(60, camPos.toArray(), [0, 2.85, -2.5], { zoom: 57, zoomLook: [0.1, 2.0, -2.0] });
 
+  // ── cursor and food from the page (software → fish) ──
+  // The page passes the pointer in the tile's own -1..1 coordinates; we cast it onto a plane just behind the glass.
+  const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+  const glassPlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 2.0);      // z = -2.0
+  const curP = new THREE.Vector3(), foodC = new THREE.Vector3();
+  let curOn = false, curSeen = -99;
+  const toTank = (x, y, out) => {
+    ndc.set(x, y); ray.setFromCamera(ndc, camera);
+    if (!ray.ray.intersectPlane(glassPlane, out)) return false;
+    out.x = THREE.MathUtils.clamp(out.x, -3.2, 3.2);
+    out.y = THREE.MathUtils.clamp(out.y, BY0 + 0.25, BY1 - 0.3);
+    return true;
+  };
+  // food: small sinking flakes, eaten when an orange fish reaches them
+  const FOOD_MAX = 60, FOOD_DELAY = 0.7;
+  const flakeM = new THREE.MeshStandardMaterial({ color: 0xc8925a, roughness: 0.8, emissive: 0x3a2410, emissiveIntensity: 0.6 });
+  const flakeIM = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.045, 0), flakeM, FOOD_MAX);
+  flakeIM.frustumCulled = false; flakeIM.count = 0; s.add(flakeIM);
+  const flakes = [];
+  let nowT = 0;   // the scene clock, as last seen by update()
+  let foodAt = -99;
+
+
   return {
     scene: s, camera, modelsReady: () => Promise.all(pendingLoads), exposure: 1.08, fishInfo, bloom: 0.48, clean: 1, vignette: 1.45,
     update(dt, t, inp, focused) {
       dt = Math.min(dt, 0.05);
+      nowT = t;
       uTime.value = t;
       // subtle water-surface wave modulation on overhead light and tank spill into the hall
       const shimmer = 1 + 0.05 * Math.sin(t * 1.15) + 0.03 * Math.sin(t * 2.63);
@@ -947,20 +971,47 @@ export function createAquarium(ctx) {
       if (n) { target.set(-1.9 + (sum / n) / 3 * 3.8, PLAT + 1.25, -1.7); lastSeen = t; hadTarget = true; }
       const gathering = n > 0;
       const scattering = !gathering && hadTarget && t - lastSeen < 1.1;
+      // food: flakes sink and sway; the fish come for them shortly after they land in the water
+      for (let i = flakes.length - 1; i >= 0; i--) {
+        const k = flakes[i];
+        k.v.y = Math.max(k.v.y - dt * 0.6, -0.16); k.v.x *= 1 - dt * 1.5; k.v.z *= 1 - dt * 1.5;
+        k.p.addScaledVector(k.v, dt); k.p.x += Math.sin(t * 2 + k.ph) * dt * 0.05;
+        if (k.p.y < PLAT + 0.08) { k.p.y = PLAT + 0.08; k.v.set(0, 0, 0); }
+        k.life -= dt;
+        if (k.life <= 0) flakes.splice(i, 1);
+      }
+      const feeding = !gathering && flakes.length > 0 && t - foodAt > FOOD_DELAY;
+      if (feeding) { foodC.set(0, 0, 0); flakes.forEach((k) => foodC.add(k.p)); foodC.multiplyScalar(1 / flakes.length); }
+      const mode = gathering ? 'hand' : feeding ? 'food' : curOn ? 'cursor' : null;
       // hand just left: give every fish a new spot somewhere in the tank, so after the scatter they spread out
-      if (wasGathering && !gathering) fishes.forEach(newWander);
-      wasGathering = gathering;
+      if (wasGathering && !mode) fishes.forEach(newWander);
+      wasGathering = !!mode;
 
       // Each fish swims forward along its own heading and can only turn so fast, banking into the turn,
       // so it changes direction in an arc instead of spinning on the spot.
       for (const f of fishes) {
         let speed = f.cruise, turn = 1.3;
-        if (gathering) {
+        if (mode === 'hand') {
           // dart to the glass above the hand almost at once, then circle the spot
           push.copy(target).add(f.off).sub(f.pos);
           const d = push.length();
           if (d > 0.7) { des.copy(push); speed = 4.2; turn = 6.0; }
           else { des.set(-push.z, 0, push.x).addScaledVector(push, 1.2); speed = 1.1; turn = 3.5; }
+        } else if (mode === 'food') {
+          // swim to the nearest flake and eat it
+          let best = null, bd = 1e9;
+          for (const k of flakes) { const d2 = k.p.distanceToSquared(f.pos); if (d2 < bd) { bd = d2; best = k; } }
+          push.copy(best ? best.p : foodC).sub(f.pos);
+          const d = push.length();
+          if (d < 0.22 && best) { best.life = 0; }
+          if (d > 0.5) { des.copy(push); speed = 3.0; turn = 5.0; }
+          else { des.copy(push).addScaledVector(f.off, 0.4); speed = 1.2; turn = 4.0; }
+        } else if (mode === 'cursor') {
+          // follow the cursor loosely, a little behind it, and drift around it when it stops
+          push.copy(curP).addScaledVector(f.off, 0.8).sub(f.pos);
+          const d = push.length();
+          if (d > 0.8) { des.copy(push); speed = 1.9; turn = 3.2; }
+          else { des.set(-push.z, 0, push.x).addScaledVector(push, 1.0); speed = 0.7; turn = 2.4; }
         } else if (scattering) {
           des.copy(f.pos).sub(target); des.y += 0.3; des.z -= 0.8;
           speed = 3.4; turn = 4.5;
@@ -991,7 +1042,7 @@ export function createAquarium(ctx) {
         f.bank += (-(yawStep / Math.max(dt, 1e-3)) * 0.25 - f.bank) * (1 - Math.exp(-dt * 4));
         // slow down a little in tight turns, like a real fish
         const target_speed = speed * (1 - Math.min(0.5, Math.abs(dy) * 0.25));
-        f.speed += (target_speed - f.speed) * (1 - Math.exp(-dt * (gathering || scattering ? 7 : 1.8)));
+        f.speed += (target_speed - f.speed) * (1 - Math.exp(-dt * (mode === 'hand' || mode === 'food' || scattering ? 7 : mode ? 3 : 1.8)));
 
         const cp = Math.cos(f.pitch);
         f.vel.set(Math.sin(f.yaw) * cp, Math.sin(f.pitch), Math.cos(f.yaw) * cp).multiplyScalar(f.speed);
@@ -1014,6 +1065,9 @@ export function createAquarium(ctx) {
         heroLight.intensity += (wantHeroI - heroLight.intensity) * (1 - Math.exp(-dt * 4));
         heroes.instanceMatrix.needsUpdate = true;
       }
+      for (let i = flakes.length - 1; i >= 0; i--) if (flakes[i].life <= 0) flakes.splice(i, 1);
+      flakes.forEach((k, i) => { dummy.position.copy(k.p); dummy.rotation.set(t + k.ph, k.ph, 0); dummy.scale.setScalar(1); dummy.updateMatrix(); flakeIM.setMatrixAt(i, dummy.matrix); });
+      flakeIM.count = flakes.length; flakeIM.instanceMatrix.needsUpdate = true;
       handGlowAmt += ((gathering ? 1 : 0) - handGlowAmt) * (1 - Math.exp(-dt * (gathering ? 5 : 2.5)));
       handGlow.position.x += (target.x - handGlow.position.x) * (1 - Math.exp(-dt * 8));
       handGlowM.opacity = handGlowAmt * (0.2 + 0.04 * Math.sin(t * 3.1));
@@ -1301,5 +1355,21 @@ export function createAquarium(ctx) {
       camera.userData.step(dt, t, focused);
     },
     get busy() { return !!drop || drops.length > 0; },
+    // pointer over the tank tile, in the tile's -1..1 coordinates (y up); null when it leaves
+    setPointer(x, y) {
+      if (x === null) { curOn = false; return; }
+      if (toTank(x, y, curP)) { curOn = true; curSeen = nowT; }
+    },
+    // a click: drop a pinch of food there. Returns 0..3, the lamp sensor under that spot.
+    dropFood(x, y) {
+      if (!toTank(x, y, p)) return -1;
+      const at = p.clone(); at.y = Math.min(BY1 - 0.2, at.y + 0.35);
+      for (let i = 0; i < 14 && flakes.length < FOOD_MAX; i++) {
+        flakes.push({ p: at.clone().add(new THREE.Vector3((Math.random() - 0.5) * 0.3, Math.random() * 0.1, (Math.random() - 0.5) * 0.2)),
+          v: new THREE.Vector3((Math.random() - 0.5) * 0.4, -0.05, (Math.random() - 0.5) * 0.2), ph: Math.random() * 6.3, life: 14 });
+      }
+      foodAt = nowT;
+      return Math.max(0, Math.min(3, Math.round((p.x + 1.9) / 3.8 * 3)));
+    },
   };
 }

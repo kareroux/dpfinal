@@ -3,9 +3,9 @@ import { RectAreaLightUniformsLib } from 'three/addons/lights/RectAreaLightUnifo
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { makePost } from './fx.js?v=23';
 import * as rooms from './rooms.js?v=7';
-import { createAquarium } from './aquarium.js?v=42';
+import { createAquarium } from './aquarium.js?v=43';
 import { createGacha } from './gacha.js?v=14';
-import { Input } from './input.js?v=8';
+import { Input } from './input.js?v=9';
 import { createStory } from './story.js?v=1';
 
 RectAreaLightUniformsLib.init();
@@ -235,6 +235,20 @@ const dots = { aquarium: linkBtn.querySelector('[data-k="aquarium"]'), gacha: li
 input.onChange = () => { for (const k in dots) dots[k].classList.toggle('on', input.links[k]); };
 if (!input.serialSupported) linkBtn.classList.add('na');
 linkBtn.addEventListener('click', () => input.connect().catch(() => {}));
+
+// software → fish: the cursor over CAM 03 leads the orange fish; a click drops food there,
+// and the 어항 lamp gets the same spot so its LED fish gather too
+{
+  const el = aqFeed.el;
+  const local = (e) => { const r = el.getBoundingClientRect(); return [((e.clientX - r.left) / r.width) * 2 - 1, -(((e.clientY - r.top) / r.height) * 2 - 1)]; };
+  el.addEventListener('pointermove', (e) => { const [x, y] = local(e); aqFeed.api.setPointer(x, y); });
+  el.addEventListener('pointerleave', () => aqFeed.api.setPointer(null));
+  el.addEventListener('click', (e) => {
+    const [x, y] = local(e);
+    const sensor = aqFeed.api.dropFood(x, y);
+    if (sensor >= 0) { input.sendTo('aquarium', `FOOD ${sensor}`); lastAct.aquarium = clock.elapsedTime; }
+  });
+}
 
 // ── debug panel: hold an IR button = a hand over that sensor; drag the slider = turning the 뽑기 ──
 const dbg = document.getElementById('debug');
