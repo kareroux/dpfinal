@@ -21,7 +21,11 @@ const FEEDS = [
   { id: '08', name: '주차장 B3', make: rooms.garage },
   { id: '09', name: '전시 복도', make: rooms.exhibitCorridor },
 ];
-const IDLE_FPS = 12;       // ambient feeds stutter like real DVR channels
+let IDLE_FPS = 12;         // ambient feeds stutter like real DVR channels
+const SHADOW_EVERY = 2;    // the two big feeds with a shadow light redraw its depth map every 2nd render (fish and capsules move slowly)
+let SMALL_SCALE = 0.40;    // render scale of the four small feeds
+let BIG_RES = 1;           // extra scale on the two big feeds
+const QUALITY = /[?&]q=high(&|$)/.test(location.search) ? 'high' : 'auto';   // ?q=high turns the adaptive steps off
 const HOLD = 4;            // seconds subtle camera zoom holds after lamp activity
 const CYCLE_EVERY = 4.5;   // seconds between rotating one small ambient slot to the next room
 
@@ -32,6 +36,7 @@ const PR = Math.min(devicePixelRatio || 1, 1.25);
 renderer.setPixelRatio(PR);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.autoUpdate = false;   // each feed asks for a shadow redraw only when it needs one (see frame())
 renderer.setClearColor(0x000000, 1);
 
 const pmrem = new THREE.PMREMGenerator(renderer);
@@ -112,7 +117,7 @@ function sizeTargets() {
   for (const f of feeds) {
     const big = !!f.live;
     const r = big ? f.el.getBoundingClientRect() : smallRect;
-    const scale = (big ? PR : Math.min(PR, 1) * 0.40) * (big && f.res ? f.res : 1);
+    const scale = (big ? PR * BIG_RES : Math.min(PR, 1) * SMALL_SCALE) * (big && f.res ? f.res : 1);
     let w = Math.max(64, Math.round(r.width * scale)), h = Math.max(48, Math.round(r.height * scale));
     f.aspect = r.width / Math.max(1, r.height);
     if (f.lowH && h > f.lowH) { h = f.lowH; w = Math.round(h * f.aspect); }   // PS1 feeds: few big crisp pixels
@@ -182,7 +187,7 @@ async function warmShaders() {
     for (let k = lights.length; k >= 0; k--) {
       const prev = renderer.getRenderTarget();
       renderer.setRenderTarget(f.rt);
-      try { withState(k, () => { f.beforeRender?.(); renderer.render(f.scene, f.camera); f.afterRender?.(); }); } catch (e) { console.warn('warm render', f.id, e); }
+      try { withState(k, () => { f.beforeRender?.(); renderer.shadowMap.needsUpdate = true; renderer.render(f.scene, f.camera); f.afterRender?.(); }); } catch (e) { console.warn('warm render', f.id, e); }
       renderer.setRenderTarget(prev);
     }
     f.last = -1;
@@ -297,10 +302,48 @@ let prevLevel = 0;
 let cycleTimer = 0;
 let cycleCursor = 0;
 
+// ── adaptive quality ──
+// After the warm-up, the average frame time is checked every 3 s. Over budget: one step down (never back up):
+// 1 small feeds 0.40 -> 0.30 render scale, 2 small feeds 12 -> 8 fps, 3 big feeds render at 0.85. ?q=high skips all of it.
+const Q_STEPS = [
+  'full',
+  'small feeds 0.30',
+  'small feeds 0.30, 8 fps',
+  'small feeds 0.30, 8 fps, big feeds 0.85',
+];
+const Q_BUDGET_MS = 17.5;   // a 60 Hz display averages 16.7; the margin keeps vsync jitter from tripping a step
+let qLevel = 0, qSum = 0, qN = 0, qStart = 0, qPrev = 0;
+const qLine = document.getElementById('qLine');
+const showQ = () => { if (qLine) qLine.textContent = `quality ${qLevel} of 3: ${Q_STEPS[qLevel]}${QUALITY === 'high' ? ' (locked by q=high)' : ''}`; };
+window.__q = () => ({ level: qLevel, steps: Q_STEPS[qLevel] });
+function applyQ(level) {
+  qLevel = level;
+  if (level >= 1) SMALL_SCALE = 0.30;
+  if (level >= 2) IDLE_FPS = 8;
+  if (level >= 3) BIG_RES = 0.85;
+  sizeTargets();
+  showQ();
+}
+function adapt(now) {
+  const dtMs = now - qPrev; qPrev = now;
+  if (QUALITY === 'high' || qLevel >= 3) return;
+  if (!shown || warming || document.hidden || dtMs > 250) { qStart = 0; return; }   // restart the window after warm-ups, stalls, hidden tabs
+  if (!qStart) { qStart = now + 2000; qSum = qN = 0; return; }   // 2 s settle after warm-up
+  if (now < qStart) return;
+  qSum += dtMs; qN++;
+  if (now - qStart >= 3000) {
+    const avg = qSum / qN;
+    qStart = 0;
+    if (avg > Q_BUDGET_MS) applyQ(qLevel + 1);
+  }
+}
+showQ();
+
 // ── loop ──
 const clock = new THREE.Clock();
 let lastSec = -1;
 function frame() {
+  adapt(performance.now());
   const dt = Math.min(clock.getDelta(), 0.1), t = clock.elapsedTime;
   input.update(dt);
   story.update(dt);
@@ -341,11 +384,14 @@ function frame() {
     const fps = isBig ? 60 : IDLE_FPS;
     const ready = shown && booted.has(f);
     if (ready && (f.last < 0 || t - f.last >= 1 / fps - 0.002)) {
+      const first = f.last < 0;
       f.last = t;
       f.camera.aspect = f.aspect;
       f.camera.updateProjectionMatrix();
       renderer.setRenderTarget(f.rt);
       f.beforeRender?.();
+      // shadow depth: first render of a feed and then every SHADOW_EVERY-th render; feeds without a shadow light pay nothing either way
+      if (first || (f.shadowN = (f.shadowN || 0) + 1) % SHADOW_EVERY === 0) renderer.shadowMap.needsUpdate = true;
       renderer.render(f.scene, f.camera);
       f.afterRender?.();
     }
