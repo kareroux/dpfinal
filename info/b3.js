@@ -4,7 +4,7 @@
 // computer (/demo). Here everything stays at the first night: 12 orange fish, a machine you can turn but that
 // sends its capsules to the exhibition, a broadcast that comes on once, a camera that walks its first rounds.
 // Nothing here talks to the lamps; that is /demo's job. Words live in copy.js.
-import { COPY } from './copy.js?v=16q';   // versioned so a phone never mixes an old copy.js with this file
+import { COPY } from './copy.js?v=16r';   // versioned so a phone never mixes an old copy.js with this file
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -407,11 +407,11 @@ const camStrip = $('#camStrip');
 const feedOff = $('#feedOff'), feedOn = $('#feedOn'), feedFish = $('#feedFish');
 const feedCam = $('#feedCam'), feedState = $('#feedState'), feedNote = $('#feedNote');
 const feedEl = $('#feed');
-if (camStrip && COPY.cams && feedEl) {
+if (COPY.cams && feedEl) {
   let camSwT = 0;
   const selectCam = (idx) => {
     const c = COPY.cams[idx]; if (!c) return;
-    $$('.cam-btn', camStrip).forEach((b, i) => {
+    if (camStrip) $$('.cam-btn', camStrip).forEach((b, i) => {
       const on = i === idx;
       b.classList.toggle('on', on);
       b.setAttribute('aria-pressed', String(on));
@@ -430,7 +430,10 @@ if (camStrip && COPY.cams && feedEl) {
       feedEl.classList.remove('ch-switch');
     }, calm ? 0 : 110);
   };
-  camStrip.addEventListener('click', (e) => {
+  // the main screen cycles through the cameras by itself; it waits while someone is lighting the tank
+  let camI = 0;
+  setInterval(() => { if (feedEl.classList.contains('lit') || document.hidden) return; camI = (camI + 1) % COPY.cams.length; selectCam(camI); }, 3000);
+  if (camStrip) camStrip.addEventListener('click', (e) => {
     const b = e.target.closest('.cam-btn');
     if (!b) return;
     buzz(10);

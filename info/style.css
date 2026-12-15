@@ -1422,3 +1422,21 @@ footer.archive { border-bottom: 0; border-top: 1px solid #bbb; margin-top: 24px;
 .hours .rsv { grid-column: 2; grid-row: 1 / span 4; margin-top: 0; align-self: center; }
 @media (max-width: 640px) { .hours { justify-items: end; } }
 @media (max-width: 640px) { .hours .rsv { grid-row: 1 / span 3; } .hours .lan { grid-column: 1 / span 2; justify-self: center; } }
+
+/* 16r: promo line under the title, a QR on the live screen, and the hours box where the camera strip was */
+.toprow .logo { flex-wrap: wrap; }
+.promo { flex-basis: 100%; margin: 6px 0 0; font: 700 14px/1.4 var(--f-gulim); color: #ffe08a; text-shadow: 1px 1px 0 #000; }
+.feedqr { position: absolute; top: 34px; right: 10px; z-index: 4; display: grid; justify-items: center; gap: 3px; pointer-events: none; }
+.feedqr .qr { width: 72px; padding: 4px; }
+.feedqr em { font: 11px/1 var(--f-gulim); font-style: normal; color: #fff; background: #000; padding: 2px 4px; }
+.cctv-bar .hours { width: 100%; box-sizing: border-box; grid-template-columns: 1fr auto; justify-items: start; text-align: left; padding: 8px 12px; }
+.cctv-bar .hours .rsv { justify-self: end; }
+@media (max-width: 640px) {
+  .promo { font-size: 12px; text-align: center; }
+  .feedqr { top: 30px; right: 6px; }
+  .feedqr .qr { width: 54px; }
+  .cctv-bar .hours .lan { justify-self: start; grid-column: 1; }
+}
+.toprow { flex-direction: column; align-items: flex-start; gap: 2px; }
+.promo { margin: 0 0 0 112px; }
+@media (max-width: 640px) { .toprow { align-items: center; } .promo { margin: 0; } }

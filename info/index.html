@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=VT323&display=swap">
-<link rel="stylesheet" href="style.css?v=16p">
+<link rel="stylesheet" href="style.css?v=16r">
 </head>
 <body>
 
@@ -35,17 +35,11 @@
         <rect class="k" x="24" y="10" width="1" height="1"/><rect class="d" x="27" y="10" width="1" height="2"/>
         <rect class="b" x="21" y="6" width="1" height="1"/><rect class="b" x="20" y="3" width="2" height="2"/><rect class="b" x="22" y="0" width="1" height="1"/>
       </svg><b>랜<em>선</em></b><span>아쿠아리움</span></h1>
-      <div class="login hours" id="hours">
-        <b id="openNow">지금 현장 관람 가능합니다</b>
-        <span class="hrow">평일(월~금) 10:00 ~ 21:00</span>
-        <span class="hrow">주말, 공휴일 09:00 ~ 22:00</span>
-        <span class="hrow lan" id="lanLine">관람시간 후에도 랜선 관람은 언제든 가능해요!</span>
-        <button type="button" class="rsv">지금 예약하기 ▶</button>
-      </div>
+      <p class="promo">이제는 집에서도 다같이 수족관 체험!! 랜선아쿠아리움 오픈~★</p>
     </div>
     <div class="ticker" aria-hidden="true"><span id="ticker"></span></div>
     <nav class="menu gnb" aria-label="바로가기">
-      <a href="#today" style="--bg:url(img/cam/cam03.jpg);--tint:#5f7d96"><span>오늘의 수조</span></a>
+      <a href="#today" style="--bg:url(img/cam/cam03.jpg);--tint:#5f7d96"><span>실시간 수족관 관찰</span></a>
       <a href="#gacha" style="--bg:url(img/cam/cam06.jpg);--tint:#9c5a5a"><span>물고기 가-챠</span></a>
       <a href="#tour" data-open="popTour" style="--bg:url(img/cam/cam09.jpg);--tint:#5f8a52"><span>관내 둘러보기</span></a>
       <a href="#visit" style="--bg:url(img/cam/cam02.jpg);--tint:#666"><span>관람 안내</span></a>
@@ -54,8 +48,8 @@
 
   <div class="aq-grid v16-hero">
     <!-- left main column: CAM 01 feature monitor, Win98 LED recording applet, and L03-style 4CH CCTV strip -->
-    <section class="box hero-tank" id="today" aria-label="오늘의 수조">
-      <h2 class="bh">오늘의 수조</h2>
+    <section class="box hero-tank" id="today" aria-label="실시간 수족관 관찰">
+      <h2 class="bh">실시간 수족관 관찰</h2>
       <div class="hero-stage">
         <figure class="cam-stage" id="cam01">
           <div class="screen" id="feed" tabindex="0" role="button" aria-pressed="false" aria-label="CAM 03 어항 화면. 누르거나 올리면 수조 조명이 켜집니다.">
@@ -64,6 +58,7 @@
             <canvas class="fishcam" id="feedFish" width="80" height="34" aria-hidden="true"></canvas>
             <div class="osd tl" id="feedCam">CAM 03  B1 어항</div>
             <div class="osd tr"><span class="rec">● REC</span></div>
+            <div class="feedqr" aria-hidden="true"><span class="qr" id="qr3"></span><em>휴대폰으로 보기</em></div>
             <div class="osd bl" id="feedState">관람객 0</div>
             <div class="osd br" aria-hidden="true">VHS SP  2003-03-27 21:41</div>
           </div>
@@ -78,25 +73,13 @@
       </div>
 
       <div class="cctv-bar">
-        <div class="subh"><b>관내 순환 카메라</b></div>
-        <div class="cam-strip" id="camStrip" role="group" aria-label="관내 카메라 선택">
-          <button type="button" class="cam-btn on" data-cam="0" aria-pressed="true">
-            <img src="img/cam/cam03_on.jpg" alt="CAM 03 어항">
-            <span class="ctag"><b>CAM 03</b><em>어항</em></span>
-          </button>
-          <button type="button" class="cam-btn" data-cam="1" aria-pressed="false">
-            <img src="img/cam/cam06.jpg" alt="CAM 06 뽑기">
-            <span class="ctag"><b>CAM 06</b><em>뽑기</em></span>
-          </button>
-          <button type="button" class="cam-btn" data-cam="2" aria-pressed="false">
-            <img src="img/cam/cam02.jpg" alt="CAM 02 해저 터널">
-            <span class="ctag"><b>CAM 02</b><em>해저 터널</em></span>
-          </button>
-          <button type="button" class="cam-btn" data-cam="3" aria-pressed="false">
-            <img src="img/cam/cam05.jpg" alt="CAM 05 해파리관">
-            <span class="ctag"><b>CAM 05</b><em>해파리관</em></span>
-          </button>
-        </div>
+        <div class="login hours" id="hours">
+        <b id="openNow">지금 현장 관람 가능합니다</b>
+        <span class="hrow">평일(월~금) 10:00 ~ 21:00</span>
+        <span class="hrow">주말, 공휴일 09:00 ~ 22:00</span>
+        <span class="hrow lan" id="lanLine">관람시간 후에도 랜선 관람은 언제든 가능해요!</span>
+        <button type="button" class="rsv">지금 예약하기 ▶</button>
+      </div>
       </div>
     </section>
 
@@ -457,7 +440,7 @@
   // QR codes to the live tank cameras (/demo)
   if (window.qrcode) {
     const q = qrcode(0, 'M'); q.addData('https://kareroux.github.io/dpfinal/demo/'); q.make();
-    $('#qr').innerHTML = q.createImgTag(4, 0); $('#qr2').innerHTML = q.createImgTag(4, 0);
+    $('#qr').innerHTML = q.createImgTag(4, 0); $('#qr2').innerHTML = q.createImgTag(4, 0); $('#qr3').innerHTML = q.createImgTag(4, 0);
     $$('.qr img').forEach((i) => (i.alt = '실시간 수조캠 QR 코드'));
   }
 
@@ -534,7 +517,7 @@
 
 })();
 </script>
-<script type="module" src="b3.js?v=16q"></script>
+<script type="module" src="b3.js?v=16r"></script>
 <script src="v/switch.js"></script>
 </body>
 </html>
