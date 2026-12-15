@@ -3,7 +3,7 @@ import { RectAreaLightUniformsLib } from 'three/addons/lights/RectAreaLightUnifo
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { makePost } from './fx.js?v=23';
 import * as rooms from './rooms.js?v=7';
-import { createAquarium } from './aquarium.js?v=43';
+import { createAquarium } from './aquarium.js?v=45';
 import { createGacha } from './gacha.js?v=14';
 import { Input } from './input.js?v=9';
 import { createStory } from './story.js?v=1';

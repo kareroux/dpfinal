@@ -636,7 +636,21 @@ export function createAquarium(ctx) {
       pick.depart();
     };
   }
-  ctx.bus?.addEventListener('capsule', (e) => { drops.push(e.detail.color); ctx.dismissVisitor(); });
+  // each capsule: someone leaves elsewhere in the building, and exactly three people leave the tank hall,
+  // so the busy hall (12 people) is empty after four capsules
+  ctx.bus?.addEventListener('capsule', (e) => {
+    drops.push(e.detail.color);
+    const aqBefore = ctx._vPool.filter((v) => v.room === 'aq' && v.departed).length;
+    ctx.dismissVisitor();
+    const aqTaken = ctx._vPool.filter((v) => v.room === 'aq' && v.departed).length - aqBefore;
+    for (let k = aqTaken; k < 3; k++) {
+      const left = ctx._vPool.filter((v) => v.room === 'aq' && !v.departed);
+      if (!left.length) break;
+      const seen = left.filter((v) => v.isVisible());
+      const pick = (seen.length ? seen : left)[Math.floor(Math.random() * (seen.length ? seen.length : left.length))];
+      pick.departed = true; pick.depart();
+    }
+  });
   const fishInfo = {};
   loadP(new GLTFLoader(), FISH_URL, (gltf) => {
     let src = null;
@@ -848,7 +862,11 @@ export function createAquarium(ctx) {
     loadRB('Male_Adult_05.low.glb'),
     loadRB('animations/rocketbox-anims-female.glb'),
     loadRB('animations/rocketbox-anims-male.glb'),
-  ]).then(([f1, f4, m1, m5, fa, ma]) => {
+    loadRB('Female_Adult_02.low.glb'),
+    loadRB('Female_Adult_03.low.glb'),
+    loadRB('Male_Adult_02.low.glb'),
+    loadRB('Male_Adult_03.low.glb'),
+  ]).then(([f1, f4, m1, m5, fa, ma, f2, f3, m2, m3]) => {
     const pack = (a, baseSpeed) => ({
       idle: a.animations.find((c) => c.name === 'idle'),
       look: a.animations.find((c) => c.name === 'idle_look_around'),
@@ -863,6 +881,14 @@ export function createAquarium(ctx) {
       { src: f4.scene, set: fSet, scale: 0.95, shade: 0x081018, rim: 0.095, cruise: 0.68, init: { state: 'walk', x: 4.55, z: 1.62, yaw: -PI * 0.55, dst: { x: -0.2, z: 0.35, stop: true }, stopsLeft: 2, entrySide: 1 } },
       { src: m1.scene, set: mSet, scale: 0.99, shade: 0x0a141e, rim: 0.10, cruise: 0.60, init: { state: 'wait', timer: 6.5 } },
       { src: m5.scene, set: mSet, scale: 1.04, shade: 0x08111a, rim: 0.09, cruise: 0.56, init: { state: 'wait', timer: 14.0 } },
+      // a busy evening at first: more people already at the glass, so the empty hall later reads as empty
+      { src: f2.scene, set: fSet, scale: 0.96, shade: 0x0a131c, rim: 0.10, cruise: 0.6, init: { state: 'gaze', x: 0.6, z: -0.05, yaw: PI * 1.04, timer: 7.0, stopsLeft: 2, entrySide: 1 } },
+      { src: m2.scene, set: mSet, scale: 1.0, shade: 0x09121a, rim: 0.10, cruise: 0.62, init: { state: 'gaze', x: 2.75, z: 0.25, yaw: PI * 1.1, timer: 4.0, stopsLeft: 1, entrySide: 1 } },
+      { src: f3.scene, set: fSet, scale: 0.94, shade: 0x0b141d, rim: 0.095, cruise: 0.66, init: { state: 'gaze', x: -2.9, z: 0.3, yaw: PI * 0.88, timer: 9.0, stopsLeft: 2, entrySide: -1 } },
+      { src: m3.scene, set: mSet, scale: 1.02, shade: 0x0a1219, rim: 0.10, cruise: 0.58, init: { state: 'gaze', x: -0.55, z: 0.55, yaw: PI * 0.98, timer: 6.0, stopsLeft: 1, entrySide: -1 } },
+      { src: f1.scene, set: fSet, scale: 0.93, shade: 0x08101a, rim: 0.09, cruise: 0.64, init: { state: 'walk', x: -4.6, z: 1.7, yaw: PI * 0.5, dst: { x: -2.0, z: 0.7, stop: true }, stopsLeft: 2, entrySide: -1 } },
+      { src: m1.scene, set: mSet, scale: 1.03, shade: 0x0a131b, rim: 0.10, cruise: 0.6, init: { state: 'gaze', x: 1.25, z: 0.85, yaw: PI * 0.95, timer: 11.0, stopsLeft: 2, entrySide: 1 } },
+      { src: f4.scene, set: fSet, scale: 0.97, shade: 0x09111a, rim: 0.095, cruise: 0.62, init: { state: 'wait', timer: 9.0 } },
     ];
     for (const r of roster) {
       const obj = skClone(r.src);
