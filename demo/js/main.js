@@ -126,6 +126,71 @@ function resize() {
 addEventListener('resize', resize);
 resize();
 
+// ── boot compile ──
+// The first render used to compile ~50 shader programs synchronously (~200 ms each on Windows/ANGLE), freezing
+// the page for ~10 s after the first frame. Compile them in the background instead (KHR_parallel_shader_compile)
+// and show each channel as "no signal" until its shaders are ready.
+const booted = new Set();
+const bootJobs = [];
+for (const f of feeds) {
+  renderer.setRenderTarget(f.rt);
+  let job;
+  try { job = renderer.compileAsync(f.scene, f.camera); } catch (e) { job = Promise.resolve(); }
+  renderer.setRenderTarget(null);
+  bootJobs.push(job.catch(() => {}).then(() => booted.add(f)));
+}
+
+// ── shader warm-up ──
+// Hidden things (capsule, prize orb, confetti, trail, extra fish, visitors) used to compile their shaders the
+// first time they appeared, freezing the whole wall for seconds when a capsule dropped. Compile everything
+// up front instead. Programs depend on how many lights are on, and some lights sit under hidden groups (the
+// prize orb's light), so every "first k of those lights on" state is compiled: compileAsync for the lit
+// materials (all of a feed's variants compile in parallel), then one offscreen render per state with everything
+// shown for the shadow-depth variants (only created while rendering). Visibility is restored in the same
+// synchronous step, so no feed logic ever sees it. Runs again later for models that finish loading after start.
+async function warmShaders() {
+  for (const f of feeds) {
+    const hidden = [], lights = [];
+    f.scene.traverse((o) => {
+      if (!o.visible && !o.isLight) hidden.push(o);
+      else if (o.isLight && o.visible) { for (let p = o.parent; p; p = p.parent) if (!p.visible) { lights.push(o); break; } }
+    });
+    // run fn with every hidden object shown and only the first k of the hidden-group lights lit
+    const withState = (k, fn) => {
+      for (const o of hidden) o.visible = true;
+      lights.forEach((l, i) => { if (i >= k) l.visible = false; });
+      try { return fn(); } finally {
+        for (const o of hidden) o.visible = false;
+        for (const l of lights) l.visible = true;
+      }
+    };
+    const prevT = renderer.getRenderTarget();
+    renderer.setRenderTarget(f.rt);   // compile against the feed's own target (linear colour space), as the real renders are
+    const jobs = [];
+    for (let k = lights.length; k >= 0; k--) {
+      try { jobs.push(withState(k, () => renderer.compileAsync(f.scene, f.camera))); } catch (e) { console.warn('warm compile', f.id, e); }
+    }
+    renderer.setRenderTarget(prevT);
+    try { await Promise.all(jobs); } catch (e) {}
+    await new Promise((r) => requestAnimationFrame(r));
+    for (let k = lights.length; k >= 0; k--) {
+      const prev = renderer.getRenderTarget();
+      renderer.setRenderTarget(f.rt);
+      try { withState(k, () => { f.beforeRender?.(); renderer.render(f.scene, f.camera); f.afterRender?.(); }); } catch (e) { console.warn('warm render', f.id, e); }
+      renderer.setRenderTarget(prev);
+    }
+    f.last = -1;
+  }
+}
+let warming = null;
+const warm = () => (warming ||= warmShaders().finally(() => { warming = null; }));
+window.__warm = warm;   // for checking from the console
+Promise.all(bootJobs).then(() => setTimeout(warm, 100));   // right after the boot compile, before anyone can play
+// models (fish, shark, visitors) arrive later from the network: warm again whenever the loaders go idle
+const prevOnLoad = THREE.DefaultLoadingManager.onLoad;
+THREE.DefaultLoadingManager.onLoad = () => { prevOnLoad?.(); setTimeout(warm, 300); };
+setTimeout(warm, 20000);
+
 // ── HUD ──
 const pad = (n) => String(n).padStart(2, '0');
 const stamp = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
@@ -223,7 +288,8 @@ function frame() {
     slot.el.classList.toggle('moving', isBig && (f.live === 'aquarium' ? (input.ir.some(Boolean) || f.api.busy) : (t - lastAct.gacha < 0.35 || f.api.busy)));
 
     const fps = isBig ? 60 : IDLE_FPS;
-    if (f.last < 0 || t - f.last >= 1 / fps - 0.002) {
+    const ready = booted.has(f);
+    if (ready && (f.last < 0 || t - f.last >= 1 / fps - 0.002)) {
       f.last = t;
       f.camera.aspect = f.aspect;
       f.camera.updateProjectionMatrix();
@@ -244,8 +310,8 @@ function frame() {
     u.uTime.value = t;
     u.uSat.value = f.sat;
     u.uExposure.value = (f.exposure || 1) * (isBig ? 1 : 0.82);
-    u.uGlitch.value = f.glitch + (f.lost > 0 ? 0.6 : 0);
-    u.uLost.value = f.lost > 0 ? 0.85 : 0;
+    u.uGlitch.value = f.glitch + (f.lost > 0 || !ready ? 0.6 : 0);
+    u.uLost.value = f.lost > 0 || !ready ? 0.85 : 0;
     u.uDim.value = isBig ? 1 : 0.58;
     u.uSeed.value = f.seed;
     u.uBloom.value = (f.bloom || 0) * f.sat;
