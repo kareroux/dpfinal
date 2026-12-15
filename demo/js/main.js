@@ -2,11 +2,11 @@ import * as THREE from 'three';
 import { RectAreaLightUniformsLib } from 'three/addons/lights/RectAreaLightUniformsLib.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { makePost } from './fx.js?v=23';
-import * as rooms from './rooms.js?v=7';
-import { createAquarium } from './aquarium.js?v=47';
+import * as rooms from './rooms.js?v=9';
+import { createAquarium } from './aquarium.js?v=48';
 import { createGacha } from './gacha.js?v=15';
 import { Input } from './input.js?v=9';
-import { createStory } from './story.js?v=1';
+import { createStory } from './story.js?v=2';
 
 RectAreaLightUniformsLib.init();
 
@@ -48,7 +48,12 @@ ctx.aquarium = createAquarium(ctx);
 const post = makePost();
 const input = new Input();
 // a few night-log lines that type themselves out in one box now and then (off with ?nostory)
-const story = createStory({ bus: ctx.bus, input, el: /[?&]nostory\b/.test(location.search) ? null : document.getElementById('story') });
+// ?calm (also ?nostory, ?debug) switches off the small things that go wrong with each capsule
+const CALM = /[?&](calm|nostory|debug)\b/.test(location.search);
+const story = createStory({ bus: ctx.bus, input, calm: CALM, el: /[?&]nostory\b/.test(location.search) ? null : document.getElementById('story') });
+// the person who left the tank hall turns up standing in one of the small feeds, a little closer each capsule
+let standerNo = 0;
+if (!CALM) ctx.bus.addEventListener('capsule', () => rooms.placeStander(ctx, ++standerNo));
 // a capsule opened on screen: tell the lamp (one line over the serial port, ignored when no port is open)
 let capsuleNo = 0;
 ctx.bus.addEventListener('capsule', () => input.send(`C ${++capsuleNo}`));

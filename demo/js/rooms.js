@@ -267,6 +267,65 @@ function makeShark(m) {
 // ── 01 메인 수조 B (high corner CCTV of the live main tank) ──
 
 // ── lightweight shadowy CCTV visitors for ambient feeds (permanently depart on capsule) ──
+function visitorMats() {
+  const bodyM = new THREE.MeshStandardMaterial({ color: 0x6a7c8a, emissive: 0x5a6c7a, roughness: 0.92, metalness: 0.04 });   // lifted so the silhouettes read in the dim grey feeds
+  const shM = new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.42, depthWrite: false });
+  return { bodyM, shM };
+}
+
+function buildPerson(bodyM, shM, sc) {
+  const g = new THREE.Group();
+  g.scale.setScalar(sc);
+  const sh = new THREE.Mesh(new THREE.CircleGeometry(0.32, 16), shM);
+  sh.rotation.x = -Math.PI / 2; sh.position.y = 0.015; g.add(sh);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.115, 10, 8), bodyM); head.position.y = 1.58; g.add(head);
+  const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.21, 0.66, 10), bodyM); torso.position.y = 1.14; g.add(torso);
+  const legGeo = new THREE.CylinderGeometry(0.058, 0.046, 0.78, 8);
+  legGeo.translate(0, -0.39, 0);
+  const lLeg = new THREE.Mesh(legGeo, bodyM); lLeg.position.set(-0.085, 0.80, 0); g.add(lLeg);
+  const rLeg = new THREE.Mesh(legGeo, bodyM); rLeg.position.set(0.085, 0.80, 0); g.add(rLeg);
+  const armGeo = new THREE.CylinderGeometry(0.042, 0.036, 0.56, 8);
+  armGeo.translate(0, -0.28, 0);
+  const lArm = new THREE.Mesh(armGeo, bodyM); lArm.position.set(-0.20, 1.40, 0); g.add(lArm);
+  const rArm = new THREE.Mesh(armGeo, bodyM); rArm.position.set(0.20, 1.40, 0); g.add(rArm);
+  return { g, lLeg, rLeg, lArm, rArm };
+}
+
+// The person who left the tank hall shows up standing still in a small feed: one slot per capsule,
+// the first in the farthest room, then a room nearer the hall, then closer to that camera.
+// Same model and material as the walking visitors. `slots` = [{ stage, x, z, yaw, scale }].
+function addStander(s, ctx, roomName, slots) {
+  const { bodyM, shM } = visitorMats();
+  const { g } = buildPerson(bodyM, shM, 1);
+  g.visible = false;
+  s.add(g);
+  if (!ctx._standers) ctx._standers = {};
+  ctx._standers[roomName] = {
+    show(stage) {
+      const sl = slots.find((q) => q.stage === stage);
+      g.visible = !!sl;
+      if (!sl) return;
+      g.scale.setScalar(sl.scale || 1);
+      g.position.set(sl.x, 0, sl.z);
+      g.rotation.y = sl.yaw;
+      g.userData.base = sl.scale || 1;
+    },
+  };
+  return (t) => {
+    if (!g.visible) return;
+    const b = g.userData.base || 1;
+    g.scale.y = b * (1 + Math.sin(t * 1.3) * 0.004);   // barely breathing
+  };
+}
+
+// capsule n: move the single standing person; the room that does not hold him hides it
+export function placeStander(ctx, n) {
+  if (!ctx._standers) return;
+  for (const r of Object.values(ctx._standers)) r.show(-1);
+  const stage = Math.min(n, 4);
+  ctx._standers[stage <= 1 ? 'garage' : 'exhibitCorridor']?.show(stage);
+}
+
 function addRoomVisitors(s, ctx, roomName, specs) {
   if (!ctx._vPool) {
     ctx._vPool = [];
@@ -284,24 +343,10 @@ function addRoomVisitors(s, ctx, roomName, specs) {
       pick.depart();
     };
   }
-  const bodyM = new THREE.MeshStandardMaterial({ color: 0x6a7c8a, emissive: 0x5a6c7a, roughness: 0.92, metalness: 0.04 });   // lifted so the silhouettes read in the dim grey feeds
-  const shM = new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.42, depthWrite: false });
+  const { bodyM, shM } = visitorMats();
   const list = specs.map((sp, i) => {
-    const g = new THREE.Group();
     const sc = sp.scale || (0.94 + (i % 3) * 0.05);
-    g.scale.setScalar(sc);
-    const sh = new THREE.Mesh(new THREE.CircleGeometry(0.32, 16), shM);
-    sh.rotation.x = -Math.PI / 2; sh.position.y = 0.015; g.add(sh);
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.115, 10, 8), bodyM); head.position.y = 1.58; g.add(head);
-    const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.21, 0.66, 10), bodyM); torso.position.y = 1.14; g.add(torso);
-    const legGeo = new THREE.CylinderGeometry(0.058, 0.046, 0.78, 8);
-    legGeo.translate(0, -0.39, 0);
-    const lLeg = new THREE.Mesh(legGeo, bodyM); lLeg.position.set(-0.085, 0.80, 0); g.add(lLeg);
-    const rLeg = new THREE.Mesh(legGeo, bodyM); rLeg.position.set(0.085, 0.80, 0); g.add(rLeg);
-    const armGeo = new THREE.CylinderGeometry(0.042, 0.036, 0.56, 8);
-    armGeo.translate(0, -0.28, 0);
-    const lArm = new THREE.Mesh(armGeo, bodyM); lArm.position.set(-0.20, 1.40, 0); g.add(lArm);
-    const rArm = new THREE.Mesh(armGeo, bodyM); rArm.position.set(0.20, 1.40, 0); g.add(rArm);
+    const { g, lLeg, rLeg, lArm, rArm } = buildPerson(bodyM, shM, sc);
     const x0 = sp.pts[0][0], z0 = sp.pts[0][1];
     g.position.set(x0, 0, z0);
     s.add(g);
@@ -973,9 +1018,11 @@ export function garage(ctx) {
   const stepVisitors = addRoomVisitors(s, ctx, 'garage', [
     { pts: [[-1.2, 3.8], [0.8, 1.4], [-2.2, 0.6]], exit: [-11.5, 2.5], yaw: 1.8 }
   ]);
+  const stand = addStander(s, ctx, 'garage', [{ stage: 1, x: -1.3, z: 2.4, yaw: 0.35, scale: 1.2 }]);
   return {
     scene: s, camera, exposure: 1.2,
     update(dt, t, inp, focused) {
+      stand(t);
       const f = flicker(t, 8.4);
       bad.l.intensity = 5 * f;
       bad.tube.material.color.setRGB(2.4 * f, 2.5 * f, 2.4 * f);
@@ -1085,9 +1132,15 @@ export function exhibitCorridor(ctx) {
     { pts: [[-0.55, 2.2], [-0.65, -2.8], [0.45, -0.4]], exit: [0.0, 12.2], yaw: 3.1 },
     { pts: [[0.6, -4.5], [-0.45, -1.2], [0.5, -6.2]], exit: [0.0, -13.0], yaw: 0.1 }
   ]);
+  const stand = addStander(s, ctx, 'exhibitCorridor', [
+    { stage: 2, x: 0.25, z: -6.8, yaw: 0.1, scale: 1.1 },
+    { stage: 3, x: 0.3, z: -1.0, yaw: 0.2, scale: 1.1 },
+    { stage: 4, x: -0.2, z: 3.6, yaw: 0.3, scale: 1.1 },
+  ]);
   return {
     scene: s, camera, exposure: 1.08,
     update(dt, t, inp, focused) {
+      stand(t);
       uTime.value = t;
       for (const cm of caustics) cm.uniforms.uTime.value = t;
       const f = flicker(t, 2.7);
