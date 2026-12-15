@@ -3,7 +3,7 @@ import { RectAreaLightUniformsLib } from 'three/addons/lights/RectAreaLightUnifo
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { makePost } from './fx.js?v=23';
 import * as rooms from './rooms.js?v=5';
-import { createAquarium } from './aquarium.js?v=39';
+import { createAquarium } from './aquarium.js?v=40';
 import { createGacha } from './gacha.js?v=14';
 import { Input } from './input.js?v=5';
 
@@ -185,10 +185,32 @@ async function warmShaders() {
 let warming = null;
 const warm = () => (warming ||= warmShaders().finally(() => { warming = null; }));
 window.__warm = warm;   // for checking from the console
-Promise.all(bootJobs).then(() => setTimeout(warm, 100));   // right after the boot compile, before anyone can play
-// models (fish, shark, visitors) arrive later from the network: warm again whenever the loaders go idle
-const prevOnLoad = THREE.DefaultLoadingManager.onLoad;
-THREE.DefaultLoadingManager.onLoad = () => { prevOnLoad?.(); setTimeout(warm, 300); };
+// Show the wall only when every model has arrived and every shader is compiled, so nothing pops in one by one.
+// Until then each channel is "no signal" with one calm line. After GATE_TIMEOUT it shows anyway (slow network).
+const GATE_TIMEOUT = 12000;
+let shown = false;
+const bootEl = document.getElementById('boot');
+const bootT0 = performance.now();
+function showWall(why) {
+  if (shown) return;
+  shown = true;
+  window.__readyMs = Math.round(performance.now() - bootT0);
+  window.__readyWhy = why;
+  bootEl?.classList.add('done');
+  setTimeout(() => bootEl?.remove(), 800);
+}
+const modelsLoaded = new Promise((res) => {
+  const m = THREE.DefaultLoadingManager;
+  const prev = m.onLoad;
+  m.onLoad = () => { prev?.(); res(); setTimeout(warm, 300); };   // later loads warm again
+  setTimeout(() => { if (!m.isLoading) res(); }, 0);
+});
+Promise.all([Promise.all(bootJobs), modelsLoaded])
+  .then(() => new Promise((r) => setTimeout(r, 100)))
+  .then(() => warm())
+  .then(() => showWall('ready'))
+  .catch(() => showWall('error'));
+setTimeout(() => showWall('timeout'), GATE_TIMEOUT);
 setTimeout(warm, 20000);
 
 // ── HUD ──
@@ -288,7 +310,7 @@ function frame() {
     slot.el.classList.toggle('moving', isBig && (f.live === 'aquarium' ? (input.ir.some(Boolean) || f.api.busy) : (t - lastAct.gacha < 0.35 || f.api.busy)));
 
     const fps = isBig ? 60 : IDLE_FPS;
-    const ready = booted.has(f);
+    const ready = shown && booted.has(f);
     if (ready && (f.last < 0 || t - f.last >= 1 / fps - 0.002)) {
       f.last = t;
       f.camera.aspect = f.aspect;

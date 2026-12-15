@@ -69,6 +69,10 @@
   .tile.big.moving .osd.alert { display: block; animation: blink 0.5s steps(1) infinite; }
   @keyframes blink { 50% { opacity: 0; } }
 
+  #boot { position: fixed; inset: 0; z-index: 2; display: flex; align-items: center; justify-content: center; pointer-events: none; transition: opacity 0.5s; }
+  #boot.done { opacity: 0; }
+  #boot span { font-family: var(--f-family); font-size: 15px; letter-spacing: 0.08em; color: #f4f6f8; padding: 6px 14px; background: rgba(0, 0, 0, 0.62);
+               text-shadow: 1px 1px 0 #000; animation: blink 1.6s steps(1) infinite; }
   #dbgBtn { font: inherit; color: var(--c-dim); background: none; border: 1px solid var(--c-line); padding: 2px var(--s-2); cursor: pointer; letter-spacing: inherit; }
   #dbgBtn:hover, #dbgBtn[aria-pressed="true"] { color: var(--c-ink); border-color: var(--c-dim); }
   #debug {
@@ -106,6 +110,7 @@
   <span id="clock"></span>
 </header>
 <div id="wall"></div>
+<div id="boot"><span>신호를 받는 중입니다</span></div>
 <section id="debug" aria-label="debug">
   <div>
     <h4>CAM 03 어항 · IR <b id="irBits">0000</b></h4>
@@ -126,6 +131,6 @@
   "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
 } }
 </script>
-<script type="module" src="js/main.js?v=48"></script>
+<script type="module" src="js/main.js?v=49"></script>
 </body>
 </html>
