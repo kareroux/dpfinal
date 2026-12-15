@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=VT323&display=swap">
-<link rel="stylesheet" href="style.css?v=16t">
+<link rel="stylesheet" href="style.css?v=16u">
 </head>
 <body>
 
@@ -35,7 +35,7 @@
         <rect class="k" x="24" y="10" width="1" height="1"/><rect class="d" x="27" y="10" width="1" height="2"/>
         <rect class="b" x="21" y="6" width="1" height="1"/><rect class="b" x="20" y="3" width="2" height="2"/><rect class="b" x="22" y="0" width="1" height="1"/>
       </svg><b>랜<em>선</em></b><span>아쿠아리움</span></h1>
-      <p class="promo">이제는 집에서도 다같이 수족관 체험!! 랜선아쿠아리움 오픈~★</p>
+      <p class="promo">이제는 집에서도 다같이 수족관 체험!! <span class="nw">랜선아쿠아리움&nbsp;오픈~★</span></p>
     </div>
     <div class="ticker" aria-hidden="true"><span id="ticker"></span></div>
     <nav class="menu gnb" aria-label="바로가기">
@@ -61,7 +61,7 @@
       <h2 class="bh">실시간 수족관 관찰</h2>
       <div class="hero-stage">
         <figure class="cam-stage" id="cam01">
-          <div class="screen" id="feed" tabindex="0" role="button" aria-pressed="false" aria-label="CAM 03 어항 화면. 누르거나 올리면 수조 조명이 켜집니다.">
+          <div class="screen" id="feed" tabindex="0" role="button" aria-pressed="false" aria-label="CAM 03 어항 화면. 누르거나 올리면 수조 조명이 켜져요.">
             <img class="off" id="feedOff" src="img/cam/cam03.jpg" alt="CCTV 화면. 푸른 대형 수조 앞에 관람객 둘이 서 있다.">
             <img class="on" id="feedOn" src="img/cam/cam03_on.jpg" alt="" aria-hidden="true">
             <canvas class="fishcam" id="feedFish" width="80" height="34" aria-hidden="true"></canvas>
@@ -74,7 +74,7 @@
           <div class="notice-strip" aria-label="관내 공지">
             <span class="nbadge">공지</span>
             <span class="ndate">03.27</span>
-            <p>폐장 후에도 수조 불은 밤새 켜져 있습니다.</p>
+            <p>폐장 후에도 수조 불은 밤새 켜져 있어요.</p>
             <span class="nnew" aria-hidden="true">N</span>
           </div>
         </figure>
@@ -83,7 +83,7 @@
 
       <div class="cctv-bar">
         <div class="login hours" id="hours">
-        <b id="openNow">지금 현장 관람 가능합니다</b>
+        <b id="openNow">지금 현장 관람 가능해요</b>
         <span class="hrow">평일(월~금) 10:00 ~ 21:00</span>
         <span class="hrow">주말, 공휴일 09:00 ~ 22:00</span>
         <span class="hrow lan" id="lanLine">관람시간 후에도 랜선 관람은 언제든 가능해요!</span>
@@ -115,7 +115,7 @@
                 <div class="osd bl">1F 뽑기</div>
               </div>
             </figure>
-            <p class="gintro">손잡이를 돌려 보세요. 진짜 캡슐은 전시장에서 나옵니다</p>
+            <p class="gintro">손잡이를 돌려 보세요. 진짜 캡슐은 전시장에서 나와요</p>
             <p class="left">남은 캡슐 <b id="gLeft">10</b></p>
           </div>
         </div>
@@ -174,7 +174,7 @@
 <section class="apply" id="closing">
   <div class="sched"><h2><span id="closeT">폐장</span></h2><p class="closeline" id="closeLine"></p></div>
   <div class="apply-row">
-    <div class="nosig-box"><b>실시간 수조 보기</b><span>QR을 찍으면 휴대폰에서도 볼 수 있습니다.</span></div>
+    <div class="nosig-box"><b>실시간 수조 보기</b><span>QR을 찍으면 휴대폰에서도 볼 수 있어요.</span></div>
     <a class="exit" href="../demo/"><span class="qr" id="qr" aria-label="실시간 수조 QR 코드"></span><span>수조캠 ▶</span></a>
   </div>
   <p class="stay" id="stayLine"></p>
@@ -182,33 +182,33 @@
 
 <!-- ============ the record: how this homepage was made, below the closing ============ -->
 <div class="aq record" id="about">
-  <p class="recnote">여기서부터는 이 홈페이지를 만든 기록입니다</p>
+  <p class="recnote">여기서부터는 이 홈페이지를 만든 기록이다</p>
 
 
     <section class="box" id="concept">
-      <h2 class="bh">컨셉<small>폐장 후 아쿠아리움</small></h2>
+      <h2 class="bh">컨셉</h2>
       <div>
         <p class="intent">뽑기를 돌릴수록 어항 속 물고기가 바뀌는, 폐장 후 아쿠아리움 조명</p>
         <div class="kw">
-          <div><small>키워드 1</small><b>돌봄</b><span>"우리 물고기 돌보기" 안내 방송과 수조. 손을 대면 물고기가 모이고, 안내는 늘 친절하게 설명한다.</span></div>
-          <div><small>키워드 2</small><b>보상</b><span>뽑기 손잡이를 돌릴 때마다 캡슐이 하나 나온다. 처음 세 번은 먹이라서, 물고기가 몰려와 밝아진다.</span></div>
-          <div><small>키워드 3</small><b>교체</b><span>네 번째부터 캡슐에서 하얀 물고기가 나온다. 하얀 물고기가 하나 들어올 때마다 주황 물고기 하나가 위로 떠올라 꺼진다.</span></div>
+          <div class="k1"><b>돌봄</b><span>"우리 물고기 돌보기" 안내 방송과 수조. 손을 대면 물고기가 모이고, 안내는 늘 친절하게 설명한다.</span></div>
+          <div class="k2"><b>보상</b><span>뽑기 손잡이를 돌릴 때마다 캡슐이 하나 나온다. 처음 세 번은 먹이라서, 물고기가 몰려와 밝아진다.</span></div>
+          <div class="k3"><b>교체</b><span>네 번째부터 캡슐에서 하얀 물고기가 나온다. 하얀 물고기가 하나 들어올 때마다 주황 물고기 하나가 위로 떠올라 꺼진다.</span></div>
         </div>
         <p>문 닫은 수족관을 CCTV로 지켜본다. 화면 속 어떤 것도 잘못되지 않는다. 안내 방송은 끝까지 상냥하고, 안내판은 평범하고, 아이는 다치지 않는다. 불안은 관람객이 하는 일에서 나온다. 뽑기를 돌릴 때마다 작은 보상이 나오고, 그 보상이 조금씩 수조에 사는 것을 바꾼다.</p>
         <p>열 번을 돌리면 수조에는 하얀 물고기만 남고, 처음으로 하얀 물고기가 관람객의 손을 따라온다. 그때 건물을 돌던 카메라가 1m 높이에서 수조 앞에 닿고, 유리의 작은 손이 관람객이 손을 댄 자리와 같은 곳에 있다. 화면 속 아이가 관람객이라는 것은 끝까지 말하지 않는다.</p>
-        <p>이 웹사이트는 그 수족관의 2003년 홈페이지 사본이다. 조명과 이어진 화면은 노트북의 실시간 수조캠(/demo)에서 보고, 열 번의 이야기는 전시장 컴퓨터의 수조캠에서만 진행되고, 이 페이지는 그 수족관을 구경하고 소개하는 곳이다.</p>
+        <p>이 웹사이트는 그 수족관의 2003년 홈페이지 사본이다. 조명과 이어진 화면은 노트북의 실시간 수조캠(/demo)에서 본다. 열 번의 이야기는 전시장 컴퓨터의 수조캠에서만 진행되고, 이 페이지는 그 수족관을 구경하고 소개하는 곳이다.</p>
         <p>팀: 이보리 (세계관, 실시간 수조캠, 어항 조명, 안내 방송) / 홍세민 (이 웹사이트, 디자인, 뽑기 조명) <span class="tbd">[역할 확인]</span></p>
       </div>
     </section>
 
     <section class="box" id="hardware">
-      <h2 class="bh">조명 두 점<small>뽑기, 어항</small></h2>
+      <h2 class="bh">조명 두 점</h2>
       <div>
         <div class="items">
           <article class="item" id="garapon">
             <div class="head"><h3>뽑기</h3><span class="code">CAM 06 뽑기</span></div>
             <div class="photo"><img src="img/cam/cam06.jpg" alt="CCTV 화면. 수조 벽 옆에 빨간 받침의 뽑기 기계가 서 있다." loading="lazy"><span class="stamp">사진 준비 중</span></div>
-            <p class="one">크랭크를 오른쪽으로 돌리면 불빛이 점점 밝아지고, 왼쪽으로 돌리면 어두워집니다. 세 바퀴마다 한 번 깜빡이며 캡슐이 하나 나옵니다.</p>
+            <p class="one">크랭크를 오른쪽으로 돌리면 불빛이 점점 밝아지고, 왼쪽으로 돌리면 어두워진다. 세 바퀴마다 한 번 깜빡이며 캡슐이 하나 나온다.</p>
             <table class="spec">
               <tr><th>화면</th><td class="link">CAM 06 뽑기</td></tr>
               <tr><th>크기</th><td>원통형 드럼 바깥지름 Ø170mm</td></tr>
@@ -224,7 +224,7 @@
           <article class="item" id="fishbowl">
             <div class="head"><h3>어항</h3><span class="code">CAM 03 어항</span></div>
             <div class="photo"><img src="img/tmp_lamp_34.jpg" alt="어항 조명. 곡면 창 뒤에서 LED 물고기가 빛난다." loading="lazy"></div>
-            <p class="one">곡면 창 뒤에서 주황 물고기가 푸른 물빛 위를 떠다닙니다. 손을 대면 손 위로 모이고, 떼면 흩어집니다.</p>
+            <p class="one">곡면 창 뒤에서 주황 물고기가 푸른 물빛 위를 떠다닌다. 손을 대면 손 위로 모이고, 떼면 흩어진다.</p>
             <table class="spec">
               <tr><th>화면</th><td class="link">CAM 03 어항</td></tr>
               <tr><th>크기</th><td>188.5 × 90.8 × 242 mm</td></tr>
@@ -241,16 +241,16 @@
           </article>
         </div>
         <div class="plates">
-          <figure><img src="img/midterm_model_34.png" alt="어항 3D 모델, 3/4 각도" loading="lazy"><figcaption>도면 01, 어항 3/4</figcaption></figure>
-          <figure><img src="img/midterm_model_front.png" alt="어항 3D 모델, 정면" loading="lazy"><figcaption>도면 02, 정면</figcaption></figure>
-          <figure><img src="img/tmp_lamp_detail.jpg" alt="어항 LED 디테일" loading="lazy"><figcaption>세부, 센서 받침</figcaption></figure>
-          <figure><img src="img/tmp_lamp_side.jpg" alt="어항 측면" loading="lazy"><figcaption>세부, 체결부 <span class="tbd">[내부 사진]</span></figcaption></figure>
+          <figure><img src="img/midterm_model_34.png" alt="어항 3D 모델, 3/4 각도" loading="lazy"><figcaption>어항 3/4</figcaption></figure>
+          <figure><img src="img/midterm_model_front.png" alt="어항 3D 모델, 정면" loading="lazy"><figcaption>어항 정면</figcaption></figure>
+          <figure><img src="img/tmp_lamp_detail.jpg" alt="어항 LED 디테일" loading="lazy"><figcaption>센서 받침</figcaption></figure>
+          <figure><img src="img/tmp_lamp_side.jpg" alt="어항 측면" loading="lazy"><figcaption>체결부 <span class="tbd">[내부 사진]</span></figcaption></figure>
         </div>
       </div>
     </section>
 
     <section class="box" id="demo-guide">
-      <h2 class="bh">관람 방법<small>데모</small></h2>
+      <h2 class="bh">관람 방법</h2>
       <div>
         <ol class="steps">
           <li>전시장 컴퓨터에서 실시간 수조캠(<a href="../demo/">/demo</a>)을 연다. 이야기는 이 화면에서 진행된다. 데스크톱 Chrome이나 Edge에서 두 조명과 연결된다.</li>
@@ -279,7 +279,7 @@
     </section>
 
     <section class="box" id="design">
-      <h2 class="bh">하드웨어 디자인<small>Mood, Shape, Detail, CMF</small></h2>
+      <h2 class="bh">하드웨어 디자인</h2>
       <div class="scroll">
         <table class="tab">
           <thead><tr><th></th><th>어항</th><th>뽑기</th></tr></thead>
@@ -293,22 +293,22 @@
     </section>
 
     <section class="box" id="ideation">
-      <h2 class="bh">아이데이션과 실물<small>컨셉 이미지</small></h2>
+      <h2 class="bh">아이데이션과 실물</h2>
       <div>
         <div class="pair">
-          <figure><div class="ph"><span class="k">AI 아이데이션</span><img src="img/ai_render.jpg" alt="AI로 만든 어항 조명 렌더" loading="lazy"></div><figcaption><span>어항 <span class="tbd">[AI 툴 이름]</span></span></figcaption></figure>
-          <figure><div class="ph"><span class="k real">실물</span><img src="img/tmp_lamp_34.jpg" alt="실제 어항 조명" loading="lazy"></div><figcaption><span>어항 실물 <span class="tbd">[실물 사진으로 교체, 지금은 웹 렌더]</span></span></figcaption></figure>
+          <figure><div class="ph"><span class="k">AI 아이데이션</span><img src="img/ai_render.jpg" alt="AI로 만든 어항 조명 렌더" loading="lazy"></div><figcaption><span>어항, OpenAI 이미지 생성</span></figcaption></figure>
+          <figure><div class="ph"><span class="k real">웹 렌더</span><img src="img/tmp_lamp_34.jpg" alt="웹에서 만든 어항 조명 렌더" loading="lazy"></div><figcaption><span>어항 <span class="tbd">[실물 사진으로 교체]</span></span></figcaption></figure>
         </div>
         <p>관내 둘러보기의 장소 사진(해저 터널, 수조 상부, 해파리관, 비상계단, 주차장 B3, 전시 복도)은 실시간 수조캠의 3D 장면을 캡처한 것이다. AI로 만든 이미지는 실물 사진이 생기면 바꾼다. 사진과 실물의 차이 <span class="tbd">[n]</span>%. 뽑기 조명은 원통을 직접 굴리는 초기안에서 크랭크 손잡이로 돌리는 형태로 발전시켰다.</p>
       </div>
     </section>
 
     <section class="box" id="system">
-      <h2 class="bh">디자인 시스템<small>토큰, 핵심 UI</small></h2>
+      <h2 class="bh">디자인 시스템</h2>
       <div>
         <p>/info와 /demo가 같은 CCTV 토큰(검정 바탕, 주황과 파랑 조명색, 하얀 물고기색, REC 빨강)을 쓴다. /info는 2003년 홈페이지 사본이라서 돌보기 방송의 스튜디오 흰 벽과 주황 바닥(2000년대 초 어린이 교육 방송), 이 설명 칸의 게시판 회색을 더했다. 글꼴은 픽셀 한글 둘과 OSD 숫자 하나. <span class="tbd">[Figma 디자인 시스템 링크]</span></p>
         <div class="shots">
-          <figure><img src="img/ui_demo.jpg" alt="실시간 수조캠 화면, CCTV 아홉 칸" loading="lazy"><figcaption>핵심 UI, 실시간 수조캠 (/demo)</figcaption></figure>
+          <figure><img src="img/ui_demo.jpg" alt="실시간 수조캠 화면. 어항, 뽑기 등 CCTV 화면이 한 장에 모여 있다" loading="lazy"><figcaption>핵심 UI, 실시간 수조캠 (/demo)</figcaption></figure>
           <figure><img src="img/cam/cam03_on.jpg" alt="CAM 03 어항에 물고기가 모인 화면" loading="lazy"><figcaption>조명을 만졌을 때, CAM 03</figcaption></figure>
         </div>
         <div class="scroll">
@@ -316,7 +316,7 @@
           <table class="tab" id="tok-type"><thead><tr><th>글자 토큰</th><th>예시</th></tr></thead>
             <tbody>
               <tr><td><code>--f-pixel</code> 제목</td><td style="font: 26px/1.3 var(--f-pixel)">폐장 후 아쿠아리움, 둥근모꼴</td></tr>
-              <tr><td><code>--f-family</code> 본문</td><td>물고기는 하루에 두 번 먹습니다. 갈무리11</td></tr>
+              <tr><td><code>--f-family</code> 본문</td><td>물고기는 하루에 두 번 먹는다. 갈무리11</td></tr>
               <tr><td><code>--f-mono</code> 화면 표시</td><td class="mono">CAM 01 2026-12-15 13:30 VT323</td></tr>
             </tbody></table>
           <table class="tab" id="tok-space"><thead><tr><th>간격 토큰</th><th>값</th><th></th></tr></thead><tbody></tbody></table>
@@ -360,7 +360,7 @@
           <tr><td>경비원 설정 (v10)</td><td>폐장 후 아쿠아리움의 2003년 홈페이지 (v11)</td><td>세계관을 팀에서 하나로 정했다. 뽑기를 돌릴수록 수조 속 물고기가 바뀌고, 마지막에 화면 속 아이가 관람객이었음을 알게 되는 이야기. 웹사이트의 뽑기, 수조 체험판, 수조캠, 안내 방송이 실시간 수조캠과 같은 10단계를 따른다. 조명과 직접 이어지는 기능은 실시간 수조캠에만 두고, 이 페이지는 휴대폰에서 혼자 돌려 볼 수 있게 했다. 문구 일부는 Gemini가 쓰고 팀이 골랐다.</td></tr>
           <tr><td>수조캠 9칸과 층별 안내 (v11)</td><td>평범한 아쿠아리움 홈페이지 (v12)</td><td>v10 경비원 화면의 뼈대가 남아 있었다. 보리 컨셉의 네 화면(수조, 뽑기, 돌보기 방송, 순환 카메라)을 홈페이지 코너 넷으로 옮기고, 아무것도 잘못되지 않은 평범한 안내 페이지로 만들었다.</td></tr>
           <tr><td>네 코너가 나란히 (v12)</td><td>수조와 뽑기만 고정, 방송과 순환 카메라는 팝업 창 (v13)</td><td>네 칸이 같은 무게로 놓여서 무엇을 만져야 하는지 흐렸다. 손으로 만지는 둘(수조, 뽑기)만 페이지에 두고, 저절로 바뀌는 둘(방송, 카메라)은 2003년식 팝업 창으로 스스로 열리고 닫히게 했다. 창은 제목줄을 끌어 옮긴다.</td></tr>
-          <tr><td>수조와 뽑기를 휴대폰에서 열 번 돌려 보는 페이지 (v13)</td><td>체험은 /demo, 이 페이지는 구경과 소개 (v15)</td><td>체험(뽑기 진행, 수조 변화, 손을 따라오는 물고기)은 /demo로, 이 페이지는 구경과 소개만. 수조는 녹화보기로 바꾸고 만든 기록을 아래로 펼침</td></tr>
+          <tr><td>수조와 뽑기를 휴대폰에서 열 번 돌려 보는 페이지 (v13)</td><td>체험은 /demo, 이 페이지는 구경과 소개 (v15)</td><td>체험(뽑기 진행, 수조 변화, 손을 따라오는 물고기)은 /demo로, 이 페이지는 구경과 소개만 맡는다. 수조는 녹화보기로 바꾸고 만든 기록을 아래로 펼쳤다.</td></tr>
           <tr><td>v13 틀을 그대로 확대(zoom)한 첫 화면 (v15g)</td><td>2003 아날로그 호러 관제와 안내 포털 첫 화면 (v16)</td><td>체험이 빠진 빈 여백을 키우기만 하면 허전했다. v13의 색과 틀은 유지하면서 대형 수조 CAM 01 모니터, 관내 순환 카메라 4칸, CAM 02가 함께 보이는 로비 뽑기, 층별 안내와 방문자 계수기로 첫 화면을 2003년 홈페이지답게 채웠다.</td></tr>
           <tr><td>중간고사 제작 때의 몸통 깊이와 프레임 그대로</td><td>25mm 연장 링을 더하고 앞뒤 하부 봉 2개를 끝에서 끝까지 106.6mm로 교체</td><td>배선 뒤 점퍼와 커넥터가 뚜껑 안쪽 돌출부에 걸려 전자부 자리를 넓혔다.</td></tr>
         </table>
@@ -377,7 +377,7 @@
     <section class="box" id="faq">
       <h2 class="bh">자주 묻는 질문</h2>
       <div>
-        <p>Q. 폐장 후에도 수조를 볼 수 있나요? 수조캠은 24시간 켜져 있습니다. 관람은 21시까지입니다.<br>Q. 뽑기에서 나온 물고기를 집에 데려갈 수 있나요? 모든 물고기는 대형 수조에서 지냅니다.<br>Q. 물 위에 떠 있는 물고기가 있어요. 쉬고 있는 것입니다. 깨우지 마십시오.</p>
+        <p>Q. 폐장 후에도 수조를 볼 수 있나요? 수조캠은 24시간 켜져 있다. 관람은 21시까지다.<br>Q. 뽑기에서 나온 물고기를 집에 데려갈 수 있나요? 모든 물고기는 대형 수조에서 지냅니다.<br>Q. 물 위에 떠 있는 물고기가 있어요. 쉬고 있는 것이다. 깨우면 안 된다.</p>
       </div>
     </section>
 </div>
@@ -460,7 +460,7 @@
   // open or closed, by the visitor's own clock; 예약하기 is only for show
   const openTick = () => { const d = new Date(), wk = d.getDay() % 6 === 0, h = d.getHours() + d.getMinutes() / 60;
     const open = wk ? (h >= 9 && h < 22) : (h >= 10 && h < 21);
-    $('#openNow').textContent = open ? '지금 현장 관람 가능합니다' : '현장 관람 시간이 아닙니다'; $('#lanLine').hidden = open; };
+    $('#openNow').textContent = open ? '지금 현장 관람 가능해요' : '현장 관람 시간이 아니에요'; $('#lanLine').hidden = open; };
   openTick(); setInterval(openTick, 30000);
   $('#lastSeen').textContent = stamp(new Date()).slice(0, 16);
 
@@ -490,7 +490,7 @@
   const colors = [
     ['--c-bg', 'CCTV 바탕 (/demo 공유)'], ['--c-surface', 'CCTV 면'], ['--c-line', 'CCTV 구분선'], ['--c-ink', 'CCTV 글자'], ['--c-dim', 'CCTV 보조 글자'],
     ['--c-accent', '주 색, 주황 물고기'], ['--c-accent-2', '보조 색, 물빛'], ['--c-pale', '하얀 물고기'], ['--c-alert', 'REC'],
-    ['--c-cyc', '돌보기 방송 스튜디오 흰 벽 (/info)'], ['--c-floor', '돌보기 방송 주황 바닥 (/info)'], ['--c-prog-ink', '돌보기 방송 글자 (/info)'], ['--c-board', '설명 칸 회색 (/info)'], ['--c-board-head', '설명 칸 제목 (/info)']
+    ['--c-cyc', '돌보기 방송 스튜디오 흰 벽 (/info)'], ['--c-floor', '돌보기 방송 주황 바닥 (/info)'], ['--c-prog-ink', '돌보기 방송 글자 (/info)'], ['--c-board', '설명 칸 회색 (/info)'], ['--c-board-head', '설명 칸 제목 (/info)'], ['--c-teal', '청록 글자 (/info)'], ['--c-gold', '금빛 강조 글자 (/info)'], ['--c-edge', '네이비 테두리 (/info)'], ['--c-edge-2', '네이비 점선 (/info)'], ['--c-bevel', '윈도우 단추 그림자 (/info)'], ['--c-white', '흰색'], ['--c-black', '검정']
   ];
   $('#tok-color tbody').innerHTML = colors.map(([k, use]) => {
     const v = css.getPropertyValue(k).trim();
@@ -526,7 +526,7 @@
 
 })();
 </script>
-<script type="module" src="b3.js?v=16r"></script>
+<script type="module" src="b3.js?v=16u"></script>
 <script src="v/switch.js"></script>
 </body>
 </html>

@@ -333,7 +333,7 @@ function showPlace(t) {
   setTimeout(() => {
     tourImg.src = srcOf(t); tourImg.alt = `${t.place} CCTV 화면`;
     tourSign.textContent = t.sign; tourPlace.textContent = `${t.cam} ${t.place}`;
-    tourNote.textContent = '관내를 차례로 비춥니다.';
+    tourNote.textContent = '관내를 차례로 비춰요.';
     tourCam.classList.remove('switch');
   }, calm ? 0 : 160);
 }
@@ -450,7 +450,7 @@ if (b3Row) {
 }
 
 // ---------- words on the page ----------
-$('#ticker').textContent = [...COPY.ticker, ...COPY.ticker].join('  ─  ');
+$('#ticker').textContent = [...COPY.ticker, ...COPY.ticker].join('     ');
 $('#rules').innerHTML = COPY.rules.map((r) => `<li>${esc(r)}</li>`).join('');
 $('#closeT').textContent = COPY.closing.title;
 $('#closeLine').textContent = COPY.closing.line;

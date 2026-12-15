@@ -6,12 +6,12 @@
 // ordinary aquarium signage, nothing odd on its own. Edit the words here; b3.js reads this file.
 export const COPY = {
   "ticker": [
-    "12월 한 달간 해파리관 조명 교체 공사로 이용이 불가합니다.",
-    "매주 토요일 오후 2시, 대형 수조 앞 설명회가 열립니다!",
+    "12월 한 달간 해파리관 조명 교체 공사로 이용할 수 없어요.",
+    "매주 토요일 오후 2시, 대형 수조 앞 설명회가 열려요!",
     "관내 음식물 반입과 플래시 촬영을 삼가 주세요.",
     "일행과 떨어지셨다면 그 자리에서 기다리지 마시고 1층 안내 데스크로 와 주세요."
   ],
-  "tank_msg": "녹화된 수조 화면입니다. 손 따라오기는 전시장에서 보세요^^",
+  "tank_msg": "녹화된 수조 화면이에요. 손 따라오기는 전시장에서 보세요^^",
   "gacha": {
     "title": "물고기 가-챠",
     "msg": "물고기 가-챠는 전시장에서 직접 돌려 주세요. 뽑은 캡슐 속 물고기는 전시장 대형 수조로 들어갑니다^^",
@@ -61,10 +61,10 @@ export const COPY = {
     { "cam": "CAM 07", "place": "비상계단", "img": "cam07", "sign": "관계자 외 출입금지" }
   ],
   "cams": [
-    { "id": "cam01", "code": "CAM 03", "floor": "B1", "place": "어항", "off": "img/cam/cam03.jpg", "on": "img/cam/cam03_on.jpg", "state": "관람객 0", "note": "수조캠, 누르거나 올리면 수조 조명이 켜집니다", "fish": true },
+    { "id": "cam01", "code": "CAM 03", "floor": "B1", "place": "어항", "off": "img/cam/cam03.jpg", "on": "img/cam/cam03_on.jpg", "state": "관람객 0", "note": "수조캠, 누르거나 올리면 수조 조명이 켜져요", "fish": true },
     { "id": "cam02", "code": "CAM 06", "floor": "1F", "place": "뽑기", "off": "img/cam/cam06.jpg", "on": "img/cam/cam06_on.jpg", "state": "캡슐 10", "note": "물고기 가-챠, 1층 기념품점 옆, 전시장에서 직접 돌려 보세요", "fish": false },
-    { "id": "cam04", "code": "CAM 02", "floor": "B1", "place": "해저 터널", "off": "img/cam/cam02.jpg", "on": "img/cam/cam02.jpg", "state": "폐장 완료", "note": "해저 터널, 오늘 관람은 21시에 종료되었습니다", "fish": false },
-    { "id": "cam05", "code": "CAM 05", "floor": "B2", "place": "해파리관", "off": "img/cam/cam05.jpg", "on": "img/cam/cam05.jpg", "state": "소등", "note": "해파리관, 조명은 내일 아침 9시에 켜집니다", "fish": false }
+    { "id": "cam04", "code": "CAM 02", "floor": "B1", "place": "해저 터널", "off": "img/cam/cam02.jpg", "on": "img/cam/cam02.jpg", "state": "폐장 완료", "note": "해저 터널, 오늘 관람은 21시에 끝났어요", "fish": false },
+    { "id": "cam05", "code": "CAM 05", "floor": "B2", "place": "해파리관", "off": "img/cam/cam05.jpg", "on": "img/cam/cam05.jpg", "state": "소등", "note": "해파리관, 조명은 내일 아침 9시에 켜져요", "fish": false }
   ],
   "care": [
     "오늘도 와 주셔서 감사합니다.",
