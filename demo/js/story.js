@@ -33,14 +33,32 @@ const IDLE_AFTER = 50;    // seconds without any input before a patrol line
 const HOLD = 4.2;         // seconds a line stays after it is typed
 const PENDING_TTL = 20;   // a line that had to wait is dropped after this long
 
-export function createStory({ bus, input, el }) {
+// With each capsule the log slips a little (off with ?calm, ?nostory, ?debug): from the 2nd capsule an idle line
+// carries an earlier time than the one before it, from the 3rd the same sentence comes twice in a row,
+// from the 4th the count of people left in the tank hall is one more than the real one.
+const SLIP_IDLE = [   // [capsules needed, line], used in order, one per idle line
+  [2, '23시 순찰을 마쳤습니다, 변동 사항 없습니다'],
+  [2, '22시 40분 순찰을 마쳤습니다, 변동 사항 없습니다'],
+  [3, '전 구역 이상 없습니다'],
+  [3, '전 구역 이상 없습니다'],
+];
+const HALL_START = 12;    // people in the tank hall before the first capsule (three leave per capsule)
+
+export function createStory({ bus, input, el, calm = false }) {
   if (!el) return { start() {}, update() {} };
   const lastShown = {};   // event -> time
   const lastIdx = {};     // event -> last line index
   let lastAny = -1e9, lastInput = 0, pending = null, started = false, lastAnyLine = '';
-  let prevHand = false, prevLevel = 0, t = 0;
+  let prevHand = false, prevLevel = 0, t = 0, capsules = 0, slipIdx = 0;
 
   function pick(ev) {
+    if (!calm) {
+      if (ev === 'idle' && slipIdx < SLIP_IDLE.length && capsules >= SLIP_IDLE[slipIdx][0]) return SLIP_IDLE[slipIdx++][1];
+      if (ev === 'capsule' && capsules >= 4) {
+        const real = Math.max(0, HALL_START - 3 * capsules);
+        return `관람객 퇴장을 확인했습니다, 수조홀 관람객 ${real}명, ${real + 1}명 남아 있습니다`;
+      }
+    }
     const list = LINES[ev];
     let i = Math.floor(Math.random() * list.length);
     if (list.length > 1 && (i === lastIdx[ev] || list[i] === lastAnyLine)) i = (i + 1) % list.length;
@@ -69,7 +87,7 @@ export function createStory({ bus, input, el }) {
     show(ev);
   }
 
-  bus?.addEventListener('capsule', () => fire('capsule'));
+  bus?.addEventListener('capsule', () => { capsules++; fire('capsule'); });
   addEventListener('keydown', () => { lastInput = t; });
   addEventListener('pointerdown', () => { lastInput = t; });
 
