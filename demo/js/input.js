@@ -7,6 +7,10 @@
 //   G 73               뽑기 light level 0–100
 //   T 1 / T -1 / T 0   뽑기 turning direction; the page ramps the level itself
 //
+// Lines the page writes back (same port, send(line)):
+//   C <n>              a capsule opened on screen (n = running capsule number); the lamp can light up.
+//                      어항 펌웨어가 이 줄을 받는 처리는 보리 펌웨어에서 추가 예정.
+//
 // Keys: 1–4 hold = IR sensors, → / ← hold = turn the 뽑기 up / down.
 //
 // 뽑기 via the iPhone in the drum (phone/gacha-link.js, Cloudflare relay): every drum turn
@@ -26,6 +30,7 @@ export class Input {
     this.serialLevel = null;
     this.phoneTarget = null;   // level the iPhone turns are heading to; null when idle
     this.onChange = () => {};
+    this.writer = null;        // serial write side, set by connect()
 
     addEventListener('keydown', (e) => {
       const i = '1234'.indexOf(e.key);
@@ -84,6 +89,11 @@ export class Input {
     this.phoneTarget = null;
   }
 
+  // write one line to the connected port; silently nothing when there is no port
+  send(line) {
+    try { this.writer?.write(line + '\n').catch(() => {}); } catch (e) { /* port gone */ }
+  }
+
   parse(line) {
     if (line) this.lastLine = line;
     let m;
@@ -105,6 +115,11 @@ export class Input {
     if (!this.serialSupported) return;
     const port = await navigator.serial.requestPort();
     await port.open({ baudRate: 115200 });
+    try {
+      const enc = new TextEncoderStream();
+      enc.readable.pipeTo(port.writable).catch(() => {});
+      this.writer = enc.writable.getWriter();
+    } catch (e) { this.writer = null; }
     const reader = port.readable.pipeThrough(new TextDecoderStream()).getReader();
     let buf = '';
     (async () => {
@@ -120,6 +135,7 @@ export class Input {
           }
         }
       } catch (e) { /* unplugged */ }
+      this.writer = null;
       this.serialIr.fill(false);
       this.serialDir = 0;
       this.onChange();

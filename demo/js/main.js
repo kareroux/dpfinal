@@ -5,7 +5,8 @@ import { makePost } from './fx.js?v=23';
 import * as rooms from './rooms.js?v=7';
 import { createAquarium } from './aquarium.js?v=42';
 import { createGacha } from './gacha.js?v=14';
-import { Input } from './input.js?v=5';
+import { Input } from './input.js?v=6';
+import { createStory } from './story.js?v=1';
 
 RectAreaLightUniformsLib.init();
 
@@ -39,6 +40,11 @@ const ctx = { renderer, env: pmrem.fromScene(new RoomEnvironment(), 0.04).textur
 ctx.aquarium = createAquarium(ctx);
 const post = makePost();
 const input = new Input();
+// a few night-log lines that type themselves out in one box now and then (off with ?nostory)
+const story = createStory({ bus: ctx.bus, input, el: /[?&]nostory\b/.test(location.search) ? null : document.getElementById('story') });
+// a capsule opened on screen: tell the lamp (one line over the serial port, ignored when no port is open)
+let capsuleNo = 0;
+ctx.bus.addEventListener('capsule', () => input.send(`C ${++capsuleNo}`));
 // the iPhone inside the 뽑기 drum sends its angle and turns through the relay; three turns fill the level
 import('../../phone/gacha-link.js?v=2').then(({ connectGacha }) => {
   connectGacha({
@@ -198,6 +204,7 @@ function showWall(why) {
   window.__readyWhy = why;
   if (why === 'timeout') setTimeout(warm, 100);
   bootEl?.classList.add('done');
+  story.start();
   setTimeout(() => bootEl?.remove(), 800);
 }
 // explicit promises from the aquarium (fish, manta, kelp, coral, visitors) plus the loading manager going quiet
@@ -235,6 +242,7 @@ const dbgBtn = document.getElementById('dbgBtn');
 const irBits = document.getElementById('irBits');
 const lvlOut = document.getElementById('lvlOut');
 const slider = document.getElementById('level');
+document.getElementById('send').addEventListener('click', () => input.send('C 1'));
 const serialLine = document.getElementById('serialLine');
 const openDebug = (open) => {
   dbg.classList.toggle('open', open);
@@ -281,6 +289,7 @@ let lastSec = -1;
 function frame() {
   const dt = Math.min(clock.getDelta(), 0.1), t = clock.elapsedTime;
   input.update(dt);
+  story.update(dt);
   updateDebug();
 
   if (input.ir.some(Boolean) || aqFeed.api.busy) lastAct.aquarium = t;
