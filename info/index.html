@@ -203,11 +203,11 @@
               <tr><th>크기</th><td>원통형 드럼 바깥지름 Ø170mm</td></tr>
               <tr><th>하우징</th><td>흰색 A자 프레임 위에 노란 반투명 드럼, 크랭크로 돌린다.</td></tr>
               <tr><th>체결</th><td>출력 커넥터에 핀과 키를 끼워 프레임을 고정하고, 축받침과 크랭크는 M3 볼트와 너트로 체결한다.</td></tr>
-              <tr><th>회로</th><td>MPU6050 자이로를 레벨 시프터를 거쳐 A4/A5에, DFR0457 MOSFET을 D9에 연결해 LED 스트립 구동. 5 V UBEC, AA 건전지 6개.</td></tr>
+              <tr><th>회로</th><td>MPU6050 자이로를 레벨 시프터를 거쳐 A4/A5에, DFR0457 MOSFET을 D9에 연결해 LED 스트립 구동. HC-05 블루투스 모듈로 무선 통신. 5 V UBEC, AA 건전지 6개.</td></tr>
               <tr><th>컨트롤러</th><td>Arduino UNO R3</td></tr>
               <tr><th>광원</th><td>5 V 흰색 LED 스트립 2줄. 안 돌리면 꺼져 있고, 돌린 만큼 밝아져 세 바퀴에 가장 밝다.</td></tr>
               <tr><th>입력</th><td>크랭크 회전, MPU6050 자이로</td></tr>
-              <tr><th>연결</th><td>드럼 속 아이폰이 회전 수를 릴레이 서버로 전시장 컴퓨터에 보낸다. USB로 연결하면 보드의 회전 값도 Web Serial로 읽는다.</td></tr>
+              <tr><th>연결</th><td>HC-05 블루투스로 전시장 컴퓨터와 통신한다. 보드가 센 회전 수를 무선 시리얼로 보내면 브라우저가 Web Serial로 읽는다.</td></tr>
             </table>
           </article>
           <article class="item" id="fishbowl">
@@ -264,7 +264,7 @@
           <tr><th>이름</th><td>어항, 뽑기</td><td>CAM 03 어항, CAM 06 뽑기</td></tr>
           <tr><th>화면에서 조명으로</th><td><span class="tbd">[먹이, 하얀 물고기 추가, 주황 물고기 휴식, 손 따라오기]</span></td><td><span class="tbd">[수조캠의 단계 진행]</span></td></tr>
         </table>
-        <p>신호 경로: 뽑기는 드럼 속 아이폰이 센 회전 수를 릴레이 서버로 브라우저에 보내고, USB로 연결하면 보드의 MPU6050 회전 값을 Web Serial로 읽는다. 어항은 IR 센서, Arduino, USB 시리얼, 브라우저 Web Serial을 거쳐 실시간 수조캠 화면에 닿는다. <span class="tbd">[화면에서 조명으로 가는 경로]</span></p>
+        <p>신호 경로: 뽑기는 MPU6050 자이로가 센 회전 수를 Arduino가 HC-05 블루투스로 보내고, 브라우저가 Web Serial로 읽는다. 어항은 IR 센서, Arduino, USB 시리얼, 브라우저 Web Serial을 거쳐 실시간 수조캠 화면에 닿는다. <span class="tbd">[화면에서 조명으로 가는 경로]</span></p>
       </div>
     </section>
 
