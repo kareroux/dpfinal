@@ -19,7 +19,7 @@ Each □ is worth 1 point unless a row says otherwise. The `→` after an item s
 
 | # | Change | What it means for us |
 |---|---|---|
-| 1 | **DOT 가산점, new, up to +10.** Score = feedback items we acted on ÷ feedback items received at the 최종발표 × 10, rounded down (4 of 5 = 8). | Every piece of 12/8 feedback must be acted on, and we need a list showing what we received and what we changed for each. |
+| 1 | **DOT 가산점, new, up to +10.** Score = feedback items we acted on ÷ feedback items received at the 최종발표 × 10, rounded down (4 of 5 = 8). | Every piece of feedback from the 최종발표 (12/15) must be acted on by the DOT exhibition (12/17~18), and we need a list showing what we received and what we changed for each. |
 | 2 | **Max score is now 52** (40 + 2 IF award + 10 DOT). | |
 | 3 | **Design-system doc is mandatory** on the web page. Missing = **−5** off the total. | `/info#system` is now required, not just a checkbox. |
 | 4 | **The presentation page is also the DOT panel, printed at A1, with the mobile QR.** DOT display = own laptop + **A1 panel** + the real hardware + the control program's QR. | v1's record said "laptop over HDMI to a monitor, not a printed panel". v2 says an A1 panel. We need a print-ready A1 version of the page. |
@@ -139,7 +139,7 @@ Kept from v1 (from the class slide, not in the v2 PDF):
 
 - [ ] Every □ above ticked, with the evidence open.
 - [ ] Design-system doc is on the web page (−5 if not).
-- [ ] Feedback list: every item from the 12/8 최종발표, and what we changed for each (DOT 가산점).
+- [ ] Feedback list: every item received at the 12/15 최종발표, and what we changed for each before DOT (the PDF says 최종 발표 피드백, judged at DOT) (DOT 가산점).
 - [ ] A1 print version of the presentation page, with the mobile QR.
 - [ ] Every render on the page matches the real lamp (otherwise it counts as slop).
 - [ ] Count off-system colours and fonts on both pages (≤3).
