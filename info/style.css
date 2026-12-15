@@ -1476,3 +1476,29 @@ footer.archive { border-bottom: 0; border-top: 1px solid #bbb; margin-top: 24px;
 .kw .k3 b { font-size: 26px; }
 .kw .k3 { padding: 16px; }
 @media (max-width: 640px) { .kw { grid-template-columns: 1fr; } }
+
+/* 16v: 소개 banner in plain CCTV blue, QR on the right, opening hours under the three lines */
+.intro { display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto auto 1fr; column-gap: 24px; min-height: 0;
+  background: linear-gradient(160deg, #0f3a5e 0%, #0a2741 55%, #061827 100%); padding-bottom: 16px; }
+.intro::before { display: none; }
+.intro > .bh { grid-column: 1 / -1; }
+.intro-lines { grid-column: 1; }
+.intro .hours { grid-column: 1; justify-self: start; margin: 16px 0 0; background: rgba(0, 0, 0, .28); border: 1px solid rgba(255, 255, 255, .14);
+  grid-template-columns: auto auto; justify-items: start; column-gap: 28px; padding: 10px 14px; }
+.intro .hours b { font-size: 15px; }
+.intro .hours .hrow { font-size: 13px; }
+.intro .hours .rsv { grid-column: 2; grid-row: 1 / span 4; align-self: center; font-size: 13px; }
+.intro-qr { grid-column: 2; grid-row: 2 / span 2; align-self: center; display: grid; justify-items: center; gap: 6px; margin-right: 10px; }
+.intro-qr .qr { width: 132px; padding: 6px; }
+.intro-qr em { font: 13px/1 var(--f-gulim); font-style: normal; color: var(--c-white); }
+@media (max-width: 640px) {
+  .intro { grid-template-columns: 1fr; }
+  .intro-qr { grid-column: 1; grid-row: auto; margin: 16px 0 0; }
+  .intro .hours { justify-self: stretch; }
+}
+@media (max-width: 640px) {
+  .intro .hours { grid-template-columns: 1fr; justify-items: start; text-align: left; }
+  .intro .hours > * { grid-column: 1; white-space: nowrap; }
+  .intro .hours .rsv { grid-column: 1; grid-row: auto; justify-self: start; margin-top: 8px; }
+  .intro .hours .lan { white-space: normal; justify-self: start; }
+}
