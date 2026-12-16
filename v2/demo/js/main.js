@@ -4,8 +4,8 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { makePost } from './fx.js?v=23';
 import * as rooms from './rooms.js?v=10';
 import * as v2 from './rooms_v2.js?v=2';
-import { createAquarium } from './aquarium.js?v=48';
-import { createGacha } from './gacha.js?v=15';
+import { createTankRoom } from './aquarium_room.js?v=1';
+import { createGacha } from './gacha.js?v=16';
 import { Input } from './input.js?v=10';
 import { createStory } from './story.js?v=2';
 
@@ -45,7 +45,7 @@ renderer.setClearColor(0x000000, 1);
 const pmrem = new THREE.PMREMGenerator(renderer);
 // bus: the 뽑기 announces each capsule that leaves through its pipe; the tank drops it in and a fish swims out
 const ctx = { renderer, env: pmrem.fromScene(new RoomEnvironment(), 0.04).texture, bus: new EventTarget() };
-ctx.aquarium = createAquarium(ctx);
+ctx.aquarium = createTankRoom(ctx);
 const post = makePost();
 const input = new Input();
 // a few night-log lines that type themselves out in one box now and then (off with ?nostory)
@@ -85,7 +85,7 @@ const feeds = FEEDS.map((f, i) => {
   return { ...f, ...api, api, el: null, rt: null, last: -1, sat: f.live ? 1 : 0, lost: 0, glitch: 0, seed: i * 0.137 };
 });
 
-window.__feeds = feeds; // for inspecting scenes from the browser console
+window.__ctx = ctx; window.__feeds = feeds; // for inspecting scenes from the browser console
 
 // Fixed layout: aquarium big top-left, gacha big bottom-right, 4 small slots cycling through the 7 ambient rooms
 const aqFeed = feeds.find(f => f.live === 'aquarium');
