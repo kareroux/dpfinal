@@ -1,5 +1,23 @@
 // egg.js: small things to find. Nothing here is announced anywhere on the page.
 // Touch first: every egg can be reached with a finger. Each one guards its own DOM lookups, so a missing element never throws.
+import { COPY } from './copy.js?v=17b1';
+
+// every sentence the eggs say, in one place. plain records, never an instruction or a warning.
+const EGG = {
+  back_title: '미디어관 11층 · 접속 1건 기록 중',
+  console: ['11층 사무실은 19시에 닫습니다. 개발자 도구 접속 1건 확인.', '근무자 교대 21:00 확인 안 됨'],
+  rule: ' 근무자 교대 21:00 확인 안 됨',
+  logo: '11F-B 복도 CAM 04 응답 없음',
+  row_tip: '엘리베이터 12 버튼은 점검 중입니다',
+  ticker: [
+    '12월 한 달간 11층 영상 스튜디오 조명 교체 공사로 이용할 수 없어요.',
+    '매주 토요일 오후 2시, 1층 로비에서 시설 안내 설명회가 닫혀요!',
+    '관내 음식물 반입과 11층 방문을 삼가 주세요. 11층 방문 기록: 1건.',
+    '일행과 떨어지셨다면 1층 안내 데스크로 와 주세요. 오늘 일행 수 기록: 1명.',
+  ],
+  cam4: '11F-B 복도 CAM 04 응답 없음',
+  docno: '11F-0',
+};
 const $ = (s, r = document) => r.querySelector(s);
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const typing = (t) => !!t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable);
@@ -39,7 +57,7 @@ function toast(msg, ms = 1800) {
     if (document.hidden) { hiddenAt = Date.now(); return; }
     if (!hiddenAt || Date.now() - hiddenAt < 20000) return;
     hiddenAt = 0;
-    document.title = '미디어관 11층 - 1명 보는 중';
+    document.title = EGG.back_title;
     clearTimeout(back);
     back = setTimeout(() => { document.title = base; }, 2600);
   });
@@ -47,11 +65,12 @@ function toast(msg, ms = 1800) {
 
 // 2. console
 setTimeout(() => {
-  console.log('11층 사무실은 19시에 닫습니다. 개발자 도구를 열어 두신 분은 누구십니까?');
+  console.log(EGG.console[0]);
   const used = [1, 2, 3, 5, 6, 7, 9];
   const gone = [];
   for (let n = 1; n <= 9; n++) if (!used.includes(n)) gone.push('CAM ' + String(n).padStart(2, '0'));
-  console.log(gone.join(', ') + '은 없는 번호입니다');
+  console.log(gone.join(', ') + ' 응답 없음');
+  console.log(EGG.console[1]);
 }, 1200);
 
 // 3. the last rule hides a line: select it (desktop), or double tap the last rule (phone)
@@ -60,7 +79,7 @@ setTimeout(() => {
   if (!li) return;
   const s = document.createElement('span');
   s.className = 'egg-sel';
-  s.textContent = ' 뒤돌아보지 마세요';
+  s.textContent = EGG.rule;
   li.append(s);
   multiTap(li, 2, 500, () => {
     if (!allow('rule')) return;
@@ -130,7 +149,7 @@ setTimeout(() => {
     if (taps >= 5 && !said && allow('logo', 2)) {
       taps = 0; said = true;
       const top = $('.welcome'); if (!top) { said = false; return; }
-      const old = top.textContent; top.textContent = '그만 보세요';
+      const old = top.textContent; top.textContent = EGG.logo;
       setTimeout(() => { top.textContent = old; said = false; }, 1000);
     }
   });
@@ -139,7 +158,7 @@ setTimeout(() => {
 // 7. the floor table has no 12F; only a tooltip
 (() => {
   const row = $('#b3Row');
-  if (row) row.title = '엘리베이터 12 버튼은 점검 중입니다';
+  if (row) row.title = EGG.row_tip;
 })();
 
 // 8. CAM 11, the corridor camera: type 1, 1, F, or tap the 11F row three times in a row
@@ -167,31 +186,13 @@ const camEleven = (() => {
   multiTap($('#b3Row'), 3, 700, camEleven);
 })();
 
-// 9. all the way down, then back up: one line in the ticker
-(() => {
-  const tick = $('#ticker');
-  if (!tick) return;
-  let bottomed = false, done = false;
-  const onScroll = () => {
-    if (done) return;
-    const y = scrollY, max = document.documentElement.scrollHeight - innerHeight;
-    if (max > 200 && y >= max - 4) bottomed = true;
-    else if (bottomed && y < 40) {
-      done = true;
-      const old = tick.innerHTML;
-      tick.classList.add('egg-tick');
-      tick.textContent = '맨 아래까지 보셨군요. 거기엔 더 이상 아무것도 없어요^^';
-      setTimeout(() => { tick.innerHTML = old; tick.classList.remove('egg-tick'); }, 4000);
-    }
-  };
-  addEventListener('scroll', onScroll, { passive: true });
-})();
+// (the old 'all the way down' ticker line is gone: the duty log at the bottom of the page replaces it)
 
 // 2b. footer: tap the document number (or the year bar) and it changes one character at a time
 (() => {
   const doc = $('#docno'), yrs = $('#years');
   if (!doc) return;
-  const real = doc.textContent, target = '11F-0';
+  const real = doc.textContent, target = EGG.docno;
   let busy = false;
   const run = async () => {
     if (busy || !allow('docno')) return;
@@ -208,12 +209,7 @@ const camEleven = (() => {
 (() => {
   const tick = $('#ticker');
   if (!tick) return;
-  const ALT = [
-    '12월 한 달간 11층 영상 스튜디오 조명 교체 공사로 이용할 수 없어요.',
-    '매주 토요일 오후 2시, 1층 로비에서 시설 안내 설명회가 닫혀요!',
-    '관내 음식물 반입과 뒤돌아보기를 삼가 주세요.',
-    '일행과 떨어지셨다면 돌아보지 마시고 1층 안내 데스크로 와 주세요.',
-  ];
+  const ALT = EGG.ticker;
   let busy = false;
   tick.addEventListener('click', (e) => {
     const s = e.target.closest('.tk');
@@ -225,37 +221,6 @@ const camEleven = (() => {
   });
 })();
 
-// 8b. scroll rests two thirds down the page for a second: a faint dark edge, two frames
-(() => {
-  let t = 0, done = 0;
-  addEventListener('scroll', () => {
-    clearTimeout(t);
-    const max = document.documentElement.scrollHeight - innerHeight;
-    if (max < 400 || done >= 2) return;
-    const p = scrollY / max;
-    if (p < .62 || p > .70) return;
-    t = setTimeout(() => {
-      done++;
-      const v = document.createElement('div'); v.className = 'egg-edge'; document.body.append(v);
-      requestAnimationFrame(() => requestAnimationFrame(() => v.remove()));
-    }, 1000);
-  }, { passive: true });
-})();
-
-// 9b. a phone held upside down: the tab title goes one floor down
-(() => {
-  try {
-    if (!('DeviceOrientationEvent' in window) || typeof DeviceOrientationEvent.requestPermission === 'function') return;   // iOS asks first: skip
-    let down = false, prev = '';
-    const NAME = '미디어관 11층 - 아래층';
-    addEventListener('deviceorientation', (e) => {
-      const b = e.beta; if (typeof b !== 'number') return;
-      if (!down && b < -60 && b > -120 && allow('flip', 6)) { down = true; prev = document.title; document.title = NAME; }
-      else if (down && b > -30) { down = false; if (document.title === NAME) document.title = prev; }
-    }, { passive: true });
-  } catch { /* no sensor */ }
-})();
-
 // 10. the seventh turn of the machine leaves one capsule in the chute: tap the chute, then tap the capsule
 (() => {
   const chute = $('#chute');
@@ -263,7 +228,13 @@ const camEleven = (() => {
   let armed = false, used = false;
   document.addEventListener('b3:seventh', () => { if (!used) armed = true; });
   chute.addEventListener('click', (e) => {
-    if (e.target.closest('.egg-cap2')) { e.target.closest('.egg-cap2').remove(); return; }
+    if (e.target.closest('.egg-cap2')) {
+      e.target.closest('.egg-cap2').remove();
+      const side = $('#gacha .gside'); if (!side) return;
+      const n = document.createElement('p'); n.className = 'egg-note'; n.textContent = COPY.cap_note; side.append(n);
+      setTimeout(() => n.remove(), 2700);
+      return;
+    }
     if (!armed || used) return;
     armed = false; used = true;
     const c = document.createElement('i'); c.className = 'egg-cap2'; c.setAttribute('role', 'button'); c.setAttribute('aria-label', '캡슐');
@@ -275,7 +246,7 @@ const camEleven = (() => {
 (() => {
   const el = $('.egg-cam4');
   if (!el) return;
-  const say = () => toast('CAM 04는 없는 번호입니다');
+  const say = () => toast(EGG.cam4);
   el.addEventListener('click', say);
   el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); say(); } });
 })();

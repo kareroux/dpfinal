@@ -4,7 +4,7 @@
 // computer (/demo). Here everything stays at the first night: 12 orange fish, a machine you can turn but that
 // sends its capsules to the exhibition, a broadcast that comes on once, a camera that walks its first rounds.
 // Nothing here talks to the lamps; that is /demo's job. Words live in copy.js.
-import { COPY } from './copy.js?v=17a1';   // versioned so a phone never mixes an old copy.js with this file
+import { COPY } from './copy.js?v=17b1';   // versioned so a phone never mixes an old copy.js with this file
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -439,6 +439,17 @@ function seventhTurn() {
   });
 }
 
+// ---------- the figure in the corner of CAM 02 / 05 ----------
+const feedSil = $('#feedSil');
+let silT = 0, showCam02 = () => {};
+function showSil(side = 'r', ms = 2000) {
+  if (!feedSil) return;
+  clearTimeout(silT);
+  feedSil.className = 'sil ' + side; feedSil.hidden = false;
+  void feedSil.offsetWidth; if (!calm) feedSil.classList.add('show');
+  silT = setTimeout(() => { feedSil.hidden = true; feedSil.classList.remove('show'); }, ms);
+}
+
 // ---------- v16: 4-channel CCTV strip switcher (pure observation, no story state) ----------
 const camStrip = $('#camStrip');
 const feedOff = $('#feedOff'), feedOn = $('#feedOn'), feedFish = $('#feedFish');
@@ -448,6 +459,7 @@ if (COPY.cams && feedEl) {
   let camSwT = 0;
   const selectCam = (idx) => {
     const c = COPY.cams[idx]; if (!c) return;
+    if (feedSil) { clearTimeout(silT); feedSil.hidden = true; }   // a figure never follows you to the next camera
     if (camStrip) $$('.cam-btn', camStrip).forEach((b, i) => {
       const on = i === idx;
       b.classList.toggle('on', on);
@@ -468,8 +480,17 @@ if (COPY.cams && feedEl) {
     }, calm ? 0 : 110);
   };
   // the main screen cycles through the cameras by itself; it waits while someone is lighting the tank
-  let camI = 0;
-  setInterval(() => { if (feedEl.classList.contains('lit') || document.hidden) return; camI = (camI + 1) % COPY.cams.length; selectCam(camI); }, 3000);
+  let camI = 0, seen = 0, silN = 0;
+  const camAt = (code) => COPY.cams.findIndex((c) => c.code === code);
+  // on CAM 02 / 05 about every third pass a figure stands in the corner for two seconds (at most four times a visit)
+  setInterval(() => {
+    if (feedEl.classList.contains('lit') || document.hidden) return;
+    camI = (camI + 1) % COPY.cams.length; selectCam(camI);
+    const code = COPY.cams[camI].code;
+    if ((code === 'CAM 02' || code === 'CAM 05') && ++seen % 3 === 0 && silN < 4) { silN++; showSil(code === 'CAM 02' ? 'r' : 'l'); }
+  }, 3000);
+  // the second viewer: the screen goes to CAM 02 and the figure is there too
+  showCam02 = () => { camI = camAt('CAM 02'); if (camI < 0) { camI = 0; return; } selectCam(camI); };
   if (camStrip) camStrip.addEventListener('click', (e) => {
     const b = e.target.closest('.cam-btn');
     if (!b) return;
@@ -500,6 +521,41 @@ stayLine.innerHTML = `${esc(s0)}<b id="stay">00:00</b>${esc(s1 || '')}`;
 const stayB = $('#stay');
 setInterval(() => { const e = Math.floor((Date.now() - t0) / 1000); stayB.textContent = `${pad(Math.floor(e / 60))}:${pad(e % 60)}`; }, 1000);
 
+// ---------- the access line, the caption on the CAM screen, the duty log ----------
+const hhmmss = (d) => `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+const arrived = new Date(), arrivedT = hhmmss(arrived);
+const visits = (() => {   // how many times this phone came today, so the number moves on a second visit
+  const day = arrived.toDateString();
+  const n = store.get('day') === day ? Number(store.get('dayN') || 0) + 1 : 1;
+  store.set('day', day); store.set('dayN', String(n)); return n;
+})();
+const logN = COPY.log.base + visits;
+let exited = false;
+const logLine = $('#logLine'), feedSub = $('#feedSub'), feedStamp = $('#feedStamp');
+function drawLog() {
+  const n = name(), t = arrivedT, L = COPY.log;
+  const tail = exited ? (n ? L.out_named.replace('{name}', n) : L.out) : (n ? L.in_named.replace('{name}', n).replace('{t}', t) : L.in.replace('{t}', t));
+  if (logLine) logLine.textContent = L.line.replace('{n}', String(logN)).replace('{tail}', tail);
+  if (feedSub) { feedSub.hidden = !n; if (n) feedSub.textContent = L.cap.replace('{name}', n).replace('{t}', t); }
+}
+setTimeout(() => { exited = true; drawLog(); }, COPY.log.exit_after);
+// the CAM clock runs a little ahead of the visitor: the next day, before dawn
+(() => {
+  if (!feedStamp) return;
+  const tickF = () => {
+    const d = new Date(); d.setDate(d.getDate() + 1);
+    feedStamp.textContent = `VHS SP  ${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} 03:${pad(new Date().getMinutes())}:${pad(new Date().getSeconds())}`;
+  };
+  tickF(); setInterval(tickF, 1000);
+})();
+// the duty log at the bottom of the page: plain entries, the last one does not add up
+(() => {
+  const D = COPY.duty, t = $('#dutyT'), h = $('#dutyHead'), rows = $('#dutyRows');
+  if (!t || !rows) return;
+  t.textContent = D.title; h.textContent = D.head;
+  rows.innerHTML = D.rows.map(([a, b]) => `<tr><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join('');
+})();
+
 // ---------- the guestbook remembers you, from before you came ----------
 const gbList = $('#gbList'), gbForm = $('#gbForm');
 const gbSaved = () => { try { return JSON.parse(store.get('gb') || '[]'); } catch { return []; } };
@@ -525,24 +581,29 @@ gbForm.addEventListener('submit', (e) => {
   if (!admin && !blank) store.set('name', who);
   const list = gbSaved(); list.push({ who, msg, when: stamp() }); store.set('gb', JSON.stringify(list.slice(-5)));
   gbForm.msg.value = '';
-  renderGb(); buzz(15);
-  if (admin) { setTimeout(() => { gbList.prepend(entry({ who: '관리실', msg: '저는 여기 없습니다', when: stamp(), cls: 'reply' })); buzz(30); }, 3000); return; }
+  renderGb(); drawLog(); buzz(15);
+  if (admin) { setTimeout(() => { gbList.prepend(entry({ who: '관리실', msg: '관리실에는 기록이 없습니다', when: stamp(), cls: 'reply' })); buzz(30); }, 3000); return; }
   if (blank || /11층/.test(raw + msg)) {   // two small egg replies
-    const line = blank ? COPY.guestbook_blank : COPY.guestbook_11.replace('{name}', raw || '방문객');
+    const line = blank ? COPY.guestbook_blank.replace('{t}', arrivedT) : COPY.guestbook_11.replace('{name}', raw || '방문객');
     setTimeout(() => { gbList.prepend(entry({ who: '관리실', msg: line, when: stamp(), cls: 'reply' })); buzz(30); }, 3000);
     return;
   }
-  setTimeout(() => { gbList.prepend(entry({ who: '관리실', msg: COPY.guestbook_reply.replace('{name}', who), when: stamp(), cls: 'reply' })); buzz(30); }, 4200);
+  setTimeout(() => { gbList.prepend(entry({ who: '관리실', msg: COPY.guestbook_reply.replace('{name}', who).replace('{t}', arrivedT), when: stamp(), cls: 'reply' })); buzz(30); }, 4200);
   setTimeout(() => { const o = $('li.old', gbList); if (o) { o.classList.add('found'); o.scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' }); } }, 9000);
 });
 if (name()) gbForm.who.value = name();
-renderGb();
+renderGb(); drawLog();
 
 // ---------- the page notices you ----------
 const viewers = $('#viewers');
-if (!calm && !phone()) {
-  const visit = () => { viewers.textContent = '2'; viewers.classList.add('more'); setTimeout(() => { viewers.textContent = '1'; viewers.classList.remove('more'); }, 7000); };
-  setTimeout(visit, 40000); setInterval(visit, 170000);
+{
+  // once per visit, at 40 s: two for two seconds, and the figure on CAM 02 at the same moment
+  const visit = () => {
+    viewers.textContent = '2'; viewers.classList.add('more');
+    showCam02(); showSil('r', 2000);
+    setTimeout(() => { viewers.textContent = '1'; viewers.classList.remove('more'); }, 2000);
+  };
+  setTimeout(visit, 40000);
 }
 // right click: the 2003 "no right click" alert. a touch long press keeps its normal menu and shows nothing.
 let ctxShown = 0;

@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=VT323&display=swap">
-<link rel="stylesheet" href="style.css?v=17a1">
+<link rel="stylesheet" href="style.css?v=17b1">
 </head>
 <body>
 
@@ -21,6 +21,7 @@
 <div class="aq" id="lamps">
   <header class="aq-head">
     <p class="welcome">미디어관 홈페이지에 오신 것을 환영합니다</p>
+    <p class="logline" id="logLine" role="status"></p>
     <div class="toprow">
       <h1 class="logo"><svg class="lmark" viewBox="0 0 34 21" width="100" height="62" aria-hidden="true" shape-rendering="crispEdges">
         <rect class="k" x="0" y="0" width="20" height="16"/><rect class="m" x="1" y="1" width="18" height="14"/>
@@ -72,7 +73,9 @@
             <div class="osd tl" id="feedCam">CAM 03  11F-C 어항</div>
             <div class="osd tr"><span class="rec">● REC</span></div>
             <div class="osd bl" id="feedState">재실 0</div>
-            <div class="osd br" aria-hidden="true">VHS SP  2003-03-27 21:41</div>
+            <div class="osd br" id="feedStamp" aria-hidden="true">VHS SP  2003-03-27 21:41</div>
+            <div class="osd sub" id="feedSub" aria-hidden="true" hidden></div>
+            <span class="sil" id="feedSil" aria-hidden="true" hidden></span>
           </div>
           <div class="notice-strip" aria-label="관내 공지">
             <span class="nbadge">공지</span>
@@ -164,6 +167,7 @@
     <a class="exit" href="../demo/"><span class="qr" id="qr" aria-label="실시간 카메라 QR 코드"></span><span>카메라 ▶</span></a>
   </div>
   <p class="stay" id="stayLine"></p>
+  <div class="duty" id="duty"><h3 id="dutyT"></h3><p id="dutyHead"></p><table><tbody id="dutyRows"></tbody></table></div>
 </section>
 
 <!-- ============ the record: how this homepage was made, below the closing ============ -->
@@ -432,7 +436,7 @@
     <span class="alogo"><b>다시<i>보기</i>»</b></span>
     <div class="years" id="years" aria-label="저장된 날짜"></div>
     <div class="ameta">
-      <div class="row"><span class="docno egg-hint" id="docno">MD-03-0327</span><span class="viewers" title="접속"><i></i><b id="viewers">1</b></span><span class="qmark">?</span></div>
+      <div class="row"><span class="docno egg-hint" id="docno">MD-03-0327</span><span class="viewers" title="접속"><i></i>현재 <b id="viewers">1</b>명</span><span class="qmark">?</span></div>
       <span id="capLabel">2003년 3월 27일 21:41 저장, 사본 4개</span>
     </div>
   </div>
@@ -492,7 +496,7 @@
 
   // leaving the tab
   const title = document.title;
-  document.addEventListener('visibilitychange', () => { document.title = document.hidden ? '아직 건물에 계십니다' : title; });
+  document.addEventListener('visibilitychange', () => { document.title = document.hidden ? '미디어관 11층 · 퇴실 기록 없음' : title; });
 
   // token tables, read from the live stylesheet
   const css = getComputedStyle(document.documentElement);
@@ -535,7 +539,7 @@
 
 })();
 </script>
-<script type="module" src="b3.js?v=17a1"></script>
-<script type="module" src="egg.js?v=2"></script>
+<script type="module" src="b3.js?v=17b1"></script>
+<script type="module" src="egg.js?v=3"></script>
 </body>
 </html>
