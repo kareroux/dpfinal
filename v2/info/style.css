@@ -1524,3 +1524,7 @@ footer.archive { border-bottom: 0; border-top: 1px solid #bbb; margin-top: 24px;
 .gacha .gintro { font-size: 16px; line-height: 1.6; margin: 0 0 14px; word-break: keep-all; }
 .gacha .left { font-size: 16px; }
 .gacha .gintro .nw { white-space: nowrap; }
+
+/* v2: logo screen is a dark CCTV screen with a standing figure, not a fish tank */
+.lmark .s { fill: #1b2620; }
+.lmark .w { fill: #d8dcd2; }
