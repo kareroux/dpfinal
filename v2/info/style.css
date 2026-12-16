@@ -883,7 +883,6 @@ button.login:focus-visible { outline: 2px dashed #f0c020; }
 
 /* subtle 2003 portal frame bevel and classic square bullet on box headers */
 .box { box-shadow: inset 1px 1px 0 rgba(158, 198, 192, .08); }
-.bh::before { content: '▪ '; color: #f0c020; font-size: 11px; margin-right: 2px; }
 .bh small { margin-left: auto; }
 .bh { justify-content: flex-start; }   /* v16g: titles stay left when there is no subtitle */
 
