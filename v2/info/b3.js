@@ -4,7 +4,7 @@
 // computer (/demo). Here everything stays at the first night: 12 orange fish, a machine you can turn but that
 // sends its capsules to the exhibition, a broadcast that comes on once, a camera that walks its first rounds.
 // Nothing here talks to the lamps; that is /demo's job. Words live in copy.js.
-import { COPY } from './copy.js?v=16z6';   // versioned so a phone never mixes an old copy.js with this file
+import { COPY } from './copy.js?v=17a1';   // versioned so a phone never mixes an old copy.js with this file
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -17,6 +17,16 @@ const store = {
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const name = () => store.get('name') || '';
 const TURNS = 10;   // the machine always shows a full globe
+
+// ---------- phone-first: how much may pop up by itself ----------
+const narrow = matchMedia('(max-width: 760px)');
+const coarse = matchMedia('(pointer: coarse)');
+const phone = () => narrow.matches || coarse.matches;
+let lastPT = 'mouse';   // pointer type of the last press, so a long press is not mistaken for a right click
+addEventListener('pointerdown', (e) => { lastPT = e.pointerType || 'mouse'; }, { capture: true, passive: true });
+// every pop-up or dialog that opens by itself counts here; the total per visit is small and nothing opens on top of another
+let autoShown = 0;
+const AUTO_MAX = 3;
 
 // ---------- feedback: vibrate where the phone can, a small nudge where it cannot ----------
 function buzz(pattern = 20) {
@@ -33,6 +43,7 @@ const dlgRoot = $('#dlg');
 let dlgOpen = false;
 function dialog(title, msg, buttons = ['확인'], icon = '!') {
   return new Promise((res) => {
+    if (dlgOpen) return res(-1);   // never two dialogs at once
     dlgOpen = true;
     dlgRoot.innerHTML = `<div class="win" role="alertdialog" aria-modal="true" aria-labelledby="dlgT">
       <div class="wt" id="dlgT">${title}<button type="button" data-v="-1" aria-label="닫기">×</button></div>
@@ -45,6 +56,8 @@ function dialog(title, msg, buttons = ['확인'], icon = '!') {
   });
 }
 const T = '미디어관';
+// something is already on screen: an automatic window waits (or gives up) instead of stacking
+const busy = () => dlgOpen || !pops.care.hidden || !pops.tour.hidden;
 
 // ---------- the night: always the first one ----------
 // older versions kept the turn count and the hand print; clear them so a returning visitor is not stuck mid-story
@@ -56,6 +69,7 @@ const N = 16;
 const cv = $('#led') || Object.assign(document.createElement('canvas'), { width: 16, height: 16 }), g = cv.getContext('2d'), img = g.createImageData(N, N);
 const tankMsg = $('#tankMsg') || {}, nO = $('#nO') || {};
 const fish = [], foods = [];
+let watchFish = null;   // the fish that holds still on CAM 03 (see the long press)
 const rnd = (a, b) => a + Math.random() * (b - a);
 for (let i = 0; i < 12; i++) fish.push({ x: rnd(2, 13), y: rnd(2, 12), vx: rnd(-1, 1), vy: rnd(-.5, .5), glow: 0 });
 tankMsg.textContent = COPY.tank_msg;
@@ -100,6 +114,7 @@ function step(dt) {
   const s = dt / 1000;
   for (let k = foods.length - 1; k >= 0; k--) { foods[k].y -= 1.6 * s; if (foods[k].y < 0.2) foods.splice(k, 1); }
   for (const f of fish) {
+    if (f.still) { f.vx = f.vy = 0; continue; }   // the one that is watching you
     let ax = rnd(-3, 3), ay = rnd(-1.5, 1.5), rush = false;
     if (touching && tx >= 0) {   // the orange fish come to your finger
       const dx = tx - f.x, dy = Math.min(ty, 4) - f.y, d = Math.hypot(dx, dy) || 1;
@@ -158,6 +173,11 @@ function camFish(now) {
     x.fillStyle = 'rgba(255,170,90,.85)';
     for (const f of fish) {
       const px = Math.round((f.x / 15) * (c.width - 3)), py = Math.round(((15 - f.y) / 15) * (c.height - 2));
+      if (f.still) {   // white, square on to the camera, two dark eyes
+        x.fillStyle = 'rgba(244,244,236,.95)'; x.fillRect(px - 1, py - 1, 4, 3);
+        x.fillStyle = '#000'; x.fillRect(px, py, 1, 1); x.fillRect(px + 2, py, 1, 1);
+        x.fillStyle = 'rgba(255,170,90,.85)'; continue;
+      }
       x.fillRect(px, py, 2, 1); x.fillRect(px + (f.vx < 0 ? 2 : -1), py, 1, 1);
     }
   }
@@ -185,7 +205,8 @@ async function shaken() {
   buzz([60, 40, 60]);
   for (const f of fish) { f.vx += rnd(-5, 5); f.vy += rnd(-3, 3); }
   $('#tank')?.classList.add('slosh'); setTimeout(() => $('#tank')?.classList.remove('slosh'), 600);
-  if (!shakeTold && !dlgOpen) { shakeTold = true; await dialog(T, esc(COPY.dialogs.shake)); }
+  // phones shake by accident all the time: only the slosh there. a mouse shake may tell you once.
+  if (!phone() && !shakeTold && !busy() && autoShown < AUTO_MAX) { shakeTold = true; autoShown++; await dialog(T, esc(COPY.dialogs.shake)); }
 }
 let mx = [], lastDir = 0;
 function shakeByHand(e) {
@@ -203,7 +224,7 @@ function listenMotion() {
     const a = e.accelerationIncludingGravity; if (!a) return;
     const d = Math.abs(a.x - lx) + Math.abs(a.y - ly) + Math.abs(a.z - lz);
     lx = a.x; ly = a.y; lz = a.z;
-    if (d > 28) shaken();
+    if (d > 42) shaken();   // a real shake, not a walk
   });
 }
 // the 2003 ActiveX bar asks for the motion sensor (iOS needs a tap to ask)
@@ -219,7 +240,6 @@ ax.addEventListener('click', async () => {
 // ---------- the two pop-up windows ----------
 // the tank and the machine never change place. the care programme and the wandering camera open by themselves
 // as 2003 pop-up windows, close by themselves, and can be dragged by the title bar or closed with ×.
-const narrow = matchMedia('(max-width: 760px)');
 const pops = { care: $('#popCare'), tour: $('#popTour') };
 // they sit outside <main>: main shakes with a CSS transform, and a fixed window inside a transformed box would scroll away.
 document.body.append(pops.care, pops.tour);
@@ -235,7 +255,7 @@ function closePop(name) {
   const w = pops[name]; clearTimeout(popT[name]);
   if (w.dataset.keep) return;
   w.hidden = true;
-  if (name === 'tour') { clearTimeout(tourT); scheduleTour(); }
+  if (name === 'tour') clearTimeout(tourT);
 }
 // a window that opens by itself never sits on the machine: it moves to the other side (or, on a phone, the other end)
 const hits = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
@@ -343,18 +363,22 @@ function nextPlace() {
   tourAt = i; showPlace(places[i]);
   clearTimeout(tourT); if (!pops.tour.hidden) tourT = setTimeout(nextPlace, 6000 + Math.random() * 4000);
 }
-function scheduleTour(first) {
+// the camera opens by itself at most once, and only on a desktop; on a phone it opens only when pressed
+let tourAuto = false;
+function scheduleTour(wait = 14000) {
   clearTimeout(tourOpenT);
-  const wait = first ? 14000 : 38000 + Math.random() * 8000;
+  if (tourAuto || phone()) return;
   tourOpenT = setTimeout(() => {
-    if (document.hidden || !pops.care.hidden && narrow.matches) return scheduleTour();
+    if (tourAuto || phone()) return;
+    if (document.hidden || busy() || autoShown >= AUTO_MAX) return scheduleTour(10000);
+    tourAuto = true; autoShown++;
     openPop('tour', 13000 + Math.random() * 5000); nextPlace();
   }, wait);
 }
 tourCam.addEventListener('click', nextPlace);
 signsUl.innerHTML = [...new Set(places.map((t) => t.sign))].map((s) => `<li>${esc(s)}</li>`).join('');
 showPlace(places[0]);
-scheduleTour(true);
+scheduleTour();
 
 // ---------- the lobby 뽑기 ----------
 // the knob turns as before, but a full turn changes nothing, apart from the seventh one.
@@ -407,6 +431,7 @@ function seventhTurn() {
     const c = document.createElement('i'); c.className = 'egg-cap'; chute.append(c);
     setTimeout(() => c.remove(), calm ? 700 : 1300);
   }
+  document.dispatchEvent(new CustomEvent('b3:seventh'));   // egg.js listens
   requestAnimationFrame(() => {
     if (left) left.textContent = '11';
     if (dim) dim.classList.add('egg-dim');
@@ -462,7 +487,8 @@ if (b3Row) {
 }
 
 // ---------- words on the page ----------
-$('#ticker').textContent = [...COPY.ticker, ...COPY.ticker].join('     ');
+// one <i> per sentence so egg.js can find a sentence you tap
+$('#ticker').innerHTML = [...COPY.ticker, ...COPY.ticker].map((t, i) => `<i class="tk" data-i="${i % COPY.ticker.length}">${esc(t)}</i>`).join('&emsp;&emsp;&emsp;');
 $('#rules').innerHTML = COPY.rules.map((r) => `<li>${esc(r)}</li>`).join('');
 $('#closeT').textContent = COPY.closing.title;
 $('#closeLine').textContent = COPY.closing.line;
@@ -492,14 +518,20 @@ function renderGb() {
 }
 gbForm.addEventListener('submit', (e) => {
   e.preventDefault();
-  const who = gbForm.who.value.trim().slice(0, 12), msg = gbForm.msg.value.trim().slice(0, 120);
-  if (!who || !msg) return;
+  const raw = gbForm.who.value.trim().slice(0, 12), msg = gbForm.msg.value.trim().slice(0, 120);
+  if (!msg) return;
+  const blank = !raw, who = raw || '이름 없음';   // the form is novalidate: an empty name gets an answer too
   const admin = who === '관리실';   // the office does not answer to its own name
-  if (!admin) store.set('name', who);
+  if (!admin && !blank) store.set('name', who);
   const list = gbSaved(); list.push({ who, msg, when: stamp() }); store.set('gb', JSON.stringify(list.slice(-5)));
   gbForm.msg.value = '';
   renderGb(); buzz(15);
   if (admin) { setTimeout(() => { gbList.prepend(entry({ who: '관리실', msg: '저는 여기 없습니다', when: stamp(), cls: 'reply' })); buzz(30); }, 3000); return; }
+  if (blank || /11층/.test(raw + msg)) {   // two small egg replies
+    const line = blank ? COPY.guestbook_blank : COPY.guestbook_11.replace('{name}', raw || '방문객');
+    setTimeout(() => { gbList.prepend(entry({ who: '관리실', msg: line, when: stamp(), cls: 'reply' })); buzz(30); }, 3000);
+    return;
+  }
   setTimeout(() => { gbList.prepend(entry({ who: '관리실', msg: COPY.guestbook_reply.replace('{name}', who), when: stamp(), cls: 'reply' })); buzz(30); }, 4200);
   setTimeout(() => { const o = $('li.old', gbList); if (o) { o.classList.add('found'); o.scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' }); } }, 9000);
 });
@@ -508,37 +540,61 @@ renderGb();
 
 // ---------- the page notices you ----------
 const viewers = $('#viewers');
-if (!calm) {
+if (!calm && !phone()) {
   const visit = () => { viewers.textContent = '2'; viewers.classList.add('more'); setTimeout(() => { viewers.textContent = '1'; viewers.classList.remove('more'); }, 7000); };
   setTimeout(visit, 40000); setInterval(visit, 170000);
 }
-// long-press / right click: the 2003 "no right click" alert
+// right click: the 2003 "no right click" alert. a touch long press keeps its normal menu and shows nothing.
+let ctxShown = 0;
 addEventListener('contextmenu', (e) => {
   if (e.target.closest('input, textarea')) return;
-  e.preventDefault(); buzz(40);
+  if (lastPT === 'touch' || lastPT === 'pen' || coarse.matches) return;
+  e.preventDefault();
+  if (ctxShown >= 3 || busy()) return;
+  ctxShown++; buzz(40);
   dialog(T, esc(COPY.dialogs.right_click));
 });
-// leaving the tab and coming back
-let leftAt = 0;
+// leaving the tab and coming back: desktop only, after a real minute away, once
+let leftAt = 0, awayShown = false;
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) { leftAt = Date.now(); return; }
   const away = Math.round((Date.now() - leftAt) / 1000);
-  if (!leftAt || away < 6 || dlgOpen) return;
+  if (phone() || awayShown || !leftAt || away < 60 || busy() || autoShown >= AUTO_MAX) return;
+  awayShown = true; autoShown++;
   buzz([40, 60, 40]);
   dialog(T, esc(COPY.dialogs.away).replace('{mmss}', `${pad(Math.floor(away / 60))}:${pad(away % 60)}`));
 });
-// sitting still
-let idleT;
+// sitting still: once per visit, after two minutes, and never again
+let idleT, idleDone = false;
 const idle = () => {
+  if (idleDone) return;
   clearTimeout(idleT);
   idleT = setTimeout(async () => {
-    if (dlgOpen || document.hidden) return idle();
+    if (idleDone) return;
+    if (busy() || document.hidden || autoShown >= AUTO_MAX) return idle();
+    idleDone = true; autoShown++;
     const v = await dialog(T, esc(COPY.dialogs.idle_q), ['예', '아니오'], '?');
     if (v === 1) await dialog(T, esc(COPY.dialogs.idle_no), ['확인'], '?');
-    idle();
-  }, 45000);
+  }, 120000);
 };
 ['pointerdown', 'keydown', 'scroll', 'touchstart'].forEach((ev) => addEventListener(ev, idle, { passive: true }));
 idle();
+
+// ---------- hold CAM 03 for 1.5 s: one fish stops and looks at you ----------
+if (feedEl) {
+  let holdT = 0, hx = 0, hy = 0, watchT = 0;
+  const stopHold = () => clearTimeout(holdT);
+  feedEl.addEventListener('pointerdown', (e) => {
+    if (!feedFish || feedFish.hidden || watchFish) return;
+    hx = e.clientX; hy = e.clientY;
+    holdT = setTimeout(() => {
+      watchFish = fish[Math.floor(Math.random() * fish.length)]; watchFish.still = true; buzz(25);
+      clearTimeout(watchT); watchT = setTimeout(() => { watchFish.still = false; watchFish = null; }, 6000);
+    }, 1500);
+  });
+  feedEl.addEventListener('pointermove', (e) => { if (Math.hypot(e.clientX - hx, e.clientY - hy) > 14) stopHold(); });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach((ev) => feedEl.addEventListener(ev, stopHold));
+  feedEl.addEventListener('contextmenu', (e) => { if (lastPT === 'touch') e.preventDefault(); });   // keep the long press for the screen
+}
 
 // v16: zoom scaling (fitHero) removed; desktop first screen is composed natively at 1:1 sharpness.

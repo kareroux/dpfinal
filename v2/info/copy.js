@@ -32,6 +32,8 @@ export const COPY = {
     }
   ],
   "guestbook_reply": "{name}님, 다시 찾아주셔서 반가워요^^ 건물도 금방 알아볼 거예요!",
+  "guestbook_11": "{name}님, 11층에는 사무실만 있습니다^^",
+  "guestbook_blank": "이름이 비어 있어도 알아볼 수 있어요^^",
   "guestbook_old": "어항에 손대니까 따라왓어요!! 나도 여기 오래 잇고십다",
   "dialogs": {
     "right_click": "죄송해요^^ 미디어관 사진과 자료는 소중히 보관 중이라 오른쪽 버튼은 사용하실 수 없어요.",

@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=VT323&display=swap">
-<link rel="stylesheet" href="style.css?v=16z7">
+<link rel="stylesheet" href="style.css?v=17a1">
 </head>
 <body>
 
@@ -135,6 +135,7 @@
         <tr><th>주말, 공휴일</th><td>출입 신청 후 소속 학생만</td></tr>
         <tr><th>야간 순찰</th><td>22:00, 01:00</td></tr>
         <tr><th>분실물 보관</th><td>1층 안내 데스크 옆</td></tr>
+        <tr><th>카메라 점검</th><td><span class="egg-cam4 egg-hint" role="button" tabindex="0">CAM 04는 점검 중입니다</span></td></tr>
       </table>
       <div>
         <h3>이용 수칙</h3>
@@ -147,8 +148,8 @@
 
   <section class="box gb" id="guestbook">
     <h2 class="bh">방명록</h2>
-    <form id="gbForm" autocomplete="off">
-      <label>이름 <input name="who" maxlength="12" required></label>
+    <form id="gbForm" autocomplete="off" novalidate>
+      <label>이름 <input name="who" maxlength="12"></label>
       <label>남길 말 <input name="msg" maxlength="120" required></label>
       <button type="submit">등록</button>
     </form>
@@ -426,12 +427,12 @@
 </main>
 
 <!-- archive bar: kept as a decoration at the bottom, nothing in it can be clicked -->
-<footer class="archive" aria-hidden="true" inert>
+<footer class="archive" aria-hidden="true">
   <div class="in">
     <span class="alogo"><b>다시<i>보기</i>»</b></span>
     <div class="years" id="years" aria-label="저장된 날짜"></div>
     <div class="ameta">
-      <div class="row"><span class="docno" id="docno">MD-03-0327</span><span class="viewers" title="접속"><i></i><b id="viewers">1</b></span><span class="qmark">?</span></div>
+      <div class="row"><span class="docno egg-hint" id="docno">MD-03-0327</span><span class="viewers" title="접속"><i></i><b id="viewers">1</b></span><span class="qmark">?</span></div>
       <span id="capLabel">2003년 3월 27일 21:41 저장, 사본 4개</span>
     </div>
   </div>
@@ -534,7 +535,7 @@
 
 })();
 </script>
-<script type="module" src="b3.js?v=16z6"></script>
-<script type="module" src="egg.js?v=1"></script>
+<script type="module" src="b3.js?v=17a1"></script>
+<script type="module" src="egg.js?v=2"></script>
 </body>
 </html>

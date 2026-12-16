@@ -1541,3 +1541,33 @@ footer.archive { border-bottom: 0; border-top: 1px solid #bbb; margin-top: 24px;
 .egg-cctv span { position: absolute; right: 14px; bottom: 12px; font: 20px/1 'VT323', monospace; color: #e9ecf3; text-shadow: 0 0 4px #000; }
 .egg-cctv.calm { animation: none; }
 @keyframes egg-flick { 0% { opacity: 0; } 10% { opacity: 1; } 25% { opacity: .55; } 40% { opacity: 1; } 85% { opacity: .9; } 100% { opacity: 0; } }
+
+/* 17a1: touch-first eggs and quieter windows */
+/* hints: a very faint dotted underline on the few things that answer a tap */
+.egg-hint { border-bottom: 1px dotted rgba(160,170,185,.45); cursor: pointer; }
+.egg-cam4 { display: inline-block; padding: 8px 0; -webkit-tap-highlight-color: transparent; }
+footer.archive .docno, footer.archive .years { pointer-events: auto; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+footer.archive .docno { display: inline-flex; align-items: center; min-height: 36px; padding: 0 4px; }
+.lmark, .toprow .logo { cursor: pointer; -webkit-tap-highlight-color: transparent; user-select: none; }
+.odo { cursor: pointer; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; min-height: 36px; box-sizing: border-box; display: inline-flex; align-items: center; }
+.floors-v16 tr.nofloor th, .floors-v16 tr.nofloor td { min-height: 36px; height: 36px; -webkit-tap-highlight-color: transparent; user-select: none; }
+.screen { -webkit-touch-callout: none; user-select: none; }
+#rules li:last-child { touch-action: manipulation; }
+.egg-sel.show { color: #8a3b3b; transition: color .3s; }
+.ticker .tk { display: inline-block; padding: 7px 0; cursor: pointer; font-style: normal; }
+.ticker #ticker.hold { animation-play-state: paused; }
+#chute { cursor: pointer; }
+#chute::after { content: ''; position: absolute; inset: -8px; }
+.chute .egg-cap2 { position: relative; z-index: 1; display: block; width: 12px; height: 12px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #f4f4ec, #8c8a82); border: 1px solid #000; cursor: pointer; }
+.chute .egg-cap2::after { content: ''; position: absolute; inset: -12px; }
+.egg-toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 410; max-width: calc(100vw - 32px); padding: 9px 14px; background: #0b0f16; color: #d6dce6; border: 1px solid #506074; font: 13px/1.4 var(--f-gulim); pointer-events: none; animation: egg-toast 1.8s steps(1) forwards; }
+@keyframes egg-toast { 0%, 85% { opacity: 1; } 100% { opacity: 0; } }
+.egg-edge { position: fixed; inset: 0; z-index: 400; pointer-events: none; box-shadow: inset 0 0 70px 18px rgba(0,0,0,.3); }
+@media (prefers-reduced-motion: reduce) { .egg-toast { animation: none; } }
+/* windows: a close button a thumb can hit */
+@media (max-width: 760px), (pointer: coarse) {
+  .win .wt button, .pop .x { width: 40px; height: 40px; min-width: 40px; font-size: 20px; line-height: 1; }
+  .pop .x { font: 700 20px/1 var(--f-gulim); }
+  .win .wt, .pop .wt { padding-top: 2px; padding-bottom: 2px; }
+  .win .wf button { min-height: 40px; }
+}
