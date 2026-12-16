@@ -4,7 +4,7 @@
 // computer (/demo). Here everything stays at the first night: 12 orange fish, a machine you can turn but that
 // sends its capsules to the exhibition, a broadcast that comes on once, a camera that walks its first rounds.
 // Nothing here talks to the lamps; that is /demo's job. Words live in copy.js.
-import { COPY } from './copy.js?v=16z5';   // versioned so a phone never mixes an old copy.js with this file
+import { COPY } from './copy.js?v=16z6';   // versioned so a phone never mixes an old copy.js with this file
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -357,7 +357,7 @@ showPlace(places[0]);
 scheduleTour(true);
 
 // ---------- the lobby 뽑기 ----------
-// the knob turns as before, but the capsules come out only at the exhibition: a full turn shows a notice instead.
+// the knob turns as before, but a full turn changes nothing, apart from the seventh one.
 const knob = $('#knob');
 const gcam = $('#gcam');
 let gcamOff = 0;
@@ -392,14 +392,26 @@ const stop = () => {
 knob.addEventListener('pointerup', stop); knob.addEventListener('pointercancel', stop);
 knob.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && ready) { e.preventDefault(); acc = 360; knob.style.setProperty('--a', '360deg'); flashGcam(1200); dispense(); } });
 
-async function dispense() {
+let spins = 0;   // memory only; a reload starts over
+function dispense() {
   ready = false; acc = 0; nextTick = 90;
-  setTimeout(() => knob.style.setProperty('--a', '0deg'), 400);
+  setTimeout(() => { knob.style.setProperty('--a', '0deg'); ready = true; }, 400);
   buzz([30, 30, 60]);
   flashGcam(1500);
-  const v = await dialog(COPY.gacha.title, esc(COPY.gacha.msg), COPY.gacha.buttons);
-  ready = true;
-  if (v === 0) location.href = '../demo/';
+  if (++spins === 7) seventhTurn();
+}
+// the seventh turn only: a dark capsule drops through the chute, the count blinks 11 for one frame, the globe dims for one frame
+function seventhTurn() {
+  const chute = $('#chute'), left = $('#gLeft'), dim = gcam || $('#gacha .globe');
+  if (chute) {
+    const c = document.createElement('i'); c.className = 'egg-cap'; chute.append(c);
+    setTimeout(() => c.remove(), calm ? 700 : 1300);
+  }
+  requestAnimationFrame(() => {
+    if (left) left.textContent = '11';
+    if (dim) dim.classList.add('egg-dim');
+    requestAnimationFrame(() => { if (left) left.textContent = String(TURNS); if (dim) dim.classList.remove('egg-dim'); });
+  });
 }
 
 // ---------- v16: 4-channel CCTV strip switcher (pure observation, no story state) ----------
@@ -482,10 +494,12 @@ gbForm.addEventListener('submit', (e) => {
   e.preventDefault();
   const who = gbForm.who.value.trim().slice(0, 12), msg = gbForm.msg.value.trim().slice(0, 120);
   if (!who || !msg) return;
-  store.set('name', who);
+  const admin = who === '관리실';   // the office does not answer to its own name
+  if (!admin) store.set('name', who);
   const list = gbSaved(); list.push({ who, msg, when: stamp() }); store.set('gb', JSON.stringify(list.slice(-5)));
   gbForm.msg.value = '';
   renderGb(); buzz(15);
+  if (admin) { setTimeout(() => { gbList.prepend(entry({ who: '관리실', msg: '저는 여기 없습니다', when: stamp(), cls: 'reply' })); buzz(30); }, 3000); return; }
   setTimeout(() => { gbList.prepend(entry({ who: '관리실', msg: COPY.guestbook_reply.replace('{name}', who), when: stamp(), cls: 'reply' })); buzz(30); }, 4200);
   setTimeout(() => { const o = $('li.old', gbList); if (o) { o.classList.add('found'); o.scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' }); } }, 9000);
 });
