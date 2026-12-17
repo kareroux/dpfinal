@@ -766,7 +766,7 @@ export function createGacha(ctx) {
   s.add(halos);
 
   // ── balanced night-museum lighting with strong ON/OFF warm crank contrast ──
-  s.add(new THREE.HemisphereLight(0x56635c, 0x0a0f0d, 0.16));
+  const hemi = new THREE.HemisphereLight(0x56635c, 0x0a0f0d, 0.16); s.add(hemi);
   const inner = new THREE.PointLight(0xffbe72, 0.12, 2.3, 2); inner.position.set(0, GY + 0.04, 0.05); machine.add(inner);
   const key = new THREE.SpotLight(0xffd8a2, 0.25, 8.5, 0.65, 0.78, 1.4);
   key.position.set(0.65, 3.65, 1.95); key.target.position.set(-0.08, 0.85, 0.05);
@@ -898,11 +898,12 @@ export function createGacha(ctx) {
       inner.intensity = 0.08 + glowAll * 2.2;
       key.intensity = 0.18 + glowAll * 11.5;
       fills.forEach((f, i) => { f.intensity = glowAll * (3.0 + 0.45 * Math.sin(t * 2.4 + i)); });
-      down.intensity = 0.75 + glowAll * 1.45;
-      shopLights.forEach((l, i) => { l.intensity = 0.35 + glowAll * (2.6 + 0.25 * Math.sin(t * 2.0 + i)); });
-      shelfLightM.color.setRGB(0.42 + glowAll * 0.95, 0.32 + glowAll * 0.72, 0.22 + glowAll * 0.45);
+      down.intensity = 0.14 + glowAll * 2.1;
+      hemi.intensity = 0.03 + glowAll * 0.2;
+      shopLights.forEach((l, i) => { l.intensity = 0.04 + glowAll * (3.0 + 0.25 * Math.sin(t * 2.0 + i)); });
+      shelfLightM.color.setRGB(0.10 + glowAll * 1.25, 0.08 + glowAll * 0.95, 0.05 + glowAll * 0.62);
       pendantGlassM.emissiveIntensity = 0.28 + glowAll * 1.05;
-      trackBulbM.color.setRGB(0.25 + glowAll * 1.4, 0.20 + glowAll * 1.1, 0.15 + glowAll * 0.75);
+      trackBulbM.color.setRGB(0.06 + glowAll * 1.6, 0.05 + glowAll * 1.25, 0.04 + glowAll * 0.86);
       acrylicPipe.uniforms.uWarmAmt.value = glowAll;
       acrylicFunnel.uniforms.uWarmAmt.value = glowAll;
 
