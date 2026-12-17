@@ -81,7 +81,11 @@ export class Input {
   // the level follows it smoothly between turns, 1080 deg per capsule
   phoneAngle(deg) {
     if (this.phoneTarget === 1 || this.level > 0.97) return;   // let the jackpot play and rearm first
-    const f = (deg % 1080) / 1080;
+    // only real movement counts: the phone repeats its last angle every 3 s while the drum is still,
+    // and a resting angle near a full capsule used to fire the jackpot again and again
+    if (deg === this.lastDeg) return;
+    this.lastDeg = deg;
+    const f = Math.min(0.95, (deg % 1080) / 1080);              // only the turn message itself can reach 100%
     if (f < (this.phoneTarget ?? this.level) - 0.5) return;     // wrapped past a capsule; the turn message handles it
     this.phoneTarget = Math.max(this.phoneTarget ?? 0, f);
     this.serialLevel = null; this.links.gacha = true; this.onChange();

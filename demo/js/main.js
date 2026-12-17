@@ -6,7 +6,7 @@ import * as rooms from './rooms.js?v=10';
 import * as v2 from './rooms_v2.js?v=2';
 import { createTankRoom } from './aquarium_room.js?v=5';
 import { createGacha } from './gacha.js?v=17';
-import { Input } from './input.js?v=12';
+import { Input } from './input.js?v=13';
 import { createStory } from './story.js?v=2';
 
 RectAreaLightUniformsLib.init();
