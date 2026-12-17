@@ -30,7 +30,7 @@ let BIG_RES = 1;           // extra scale on the two big feeds
 const DEBUG = /\/debug\/?$|\/debug\/index\.html$/.test(location.pathname);
 const QUALITY = /[?&]q=high(&|$)/.test(location.search) ? 'high' : 'auto';   // ?q=high turns the adaptive steps off
 const HOLD = 4;            // seconds subtle camera zoom holds after lamp activity
-const IDLE_BACK = 90;      // seconds with no turning and no hand before the wall goes back to nine grey channels
+const IDLE_BACK = 20;      // seconds with no input from either lamp before the wall goes back to nine grey channels
 const CYCLE_EVERY = 4.5;   // seconds between rotating one small ambient slot to the next room
 
 const canvas = document.getElementById('gl');
@@ -121,12 +121,19 @@ const drawOrder = [...extraSlots, ...ambientSlots, ...heroSlots];   // the big f
 
 // ── two layouts: idle (3 x 3 equal, all grey) and live (tank and 뽑기 big, in colour). Tiles are placed in px
 // and CSS animates the move; the renderer reads each tile's box every frame, so the feeds follow the zoom. ──
-let live = false, liveK = 0, liveSince = -99, lastTurn = -99;
+// mode: 'grid' nobody touches anything / 'aq' a hand at the 어항 lamp / 'gacha' the 뽑기 is turned / 'both' a capsule crosses over
+let mode = 'grid', live = false, liveK = 0, liveSince = -99, lastTurn = -99, lastHand = -99, armAt = 1e9;
+const heroK = new Map();
 const levelHist = [];
-window.__wall = () => ({ live, liveK, lastTurn, liveSince, level: input.level, t: clock.elapsedTime });
+window.__wall = () => ({ mode, live, liveK, lastTurn, lastHand, liveSince, level: input.level, t: clock.elapsedTime });
 const GAP = 6;
 const IDLE_CELL = new Map([[heroSlots[0], 0], [ambientSlots[0], 1], [ambientSlots[1], 2], [extraSlots[0], 3], [extraSlots[1], 4], [extraSlots[2], 5], [ambientSlots[2], 6], [ambientSlots[3], 7], [heroSlots[1], 8]]);
-const LIVE_AREA = new Map([[heroSlots[0], [0, 0, 2, 2]], [heroSlots[1], [2, 1, 2, 2]], [ambientSlots[0], [2, 0, 1, 1]], [ambientSlots[1], [3, 0, 1, 1]], [ambientSlots[2], [0, 2, 1, 1]], [ambientSlots[3], [1, 2, 1, 1]]]);
+const HERO = [heroSlots[0], heroSlots[1]], A = ambientSlots;
+const AREAS = {   // [col, row, colSpan, rowSpan]; 'aq' and 'gacha' sit on the 3 x 3 grid, 'both' on the 4 x 3 wall
+  aq: new Map([[HERO[0], [0, 0, 2, 2]], [HERO[1], [2, 2, 1, 1]], [A[0], [2, 0, 1, 1]], [A[1], [2, 1, 1, 1]], [A[2], [0, 2, 1, 1]], [A[3], [1, 2, 1, 1]]]),
+  gacha: new Map([[HERO[1], [1, 1, 2, 2]], [HERO[0], [0, 0, 1, 1]], [A[0], [1, 0, 1, 1]], [A[1], [2, 0, 1, 1]], [A[2], [0, 1, 1, 1]], [A[3], [0, 2, 1, 1]]]),
+};
+const LIVE_AREA = AREAS.both = new Map([[heroSlots[0], [0, 0, 2, 2]], [heroSlots[1], [2, 1, 2, 2]], [ambientSlots[0], [2, 0, 1, 1]], [ambientSlots[1], [3, 0, 1, 1]], [ambientSlots[2], [0, 2, 1, 1]], [ambientSlots[3], [1, 2, 1, 1]]]);
 function tracks(total, fr) {
   const avail = total - GAP * (fr.length - 1), sum = fr.reduce((a, b) => a + b, 0);
   const size = fr.map((f) => avail * f / sum), start = [];
@@ -139,11 +146,11 @@ function layout() {
   const lc = tracks(W, [1.45, 1.45, 1, 1]), lr = tracks(H, [1.25, 1.25, 0.8]);
   for (const sl of slots) {
     let x, y, w, h;
-    const a = live && LIVE_AREA.get(sl);
+    const a = live && AREAS[mode].get(sl);
     if (a) {
-      const [c, r, cs, rs] = a;
-      x = lc.start[c]; y = lr.start[r];
-      w = lc.start[c + cs - 1] + lc.size[c + cs - 1] - x; h = lr.start[r + rs - 1] + lr.size[r + rs - 1] - y;
+      const [c, r, cs, rs] = a, tc = mode === 'both' ? lc : ic, tr = mode === 'both' ? lr : ir;
+      x = tc.start[c]; y = tr.start[r];
+      w = tc.start[c + cs - 1] + tc.size[c + cs - 1] - x; h = tr.start[r + rs - 1] + tr.size[r + rs - 1] - y;
     } else {
       const k = IDLE_CELL.get(sl), c = k % 3, r = Math.floor(k / 3);
       x = ic.start[c]; y = ir.start[r]; w = ic.size[c]; h = ir.size[r];
@@ -151,11 +158,15 @@ function layout() {
     sl.el._box = { width: w, height: h };
     Object.assign(sl.el.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' });
     sl.el.classList.toggle('gone', !!sl.extra && live);
-    if (sl.isHero) sl.el.classList.toggle('big', live);
+    if (sl.isHero) sl.el.classList.toggle('big', heroBig(sl));
   }
 }
-function setLive(on) {
-  if (on === live) return;
+const heroBig = (sl) => mode === 'both' || (mode === 'aq' && sl === HERO[0]) || (mode === 'gacha' && sl === HERO[1]);
+function setMode(m) {
+  if (m === mode) return;
+  mode = m;
+  const on = m !== 'grid';
+  if (on === live) { layout(); sizeTargets(); return; }
   live = on;
   liveSince = clock.elapsedTime;
   if (on) extraSlots.forEach((sl) => { ambientQueue.push(sl.feed); sl.feed.el = null; });
@@ -445,9 +456,16 @@ function frame() {
   prevLevel = input.level;
 
   // the 뽑기 starts turning: colour and zoom; nothing happens for a while: back to nine grey channels
-  if (!live && shown && t - lastTurn < 0.3) setLive(true);
-  if (live && t - Math.max(lastTurn, lastAct.aquarium, liveSince) > IDLE_BACK && !aqFeed.api.busy && !gachaFeed.api.busy) setLive(false);
+  // real hardware input from either lamp: a hand over the 어항 lamp's sensors, or the 뽑기 being turned
+  if (input.ir.some(Boolean)) lastHand = t;
+  // the first seconds after loading don't count: the iPhone relay reports the drum's current position on connect
+  if (shown && armAt > 1e8) armAt = t + 5;
+  if (t < armAt) { lastTurn = lastHand = -99; }
+  const aqOn = t - lastHand < IDLE_BACK || aqFeed.api.busy, gaOn = t - lastTurn < IDLE_BACK;
+  const crossing = gachaFeed.api.busy;   // the capsule's trip from the 뽑기 into the tank
+  setMode(crossing || (aqOn && gaOn) ? 'both' : gaOn ? 'gacha' : aqOn && t - lastHand < IDLE_BACK ? 'aq' : (aqFeed.api.busy && mode === 'both') ? 'both' : 'grid');
   liveK += ((live ? 1 : 0) - liveK) * (1 - Math.exp(-dt * (live ? 1.6 : 0.8)));
+  for (const h of HERO) { const want = heroBig(h) ? 1 : 0, k0 = heroK.get(h) ?? 0; heroK.set(h, k0 + (want - k0) * (1 - Math.exp(-dt * (want ? 1.6 : 0.8)))); }
 
   // Rotate one small decorative CCTV slot at a time through the ambient rooms not on the wall (only when live)
   cycleTimer += dt;
@@ -472,8 +490,8 @@ function frame() {
     const f = slot.feed;
     if (slot.extra && live && liveK > 0.98) continue;
     const fade = slot.extra && live ? 1 - liveK : 1;
-    const isHero = slot.isHero, k = isHero ? liveK : 0;   // 0 = grey channel, 1 = live colour feed
-    const isBig = isHero && live;
+    const isHero = slot.isHero, k = isHero ? (heroK.get(slot) ?? 0) : 0;   // 0 = grey channel, 1 = live colour feed
+    const isBig = isHero && heroBig(slot);
     const r = slot.el.getBoundingClientRect();
     if (r.width < 2 || r.height < 2) continue;
 
