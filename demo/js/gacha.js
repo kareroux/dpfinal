@@ -111,7 +111,7 @@ function makeTankWindowMat(seed, uTime) {
     uniforms: {
       uTime,
       uSeed: { value: seed },
-      uFogColor: { value: new THREE.Color(0x0a2634) },
+      uFogColor: { value: new THREE.Color(0x0b0e0d) },
       uFogDensity: { value: 0.052 },
     },
     vertexShader: `
@@ -207,24 +207,24 @@ function makeTankWindowMat(seed, uTime) {
 }
 
 export function createGacha(ctx) {
-  const s = newScene(ctx, 0x0a2634, 0.052, 0.22);
+  const s = newScene(ctx, 0x0b0e0d, 0.052, 0.22);
   const uTime = { value: 0 };
 
   // ── aquarium museum gift shop: real photo-scanned concrete, oak, walnut & marble surfaces, zero text ──
   const RW = 4.2, HH = 3.9, ZBACK = -5.0, ZFRONT = 5.2;
-  const floorM = photo('concrete_floor_worn_001', 5, 6, { color: 0x62808e, roughness: 0.46, normalScale: new THREE.Vector2(0.45, 0.45), transparent: true, opacity: 0.74 });
+  const floorM = photo('concrete_floor_worn_001', 5, 6, { color: 0x6a706b, roughness: 0.46, normalScale: new THREE.Vector2(0.45, 0.45), transparent: true, opacity: 0.74 });
   const fl = mesh(new THREE.PlaneGeometry(RW * 2, ZFRONT - ZBACK), floorM, 0, 0.004, (ZFRONT + ZBACK) / 2, { cast: false });
   fl.rotation.x = -PI / 2; s.add(fl);
-  const refl = new Reflector(new THREE.PlaneGeometry(RW * 2, ZFRONT - ZBACK), { textureWidth: 256, textureHeight: 256, color: 0x8aa4b0, clipBias: 0.003 });
+  const refl = new Reflector(new THREE.PlaneGeometry(RW * 2, ZFRONT - ZBACK), { textureWidth: 256, textureHeight: 256, color: 0x7d837f, clipBias: 0.003 });
   refl.rotation.x = -PI / 2; refl.position.set(0, 0, (ZFRONT + ZBACK) / 2); s.add(refl);
 
-  const wallM = photo('plastered_wall_04', 5, 1.8, { color: 0x3b5e6e });
-  const darkM = photo('plastered_wall_04', 4, 4, { color: 0x1a303b });
+  const wallM = photo('plastered_wall_04', 5, 1.8, { color: 0x565c56 });
+  const darkM = photo('plastered_wall_04', 4, 4, { color: 0x1b1f1d });
   const oakM = photo('oak_veneer_01', 2, 2, { color: 0xc2986e, roughness: 0.56, normalScale: new THREE.Vector2(0.7, 0.7) });
   const walnutM = photo('dark_wood', 2, 2, { color: 0x8d6c52, roughness: 0.58, normalScale: new THREE.Vector2(0.8, 0.8) });
   const marbleM = photo('marble_01', 2, 1, { color: 0xd8dce0, roughness: 0.26, normalScale: new THREE.Vector2(0.4, 0.4) });
-  const steelDarkM = new THREE.MeshStandardMaterial({ color: 0x0f1c24, roughness: 0.48, metalness: 0.52 });
-  const trimM = new THREE.MeshStandardMaterial({ color: 0x7a94a0, roughness: 0.38, metalness: 0.4 });
+  const steelDarkM = new THREE.MeshStandardMaterial({ color: 0x131615, roughness: 0.48, metalness: 0.52 });
+  const trimM = new THREE.MeshStandardMaterial({ color: 0x7a807b, roughness: 0.38, metalness: 0.4 });
   const brass = new THREE.MeshStandardMaterial({ color: 0xd4aa54, metalness: 0.92, roughness: 0.24 });
   const stainless = new THREE.MeshStandardMaterial({ color: 0xcbd5dc, metalness: 0.92, roughness: 0.22 });
   const darkMetal = new THREE.MeshStandardMaterial({ color: 0x162028, metalness: 0.65, roughness: 0.42 });
@@ -248,8 +248,9 @@ export function createGacha(ctx) {
   }
 
   // Panoramic main-tank viewing windows wrapping the back-left & left gallery walls
-  const backWinM = makeTankWindowMat(1.7, uTime);
-  const sideWinM = makeTankWindowMat(4.3, uTime);
+  // v2: the tank windows are dead panels (nothing behind the glass)
+  const backWinM = new THREE.MeshStandardMaterial({ color: 0x0b0d0c, roughness: 0.14, metalness: 0.25, emissive: 0x0e1612, emissiveIntensity: 0.55 });
+  const sideWinM = backWinM;
   s.add(mesh(new THREE.PlaneGeometry(4.4, 2.7), backWinM, -1.75, 1.82, ZBACK + 0.02, { cast: false, receive: false }));
   s.add(box(4.58, 0.12, 0.14, steelDarkM, -1.75, 0.42, ZBACK + 0.06, { cast: false }));
   s.add(box(4.58, 0.12, 0.14, steelDarkM, -1.75, 3.22, ZBACK + 0.06, { cast: false }));
@@ -265,14 +266,14 @@ export function createGacha(ctx) {
   s.add(box(0.14, 2.78, 0.12, steelDarkM, -RW + 0.06, 1.80, 1.04, { cast: false }));
 
   // Cool blue aquarium glow spilling from both panoramic tank windows into the museum shop
-  const backWinLight = new THREE.RectAreaLight(0x76d8ff, 1.45, 4.4, 2.7);
+  const backWinLight = new THREE.RectAreaLight(0xa9c2a4, 0.28, 4.4, 2.7);
   backWinLight.position.set(-1.75, 1.82, ZBACK + 0.15); backWinLight.lookAt(-1.1, 1.4, 0); s.add(backWinLight);
-  const leftWinLight = new THREE.RectAreaLight(0x76d8ff, 1.15, 5.0, 2.55);
+  const leftWinLight = new THREE.RectAreaLight(0xa9c2a4, 0.22, 5.0, 2.55);
   leftWinLight.position.set(-RW + 0.15, 1.80, -1.5); leftWinLight.lookAt(0, 1.4, -1.5); s.add(leftWinLight);
 
   // Subtle animated water caustics dancing on the concrete floor near the aquarium glass
   const floorCaus = X.causticMaterial(0x7fdcff, 0.22, 3.4);
-  for (const [x, z, w, d] of [[-1.9, -3.3, 3.8, 2.5], [-3.0, -1.0, 1.9, 3.6]]) {
+  for (const [x, z, w, d] of []) {
     const o = mesh(new THREE.PlaneGeometry(w, d), floorCaus, x, 0.008, z, { cast: false, receive: false });
     o.rotation.x = -PI / 2; s.add(o);
   }
@@ -290,6 +291,8 @@ export function createGacha(ctx) {
     else if (variant === 1) { grd.addColorStop(0, '#162436'); grd.addColorStop(1, '#4c6d82'); }
     else { grd.addColorStop(0, '#1d3a44'); grd.addColorStop(1, '#8eaeb4'); }
     c.fillStyle = grd; c.fillRect(14, 14, 100, 132);
+    c.fillStyle = '#8b8e89'; c.fillRect(14, 14, 100, 132);   // v2: the framed prints are blank
+    { const t0 = new THREE.CanvasTexture(cv); t0.colorSpace = THREE.SRGBColorSpace; return new THREE.MeshStandardMaterial({ map: t0, roughness: 0.6, metalness: 0.02 }); }
     c.globalAlpha = 0.88;
     if (variant === 0) {
       c.fillStyle = '#f2d9b8'; c.beginPath(); c.arc(64, 62, 22, PI, 0); c.fill();
@@ -763,7 +766,7 @@ export function createGacha(ctx) {
   s.add(halos);
 
   // ── balanced night-museum lighting with strong ON/OFF warm crank contrast ──
-  s.add(new THREE.HemisphereLight(0x6eb6d0, 0x08151d, 0.20));
+  const hemi = new THREE.HemisphereLight(0x56635c, 0x0a0f0d, 0.16); s.add(hemi);
   const inner = new THREE.PointLight(0xffbe72, 0.12, 2.3, 2); inner.position.set(0, GY + 0.04, 0.05); machine.add(inner);
   const key = new THREE.SpotLight(0xffd8a2, 0.25, 8.5, 0.65, 0.78, 1.4);
   key.position.set(0.65, 3.65, 1.95); key.target.position.set(-0.08, 0.85, 0.05);
@@ -895,11 +898,12 @@ export function createGacha(ctx) {
       inner.intensity = 0.08 + glowAll * 2.2;
       key.intensity = 0.18 + glowAll * 11.5;
       fills.forEach((f, i) => { f.intensity = glowAll * (3.0 + 0.45 * Math.sin(t * 2.4 + i)); });
-      down.intensity = 0.75 + glowAll * 1.45;
-      shopLights.forEach((l, i) => { l.intensity = 0.35 + glowAll * (2.6 + 0.25 * Math.sin(t * 2.0 + i)); });
-      shelfLightM.color.setRGB(0.42 + glowAll * 0.95, 0.32 + glowAll * 0.72, 0.22 + glowAll * 0.45);
+      down.intensity = 0.14 + glowAll * 2.1;
+      hemi.intensity = 0.03 + glowAll * 0.2;
+      shopLights.forEach((l, i) => { l.intensity = 0.04 + glowAll * (3.0 + 0.25 * Math.sin(t * 2.0 + i)); });
+      shelfLightM.color.setRGB(0.10 + glowAll * 1.25, 0.08 + glowAll * 0.95, 0.05 + glowAll * 0.62);
       pendantGlassM.emissiveIntensity = 0.28 + glowAll * 1.05;
-      trackBulbM.color.setRGB(0.25 + glowAll * 1.4, 0.20 + glowAll * 1.1, 0.15 + glowAll * 0.75);
+      trackBulbM.color.setRGB(0.06 + glowAll * 1.6, 0.05 + glowAll * 1.25, 0.04 + glowAll * 0.86);
       acrylicPipe.uniforms.uWarmAmt.value = glowAll;
       acrylicFunnel.uniforms.uWarmAmt.value = glowAll;
 

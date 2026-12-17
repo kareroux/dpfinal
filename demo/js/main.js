@@ -2,24 +2,25 @@ import * as THREE from 'three';
 import { RectAreaLightUniformsLib } from 'three/addons/lights/RectAreaLightUniformsLib.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { makePost } from './fx.js?v=23';
-import * as rooms from './rooms.js?v=9';
-import { createAquarium } from './aquarium.js?v=48';
-import { createGacha } from './gacha.js?v=15';
+import * as rooms from './rooms.js?v=10';
+import * as v2 from './rooms_v2.js?v=2';
+import { createTankRoom } from './aquarium_room.js?v=5';
+import { createGacha } from './gacha.js?v=17';
 import { Input } from './input.js?v=11';
 import { createStory } from './story.js?v=2';
 
 RectAreaLightUniformsLib.init();
 
 const FEEDS = [
-  { id: '01', name: '메인 수조 B', make: rooms.mainTankAngle },
-  { id: '02', name: '해저 터널', make: rooms.underwaterTunnel },
-  { id: '03', name: '어항', make: (c) => c.aquarium, live: 'aquarium' },
-  { id: '04', name: '수조 상부', make: rooms.tankCatwalk },
-  { id: '05', name: '해파리관', make: rooms.jellyfishGallery },
-  { id: '06', name: '뽑기', make: createGacha, live: 'gacha' },
+  { id: '01', name: '11F-A', make: v2.emptyClassroom },
+  { id: '02', name: '11F-B', make: v2.hallway11 },
+  { id: '03', name: '11F-C', make: (c) => c.aquarium, live: 'aquarium' },
+  { id: '04', name: '11F-D', make: v2.elevatorHall },
+  { id: '05', name: '11F-E', make: v2.darkStudio },
+  { id: '06', name: '10F 로비', make: createGacha, live: 'gacha' },
   { id: '07', name: '비상계단', make: rooms.stairwell },
   { id: '08', name: '주차장 B3', make: rooms.garage },
-  { id: '09', name: '전시 복도', make: rooms.exhibitCorridor },
+  { id: '09', name: '11F-F', make: v2.dimGallery },
 ];
 let IDLE_FPS = 12;         // ambient feeds stutter like real DVR channels
 const SHADOW_EVERY = 2;    // the two big feeds with a shadow light redraw its depth map every 2nd render (fish and capsules move slowly)
@@ -29,6 +30,7 @@ let BIG_RES = 1;           // extra scale on the two big feeds
 const DEBUG = /\/debug\/?$|\/debug\/index\.html$/.test(location.pathname);
 const QUALITY = /[?&]q=high(&|$)/.test(location.search) ? 'high' : 'auto';   // ?q=high turns the adaptive steps off
 const HOLD = 4;            // seconds subtle camera zoom holds after lamp activity
+const IDLE_BACK = 90;      // seconds with no turning and no hand before the wall goes back to nine grey channels
 const CYCLE_EVERY = 4.5;   // seconds between rotating one small ambient slot to the next room
 
 const canvas = document.getElementById('gl');
@@ -44,7 +46,7 @@ renderer.setClearColor(0x000000, 1);
 const pmrem = new THREE.PMREMGenerator(renderer);
 // bus: the 뽑기 announces each capsule that leaves through its pipe; the tank drops it in and a fish swims out
 const ctx = { renderer, env: pmrem.fromScene(new RoomEnvironment(), 0.04).texture, bus: new EventTarget() };
-ctx.aquarium = createAquarium(ctx);
+ctx.aquarium = createTankRoom(ctx);
 const post = makePost();
 const input = new Input();
 // a few night-log lines that type themselves out in one box now and then (off with ?nostory)
@@ -84,7 +86,7 @@ const feeds = FEEDS.map((f, i) => {
   return { ...f, ...api, api, el: null, rt: null, last: -1, sat: f.live ? 1 : 0, lost: 0, glitch: 0, seed: i * 0.137 };
 });
 
-window.__feeds = feeds; // for inspecting scenes from the browser console
+window.__ctx = ctx; window.__feeds = feeds; // for inspecting scenes from the browser console
 
 // Fixed layout: aquarium big top-left, gacha big bottom-right, 4 small slots cycling through the 7 ambient rooms
 const aqFeed = feeds.find(f => f.live === 'aquarium');
@@ -98,13 +100,65 @@ const heroSlots = [
 aqFeed.el = heroSlots[0].el;
 gachaFeed.el = heroSlots[1].el;
 
-const ambientQueue = ambientFeeds.slice(4);
+const ambientQueue = [];
 const ambientSlots = ambientFeeds.slice(0, 4).map((feed, i) => {
   const tile = makeTile(`slot-${i}`, feed.id, feed.name);
   feed.el = tile.el;
   return { ...tile, feed, isHero: false };
 });
-const slots = [...heroSlots, ...ambientSlots];
+// before anyone turns the 뽑기 the wall is nine equal black-and-white channels; these three only show then
+const extraSlots = ambientFeeds.slice(4, 7).map((feed, i) => {
+  const tile = makeTile(`slot-x${i}`, feed.id, feed.name);
+  feed.el = tile.el;
+  return { ...tile, feed, isHero: false, extra: true };
+});
+const slots = [...heroSlots, ...ambientSlots, ...extraSlots];
+const drawOrder = [...extraSlots, ...ambientSlots, ...heroSlots];   // the big feeds last, so they cover the channels they grow over
+
+// ── two layouts: idle (3 x 3 equal, all grey) and live (tank and 뽑기 big, in colour). Tiles are placed in px
+// and CSS animates the move; the renderer reads each tile's box every frame, so the feeds follow the zoom. ──
+let live = false, liveK = 0, liveSince = -99, lastTurn = -99;
+const levelHist = [];
+window.__wall = () => ({ live, liveK, lastTurn, liveSince, level: input.level, t: clock.elapsedTime });
+const GAP = 6;
+const IDLE_CELL = new Map([[heroSlots[0], 0], [ambientSlots[0], 1], [ambientSlots[1], 2], [extraSlots[0], 3], [extraSlots[1], 4], [extraSlots[2], 5], [ambientSlots[2], 6], [ambientSlots[3], 7], [heroSlots[1], 8]]);
+const LIVE_AREA = new Map([[heroSlots[0], [0, 0, 2, 2]], [heroSlots[1], [2, 1, 2, 2]], [ambientSlots[0], [2, 0, 1, 1]], [ambientSlots[1], [3, 0, 1, 1]], [ambientSlots[2], [0, 2, 1, 1]], [ambientSlots[3], [1, 2, 1, 1]]]);
+function tracks(total, fr) {
+  const avail = total - GAP * (fr.length - 1), sum = fr.reduce((a, b) => a + b, 0);
+  const size = fr.map((f) => avail * f / sum), start = [];
+  size.reduce((x, w, i) => { start[i] = x; return x + w + GAP; }, 0);
+  return { size, start };
+}
+function layout() {
+  const W = wall.clientWidth, H = wall.clientHeight;
+  const ic = tracks(W, [1, 1, 1]), ir = tracks(H, [1, 1, 1]);
+  const lc = tracks(W, [1.45, 1.45, 1, 1]), lr = tracks(H, [1.25, 1.25, 0.8]);
+  for (const sl of slots) {
+    let x, y, w, h;
+    const a = live && LIVE_AREA.get(sl);
+    if (a) {
+      const [c, r, cs, rs] = a;
+      x = lc.start[c]; y = lr.start[r];
+      w = lc.start[c + cs - 1] + lc.size[c + cs - 1] - x; h = lr.start[r + rs - 1] + lr.size[r + rs - 1] - y;
+    } else {
+      const k = IDLE_CELL.get(sl), c = k % 3, r = Math.floor(k / 3);
+      x = ic.start[c]; y = ir.start[r]; w = ic.size[c]; h = ir.size[r];
+    }
+    sl.el._box = { width: w, height: h };
+    Object.assign(sl.el.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' });
+    sl.el.classList.toggle('gone', !!sl.extra && live);
+    if (sl.isHero) sl.el.classList.toggle('big', live);
+  }
+}
+function setLive(on) {
+  if (on === live) return;
+  live = on;
+  liveSince = clock.elapsedTime;
+  if (on) extraSlots.forEach((sl) => { ambientQueue.push(sl.feed); sl.feed.el = null; });
+  else extraSlots.forEach((sl) => { const f = ambientQueue.shift(); if (!f) return; sl.feed = f; f.el = sl.el; f.last = -1; sl.cid.textContent = `CAM ${f.id}`; sl.cname.textContent = f.name; });
+  layout();
+  sizeTargets();
+}
 
 function cycleAmbientSlot(slot) {
   const prev = slot.feed;
@@ -122,10 +176,11 @@ function cycleAmbientSlot(slot) {
 
 // ── render target sizing ──
 function sizeTargets() {
-  const smallRect = ambientSlots[0].el.getBoundingClientRect();
+  const box = (el) => el._box || el.getBoundingClientRect();   // the size a tile is moving to, not where it is mid-zoom
+  const smallRect = box(ambientSlots[0].el);
   for (const f of feeds) {
     const big = !!f.live;
-    const r = big ? f.el.getBoundingClientRect() : smallRect;
+    const r = big ? box(heroSlots.find((h) => h.feed === f).el) : smallRect;
     const scale = (big ? PR * BIG_RES : Math.min(PR, 1) * SMALL_SCALE) * (big && f.res ? f.res : 1);
     let w = Math.max(64, Math.round(r.width * scale)), h = Math.max(48, Math.round(r.height * scale));
     f.aspect = r.width / Math.max(1, r.height);
@@ -141,6 +196,7 @@ function sizeTargets() {
 
 function resize() {
   renderer.setSize(innerWidth, innerHeight, false);
+  layout();
   sizeTargets();
 }
 addEventListener('resize', resize);
@@ -377,12 +433,21 @@ function frame() {
   updateDebug();
 
   if (input.ir.some(Boolean) || aqFeed.api.busy) lastAct.aquarium = t;
+  // a real turn: the level climbs more than 0.12 (about 130 deg of the drum) within 3 s; the iPhone's angle jitter stays under that
+  levelHist.push([t, input.level]);
+  while (levelHist.length && t - levelHist[0][0] > 3) levelHist.shift();
+  if (input.level - Math.min(...levelHist.map((h) => h[1])) > 0.12) lastTurn = t;
   if (Math.abs(input.level - prevLevel) > 1e-4 || gachaFeed.api.busy) lastAct.gacha = t;
   prevLevel = input.level;
 
-  // Rotate one small decorative CCTV slot at a time through the 7 ambient rooms
+  // the 뽑기 starts turning: colour and zoom; nothing happens for a while: back to nine grey channels
+  if (!live && shown && t - lastTurn < 0.3) setLive(true);
+  if (live && t - Math.max(lastTurn, lastAct.aquarium, liveSince) > IDLE_BACK && !aqFeed.api.busy && !gachaFeed.api.busy) setLive(false);
+  liveK += ((live ? 1 : 0) - liveK) * (1 - Math.exp(-dt * (live ? 1.6 : 0.8)));
+
+  // Rotate one small decorative CCTV slot at a time through the ambient rooms not on the wall (only when live)
   cycleTimer += dt;
-  if (cycleTimer >= CYCLE_EVERY) {
+  if (live && cycleTimer >= CYCLE_EVERY) {
     cycleTimer = 0;
     cycleAmbientSlot(ambientSlots[cycleCursor % ambientSlots.length]);
     cycleCursor++;
@@ -399,16 +464,19 @@ function frame() {
 
   const H = innerHeight;
   renderer.setScissorTest(true);
-  for (const slot of slots) {
+  for (const slot of drawOrder) {
     const f = slot.feed;
-    const isBig = slot.isHero;
+    if (slot.extra && live && liveK > 0.98) continue;
+    const fade = slot.extra && live ? 1 - liveK : 1;
+    const isHero = slot.isHero, k = isHero ? liveK : 0;   // 0 = grey channel, 1 = live colour feed
+    const isBig = isHero && live;
     const r = slot.el.getBoundingClientRect();
     if (r.width < 2 || r.height < 2) continue;
 
     f.update(dt, t, input, isBig);
     slot.el.classList.toggle('moving', isBig && (f.live === 'aquarium' ? (input.ir.some(Boolean) || f.api.busy) : (t - lastAct.gacha < 0.35 || f.api.busy)));
 
-    const fps = isBig ? 60 : IDLE_FPS;
+    const fps = isBig ? 60 : isHero ? 15 : IDLE_FPS;
     const ready = shown && booted.has(f);
     if (ready && (f.last < 0 || t - f.last >= 1 / fps - 0.002)) {
       const first = f.last < 0;
@@ -424,24 +492,24 @@ function frame() {
     }
 
     // channel dropouts on decorative ambient feeds
-    if (!isBig && f.lost <= 0 && Math.random() < dt / 40) f.lost = 0.25;
+    if (!isHero && f.lost <= 0 && Math.random() < dt / 40) f.lost = 0.25;
     f.lost = Math.max(0, f.lost - dt);
     f.glitch = Math.max(0, f.glitch - dt * 1.8);
-    f.sat = isBig ? 1 : 0;
+    f.sat = k;
 
     const u = post.mat.uniforms;
     u.tDiffuse.value = f.rt.texture;
     u.uTime.value = t;
     u.uSat.value = f.sat;
-    u.uExposure.value = (f.exposure || 1) * (isBig ? 1 : 0.82);
+    u.uExposure.value = (f.exposure || 1) * (0.82 + 0.18 * k);
     u.uGlitch.value = f.glitch + (f.lost > 0 || !ready ? 0.6 : 0);
     u.uLost.value = f.lost > 0 || !ready ? 0.85 : 0;
-    u.uDim.value = isBig ? 1 : 0.58;
+    u.uDim.value = (0.58 + 0.42 * k) * fade;
     u.uSeed.value = f.seed;
     u.uBloom.value = (f.bloom || 0) * f.sat;
-    u.uClean.value = isBig ? (f.clean || 0) : -1.1;
+    u.uClean.value = -1.1 + ((f.clean || 0) + 1.1) * k;
     u.uQuant.value = f.lowH ? 1 : 0;
-    u.uVig.value = isBig ? (f.vignette || 1) : 1.75;
+    u.uVig.value = 1.75 + ((f.vignette || 1) - 1.75) * k;
     u.uRes.value.set(r.width * PR, r.height * PR);
     renderer.setRenderTarget(null);
     renderer.setViewport(r.left, H - r.bottom, r.width, r.height);

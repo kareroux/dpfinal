@@ -6,25 +6,25 @@
 
 const LINES = {
   start: [
-    '폐장 시각입니다, 수조 조명은 켜 둡니다',
+    '야간 근무를 시작합니다, 미디어관 전 층 소등합니다',
     '야간 근무를 시작합니다, 전 구역 이상 없습니다',
-    '관람객 퇴장을 확인했습니다, 수조 불은 그대로 둡니다',
+    '관람객 퇴장을 확인했습니다, 10층 이하 소등합니다',
   ],
   capsule: [
-    '수조에 새 물고기가 들어왔습니다',
-    '새 물고기가 입수했습니다, 시각을 기록합니다',
-    '캡슐이 떨어졌습니다, 새 물고기로 보입니다',
+    '11층 구역에서 움직임이 감지되었습니다',
+    '층 표시가 없는 구역에 변화가 있습니다, 시각을 기록합니다',
+    '엘리베이터가 11층에 선 기록이 있습니다',
   ],
   hand: [
-    '누군가 어항에 손을 댔습니다',
-    '어항 앞 센서가 반응했습니다, 손이 닿은 것으로 보입니다',
-    '어항 유리 앞에서 손이 감지되었습니다',
+    '누군가 11F-C 유리에 손을 댔습니다',
+    '11F-C 앞 센서가 반응했습니다, 손이 닿은 것으로 보입니다',
+    '11F-C 유리 앞에서 손이 감지되었습니다',
   ],
   idle: [
-    '순찰 중입니다, 해저 터널 이상 없습니다',
+    '순찰 중입니다, 10층 복도 이상 없습니다',
     '순찰 중입니다, 비상계단 조명을 점검했습니다',
     '23시 순찰을 마쳤습니다, 변동 사항 없습니다',
-    '수조 수온을 기록했습니다, 평소와 같습니다',
+    '11층은 순찰 대상이 아닙니다',
   ],
 };
 const COOLDOWN = { start: 1e9, capsule: 45, hand: 40, idle: 70 };   // seconds, per event
@@ -42,7 +42,7 @@ const SLIP_IDLE = [   // [capsules needed, line], used in order, one per idle li
   [3, '전 구역 이상 없습니다'],
   [3, '전 구역 이상 없습니다'],
 ];
-const HALL_START = 12;    // people in the tank hall before the first capsule (three leave per capsule)
+const HALL_START = 12;    // people left in the building before the first capsule (three leave per capsule)
 
 export function createStory({ bus, input, el, calm = false }) {
   if (!el) return { start() {}, update() {} };
@@ -56,7 +56,7 @@ export function createStory({ bus, input, el, calm = false }) {
       if (ev === 'idle' && slipIdx < SLIP_IDLE.length && capsules >= SLIP_IDLE[slipIdx][0]) return SLIP_IDLE[slipIdx++][1];
       if (ev === 'capsule' && capsules >= 4) {
         const real = Math.max(0, HALL_START - 3 * capsules);
-        return `관람객 퇴장을 확인했습니다, 수조홀 관람객 ${real}명, ${real + 1}명 남아 있습니다`;
+        return `관람객 퇴장을 확인했습니다, 미디어관 잔류 ${real}명, ${real + 1}명 남아 있습니다`;
       }
     }
     const list = LINES[ev];

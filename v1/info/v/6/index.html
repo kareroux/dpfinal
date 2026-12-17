@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>미디어관 지하 3층 보존회</title>
+<meta name="description" content="미디어관 지하 3층에서 쓰던 조명 두 점을 분양합니다. 디자인프로토타이핑 26-2 기말, 이보리 · 홍세민.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/galmuri.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=VT323&display=swap">
+<link rel="stylesheet" href="style.css?v=6">
+</head>
+<body>
+
+<header class="bar">
+  <a class="org" href="#top" aria-label="맨 위로"><span class="seal">B3</span></a>
+  <div class="meta">
+    <span class="viewers" title="접속"><i></i><b id="viewers">1</b></span>
+    <a class="qmark" href="#about" title="이 페이지에 대하여" aria-label="이 페이지에 대하여">?</a>
+  </div>
+</header>
+
+<main id="top">
+
+<!-- test card. nothing else. -->
+<section class="scr cue">
+  <p class="docno mono" id="docno">B3-26-1215</p>
+  <div class="emblem" aria-hidden="true">
+    <svg viewBox="0 0 120 120" width="96" height="96">
+      <circle cx="60" cy="60" r="56" fill="none" stroke="#fff" stroke-width="4"/>
+      <circle cx="60" cy="60" r="44" fill="none" stroke="#fff" stroke-width="2"/>
+      <rect x="38" y="34" width="44" height="52" fill="#fff"/>
+      <rect x="44" y="40" width="32" height="40" fill="#1b25c4"/>
+      <text x="60" y="68" text-anchor="middle" fill="#fff" font-family="DungGeunMo, Galmuri11, monospace" font-size="20">B3</text>
+      <rect x="56" y="86" width="8" height="18" fill="#fff"/>
+    </svg>
+  </div>
+  <p class="cue-t">화면 조정 중입니다</p>
+  <p class="cue-s">본 안내는 조명을 켠 분께만 보입니다</p>
+  <div class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><b></b></div>
+</section>
+
+<section class="scr void" id="lamps">
+  <h1 class="rv">지하 3층의 불을 분양합니다.</h1>
+  <p class="aside rv">분양가 0원<br>반품 받지 않음</p>
+</section>
+
+<section class="scr void" id="observe">
+  <figure class="feed rv" id="link">
+    <div class="screen" id="feed" tabindex="0" role="button" aria-pressed="false" aria-label="CAM 03 어항 화면. 누르고 있으면 조명이 켜집니다.">
+      <img class="off" src="../../img/cam/cam03.jpg" alt="흑백 CCTV 화면. 어두운 방 가운데 꺼진 어항이 있다.">
+      <img class="on" src="../../img/cam/cam03_on.jpg" alt="" aria-hidden="true">
+      <div class="osd tl">CAM 03</div>
+      <div class="osd tr"><span class="rec">● REC</span> <span class="clock"></span></div>
+      <div class="osd bl" id="feedState">물고기 12</div>
+    </div>
+    <figcaption>손을 올려 보십시오.</figcaption>
+  </figure>
+</section>
+
+<section class="scr alarm" id="rules">
+  <p class="alarm-top blink">※ 시험방송이 아닙니다 ※</p>
+  <svg class="picto" viewBox="0 0 16 10" width="160" height="100" aria-hidden="true" shape-rendering="crispEdges">
+    <g fill="#000"><rect x="3" y="2" width="7" height="1"/><rect x="2" y="3" width="9" height="4"/><rect x="3" y="7" width="7" height="1"/><rect x="11" y="4" width="2" height="2"/><rect x="12" y="2" width="2" height="2"/><rect x="12" y="6" width="2" height="2"/></g>
+    <rect x="4" y="4" width="1" height="1" fill="#c4101c"/>
+  </svg>
+  <p class="big rv">어항의 물고기는 열두 마리입니다.</p>
+</section>
+
+<section class="scr void">
+  <p class="big off rv">열세 마리로 보이면,<br>그날은 손을 대지 마십시오.</p>
+</section>
+
+<section class="scr void" id="wallscr">
+  <div class="wall" id="wall">
+    <figure class="tile"><img src="../../img/cam/cam01.jpg" alt="CAM 01" loading="lazy"><div class="osd tl">CAM 01</div><div class="osd tr clock"></div><div class="nosig">신호 없음</div></figure>
+    <figure class="tile"><img src="../../img/cam/cam02.jpg" alt="CAM 02" loading="lazy"><div class="osd tl">CAM 02</div><div class="osd tr clock"></div><div class="nosig">신호 없음</div></figure>
+    <figure class="tile linked"><img src="../../img/cam/cam03.jpg" alt="CAM 03" loading="lazy"><div class="osd tl">CAM 03</div><div class="osd tr clock"></div></figure>
+    <figure class="tile"><img src="../../img/cam/cam04.jpg" alt="CAM 04" loading="lazy"><div class="osd tl">CAM 04</div><div class="osd tr clock"></div><div class="nosig">신호 없음</div></figure>
+    <figure class="tile"><img src="../../img/cam/cam05.jpg" alt="CAM 05" loading="lazy"><div class="osd tl">CAM 05</div><div class="osd tr clock"></div><div class="nosig">신호 없음</div></figure>
+    <figure class="tile linked"><img src="../../img/cam/cam06.jpg" alt="CAM 06" loading="lazy"><div class="osd tl">CAM 06</div><div class="osd tr clock"></div></figure>
+    <figure class="tile"><img src="../../img/cam/cam07.jpg" alt="CAM 07" loading="lazy"><div class="osd tl">CAM 07</div><div class="osd tr clock"></div><div class="nosig">신호 없음</div></figure>
+    <figure class="tile"><img src="../../img/cam/cam08.jpg" alt="CAM 08" loading="lazy"><div class="osd tl">CAM 08</div><div class="osd tr clock"></div><div class="nosig">신호 없음</div></figure>
+    <figure class="tile"><img src="../../img/cam/cam09.jpg" alt="CAM 09" loading="lazy"><div class="osd tl">CAM 09</div><div class="osd tr clock"></div><div class="nosig">신호 없음</div></figure>
+  </div>
+  <p class="under rv">CAM 09 · 7층 복도 · 미디어관은 6층까지입니다</p>
+</section>
+
+<section class="scr alarm">
+  <p class="big rv"><span class="redact" tabindex="0"><span class="a">관찰실을 보는 동안 등 뒤의 조명이 꺼지면 돌아보지 마십시오.</span><span class="b">이 항목은 읽지 않은 것으로 합니다.</span></span></p>
+</section>
+
+<section class="scr vhs" id="concept-images">
+  <figure class="f1 rv" data-t="PLAY ▶ 00:01:12"><img src="../../img/ai_bedroom.jpg" alt="밤의 침실, 협탁 위에서 어항 조명이 빛난다" loading="lazy"></figure>
+  <figure class="f2 rv" data-t="00:04:51"><img src="../../img/ai_hand.jpg" alt="조명 앞에 손을 댄 장면" loading="lazy"></figure>
+  <figure class="f3 rv" data-t="▶▶"><img src="../../img/ai_macro.jpg" alt="LED 픽셀 확대" loading="lazy"></figure>
+  <figure class="f4 rv" data-t="00:13:08"><img src="../../img/ai_porthole.jpg" alt="둥근 창 너머의 조명" loading="lazy"></figure>
+  <figure class="f5 rv" data-t="--:--:--"><img src="../../img/ai_hero_room.jpg" alt="비어 있는 수족관 홀" loading="lazy"></figure>
+</section>
+
+<section class="scr void">
+  <p class="big rv">미디어관 엘리베이터에는<br>B3 버튼이 없습니다.</p>
+  <p class="aside low rv">찾지 마십시오.</p>
+</section>
+
+<section class="scr cherry" id="reviews">
+  <p class="cry rv">믿습니까? <b>믿습니다!</b></p>
+  <div class="revs">
+    <article class="rev rv"><div class="top"><span class="stars">★★★★★</span><span data-d="-9"></span></div><p>배송 빨라요. 주문한 기억은 없는데 받았어요.</p><div class="who"><span>이*리</span></div></article>
+    <article class="rev rv"><div class="top"><span class="stars">★★★★★</span><span data-d="-3"></span></div><p>물고기가 손을 따라와요. 손을 안 댔을 때도 가끔 따라와요.</p><div class="who"><span>최*연</span></div></article>
+    <article class="rev rv future"><div class="top"><span class="stars">★★★★★</span><span data-d="1"></span></div><p>내일 받을 예정입니다. 벌써 켜져 있네요.</p><div class="who"><span>익명</span></div></article>
+  </div>
+</section>
+
+<section class="scr void">
+  <p class="small rv" id="rule-last">여기까지 보셨다면<br>맨 위의 번호를 확인하십시오.</p>
+</section>
+
+<section class="apply" id="apply">
+  <div class="bars tall" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><b></b></div>
+  <div class="nosig-box"><b>신호 없음</b><span>안테나 케이블이 올바르게 연결되었는지 확인해 주십시오.</span></div>
+  <a class="exit" href="../../../demo/"><span class="qr" id="qr" aria-label="관찰실 QR 코드"></span><span>관찰실 ▶</span></a>
+  <p class="stay">귀하는 이 문서를 <b id="stay">00:00</b> 동안 보았습니다.</p>
+  <p class="signoff">이것으로 오늘의 분양 안내를 모두 마칩니다.</p>
+</section>
+
+<!-- ============ ABOUT: everything that explains, kept out of the way ============ -->
+<details class="manual" id="about">
+  <summary><span class="qmark" aria-hidden="true">?</span><b>이 페이지에 대하여</b><span>디자인프로토타이핑 26-2 기말 · 이보리 · 홍세민</span></summary>
+  <div class="man">
+
+    <section id="concept">
+      <div class="lab">컨셉<b>[제품명]</b></div>
+      <div>
+        <p class="intent">만지면 다른 방이 반응하는, 지하 3층과 이어진 조명 <span class="tbd">[초안]</span></p>
+        <div class="kw">
+          <div><small>키워드 1</small><b>엿보기</b><span>CCTV 아홉 칸 관찰실. 사람은 보이지 않는 방을 계속 들여다본다.</span></div>
+          <div><small>키워드 2</small><b>이어짐</b><span>조명을 만지면 화면 속 방이 바뀐다. 흑백 화면에 조명 색만 돌아온다.</span></div>
+          <div><small>키워드 3</small><b>설명하지 않음</b><span>원리 대신 수칙 몇 줄만 보여 준다. 사용자가 스스로 찾는다.</span></div>
+        </div>
+        <p>두 조명은 중간고사 때 이미 확실히 작동했다. 돌리면 빛나고, 손을 대면 물고기가 모인다. 그래서 설명을 빼도 사람들은 일단 만져 보고, 화면과 무엇이 이어져 있는지 스스로 찾는다. 이 페이지는 그 찾는 과정을 방해하지 않으려고 제품 소개서 대신 수상한 단체의 분양 안내문으로 썼다. 잘 작동하는 물건과 엉뚱한 설정 사이의 어긋남이 이 작업의 분위기다.</p>
+        <p>앞쪽 화면에는 한 화면에 한 문장만 둔다. 화면 조정, 긴급 방송, 꺼진 CCTV, VHS 잡음, 사이비 후기, 방송 종료. 한국 아날로그 호러와 실제 90년대 방송에서 가져온 화면이고, 글꼴은 도스 시절 픽셀 한글만 쓴다. 귀신이나 괴물은 한 번도 나오지 않는다. 설명하고 싶은 것은 전부 이 칸으로 뺐다.</p>
+        <p>팀: 이보리 (내용 · 관찰실 데모 · 하드웨어) · 홍세민 (디자인 · 이 페이지) <span class="tbd">[역할 확인]</span></p>
+      </div>
+    </section>
+
+    <section id="hardware">
+      <div class="lab">분양 품목<b>뽑기 · 어항</b></div>
+      <div>
+        <div class="items">
+          <article class="item" id="garapon">
+            <div class="head"><h3>뽑기</h3><span class="code">B3-L01 · CAM 06</span></div>
+            <div class="photo"><img src="../../img/cam/cam06.jpg" alt="흑백 CCTV 화면. 줄무늬 벽 앞에 뽑기 기계가 서 있다." loading="lazy"><span class="stamp">사진 비공개</span></div>
+            <p class="one">손잡이를 돌리면 불이 하나씩 켜집니다. 끝까지 돌리면 무언가 굴러 나옵니다.</p>
+            <table class="spec">
+              <tr><th>원래 있던 방</th><td class="link">CAM 06 뽑기실</td></tr>
+              <tr><th>크기</th><td><span class="tbd">[가로 × 세로 × 높이 mm]</span></td></tr>
+              <tr><th>하우징</th><td><span class="tbd">[구조]</span></td></tr>
+              <tr><th>체결</th><td><span class="tbd">[체결 · 조인트 방법]</span></td></tr>
+              <tr><th>회로</th><td><span class="tbd">[회로]</span></td></tr>
+              <tr><th>컨트롤러</th><td><span class="tbd">[보드]</span></td></tr>
+              <tr><th>광원</th><td><span class="tbd">[LED]</span></td></tr>
+              <tr><th>입력</th><td>손잡이 회전 <span class="tbd">[센서]</span></td></tr>
+            </table>
+          </article>
+          <article class="item" id="fishbowl">
+            <div class="head"><h3>어항</h3><span class="code">B3-L02 · CAM 03</span></div>
+            <div class="photo"><img src="../_img/tmp_lamp_34.jpg" alt="어항 조명. 곡면 창 뒤에서 LED 물고기가 빛난다." loading="lazy"></div>
+            <p class="one">곡면 창 뒤에서 주황 물고기가 푸른 물빛 위를 떠다닙니다. 손을 대면 손 위로 모이고, 떼면 흩어집니다.</p>
+            <table class="spec">
+              <tr><th>원래 있던 방</th><td class="link">CAM 03 어항실</td></tr>
+              <tr><th>크기</th><td>188.5 × 90.8 × 242 mm</td></tr>
+              <tr><th>하우징</th><td>평평한 정면과 곡면 후면, 네 모서리 프로파일 기둥. 전장은 하단 받침 안.</td></tr>
+              <tr><th>체결</th><td>2020 프로파일 4개(PLA) 슬롯에 패널을 밀어 넣고, 캡은 M5×20 나사 8개. 접착제 없음.</td></tr>
+              <tr><th>회로</th><td>매트릭스 데이터선과 IR 센서 4개를 Sensor Shield에, LED 전원은 5 V 3 A 별도. <span class="tbd">[회로도]</span></td></tr>
+              <tr><th>컨트롤러</th><td>Arduino UNO R3 + Sensor Shield V5</td></tr>
+              <tr><th>광원</th><td>WS2812B 16×16 (256 LED)</td></tr>
+              <tr><th>입력</th><td>TCRT5000 IR 센서 × 4</td></tr>
+              <tr><th>물고기</th><td>12마리</td></tr>
+            </table>
+            <p class="fine"><span class="tbd">[실물 사진으로 교체]</span></p>
+          </article>
+        </div>
+        <div class="plates">
+          <figure><img src="../../img/midterm_model_34.png" alt="어항 3D 모델, 3/4 각도" loading="lazy"><figcaption>도면 01 · 어항 3/4</figcaption></figure>
+          <figure><img src="../../img/midterm_model_front.png" alt="어항 3D 모델, 정면" loading="lazy"><figcaption>도면 02 · 정면</figcaption></figure>
+          <figure><img src="../_img/tmp_lamp_detail.jpg" alt="어항 LED 디테일" loading="lazy"><figcaption>세부 · 센서 받침</figcaption></figure>
+          <figure><img src="../_img/tmp_lamp_side.jpg" alt="어항 측면" loading="lazy"><figcaption>세부 · 체결부 <span class="tbd">[내부 사진]</span></figcaption></figure>
+        </div>
+      </div>
+    </section>
+
+    <section id="demo-guide">
+      <div class="lab">관찰 방법<b>데모</b></div>
+      <div>
+        <ol class="steps">
+          <li>관찰실(/demo)에 들어간다. 데스크톱 Chrome · Edge에서 조명과 연결된다. 휴대전화는 화면만 볼 수 있다.</li>
+          <li>어항 앞에 손을 댄다. CAM 03의 물고기가 손이 있는 쪽으로 모이고, 화면에 색이 돌아온다.</li>
+          <li>뽑기 손잡이를 돌린다. CAM 06의 전구가 하나씩 켜지고, 끝까지 돌리면 캡슐이 굴러 나온다.</li>
+          <li>화면에서 <span class="tbd">[조작]</span>하면 조명이 <span class="tbd">[변화]</span>한다.</li>
+        </ol>
+        <div class="links"><a class="btn ink" href="../../../demo/">관찰실 입장 ▶</a><span class="qr" id="qr2" aria-label="관찰실 QR 코드"></span></div>
+      </div>
+    </section>
+
+    <section id="link-table">
+      <div class="lab">하드웨어와 화면의 연계</div>
+      <div class="scroll">
+        <table class="tab">
+          <thead><tr><th>항목</th><th>조명</th><th>화면</th></tr></thead>
+          <tr><th>색</th><td>어항의 주황 물고기와 푸른 물빛</td><td>흑백 CCTV에 돌아오는 유일한 색. UI 강조색 <code>--c-accent</code> · <code>--c-accent-2</code></td></tr>
+          <tr><th>상태</th><td>손을 댐 · 뗌, 뽑기 회전 단계</td><td>CAM 03 색 복귀 · 물고기 모임, CAM 06 전구 수, 상단 LINK 표시</td></tr>
+          <tr><th>움직임</th><td>물고기가 손 위로 모였다 흩어짐(뗀 뒤 1.1초), 손잡이 회전</td><td>같은 규칙의 물고기(펌웨어 코드를 웹으로 옮김), 전구가 차례로 켜짐 · 기계가 흔들림</td></tr>
+          <tr><th>형태 모티프</th><td>어항의 상자형 수조, 뽑기의 유리구</td><td>관찰실 방 안의 오브젝트로 그대로 등장</td></tr>
+          <tr><th>이름</th><td>뽑기 · 어항</td><td>CAM 06 뽑기 · CAM 03 어항 (같은 이름)</td></tr>
+          <tr><th>화면 → 조명</th><td><span class="tbd">[조명 변화]</span></td><td><span class="tbd">[화면 조작]</span></td></tr>
+        </table>
+        <p>신호 경로: 조명의 센서 → Arduino → USB 시리얼 → 브라우저 Web Serial → 관찰실 화면. <span class="tbd">[화면 → 조명 경로]</span></p>
+      </div>
+    </section>
+
+    <section id="design">
+      <div class="lab">하드웨어 디자인<b>Mood · Shape · Detail · CMF</b></div>
+      <div class="scroll">
+        <table class="tab">
+          <thead><tr><th></th><th>어항</th><th>뽑기</th></tr></thead>
+          <tr><th>Mood</th><td>어두운 방에서 혼자 빛나는 수조. 따뜻한 물고기, 차가운 물.</td><td><span class="tbd">[분위기]</span></td></tr>
+          <tr><th>Shape</th><td>평평한 정면과 곡면 후면, 네 모서리 프로파일 기둥. 밖으로 튀어나오는 것이 없다.</td><td><span class="tbd">[형태]</span></td></tr>
+          <tr><th>Detail</th><td>모든 패널이 프로파일 슬롯에 끼워지고, 나사는 바깥에서 보이지 않는다.</td><td><span class="tbd">[디테일]</span></td></tr>
+          <tr><th>CMF</th><td>PLA 3D 프린트 프레임, 투명 PETG 곡면 창.</td><td><span class="tbd">[색 · 재료 · 마감]</span></td></tr>
+        </table>
+        <p>레퍼런스: Jim Campbell의 저해상도 LED 작업(어항), 아날로그 호러(Local 58, I'm on Observation Duty, 8번 출구, 규칙서형 웹사이트, 나폴리탄 괴담), 한국 아날로그 호러(버러지, 종이필름, 전자가면 수지피, 김자비의 괴담극장), 류성실 「BJ체리장」, 90년대 KBS · EBS 방송 종료 화면과 공익광고.</p>
+      </div>
+    </section>
+
+    <section id="ideation">
+      <div class="lab">아이데이션과 실물<b>컨셉 이미지</b></div>
+      <div>
+        <div class="pair">
+          <figure><div class="ph"><span class="k">AI 아이데이션</span><img src="../../img/ai_render.jpg" alt="AI로 만든 어항 조명 렌더" loading="lazy"></div><figcaption><span>어항 · <span class="tbd">[AI 툴 이름]</span></span></figcaption></figure>
+          <figure><div class="ph"><span class="k real">실물</span><img src="../_img/tmp_lamp_34.jpg" alt="실제 어항 조명" loading="lazy"></div><figcaption><span>어항 · 실물 <span class="tbd">[실물 사진으로 교체, 지금은 웹 렌더]</span></span></figcaption></figure>
+        </div>
+        <p>앞쪽 VHS 화면의 컨셉 이미지 5장(침실, 손을 대면, LED 확대, 둥근 창, 빈 홀)은 AI로 만든 임시 이미지다. 실물 사진이 생기면 바꾼다. 사진과 실물의 차이 <span class="tbd">[n]</span>%. 뽑기 <span class="tbd">[준비 중]</span>.</p>
+      </div>
+    </section>
+
+    <section id="system">
+      <div class="lab">디자인 시스템<b>토큰 · 핵심 UI</b></div>
+      <div>
+        <p>/info와 /demo가 같은 CCTV 토큰(검정 바탕, 주황 · 파랑 조명색, REC 빨강)을 쓴다. /info는 방송 화면 색(화면 조정 파랑, 경보 빨강, 경고 노랑)과 이 설명 칸의 게시판 회색을 더했다. 글꼴은 픽셀 한글 둘과 OSD 숫자 하나. <span class="tbd">[Figma 디자인 시스템 링크]</span></p>
+        <div class="shots">
+          <figure><img src="../../img/ui_demo.jpg" alt="관찰실 데모 화면, CCTV 아홉 칸" loading="lazy"><figcaption>핵심 UI · 관찰실 (/demo)</figcaption></figure>
+          <figure><img src="../../img/cam/cam03_on.jpg" alt="CAM 03 어항에 조명 색이 돌아온 화면" loading="lazy"><figcaption>조명을 만졌을 때 · CAM 03</figcaption></figure>
+        </div>
+        <div class="scroll">
+          <table class="tab" id="tok-color"><thead><tr><th>색 토큰</th><th>값</th><th>용도</th></tr></thead><tbody></tbody></table>
+          <table class="tab" id="tok-type"><thead><tr><th>글자 토큰</th><th>예시</th></tr></thead>
+            <tbody>
+              <tr><td><code>--f-pixel</code> 제목</td><td style="font: 26px/1.3 var(--f-pixel)">지하 3층의 불 · 둥근모꼴</td></tr>
+              <tr><td><code>--f-family</code> 본문</td><td>조명을 켜면 그 방도 켜집니다. 갈무리11</td></tr>
+              <tr><td><code>--f-mono</code> 화면 표시</td><td class="mono">CAM 03 · 2026-12-15 13:30 · VT323</td></tr>
+            </tbody></table>
+          <table class="tab" id="tok-space"><thead><tr><th>간격 토큰</th><th>값</th><th></th></tr></thead><tbody></tbody></table>
+        </div>
+      </div>
+    </section>
+
+    <section id="build">
+      <div class="lab">제작 도구와 배포</div>
+      <div>
+        <div class="scroll">
+          <table class="tab">
+            <thead><tr><th>도구</th><th>용도</th></tr></thead>
+            <tr><th>GitHub · GitHub Pages</th><td>코드 저장소, 웹사이트와 관찰실 배포</td></tr>
+            <tr><th>three.js</th><td>관찰실 아홉 개 방의 3D 장면</td></tr>
+            <tr><th>Web Serial</th><td>조명과 브라우저 연결</td></tr>
+            <tr><th>Arduino · FastLED</th><td>조명 펌웨어</td></tr>
+            <tr><th><span class="tbd">[AI 툴]</span></th><td>하드웨어 아이데이션, 촬영 기록 이미지</td></tr>
+            <tr><th><span class="tbd">[수업 툴]</span></th><td><span class="tbd">[용도]</span></td></tr>
+          </table>
+        </div>
+        <div class="links">
+          <a class="btn" href="https://github.com/kareroux/dpfinal">저장소</a>
+          <a class="btn" href="https://kareroux.github.io/dpfinal/info/">웹사이트</a>
+          <a class="btn" href="https://kareroux.github.io/dpfinal/demo/">관찰실</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="changes">
+      <div class="lab">계획 대비 변경점</div>
+      <div class="scroll">
+        <table class="tab">
+          <thead><tr><th>계획</th><th>결과</th><th>이유</th></tr></thead>
+          <tr><td>2인용 사운드 협동 게임 (데시벨 레이더)</td><td>조명 두 점 + CCTV 관찰실</td><td><span class="tbd">[이유]</span></td></tr>
+          <tr><td>조명 쇼케이스 소개 페이지</td><td>수상한 단체의 분양 안내문, 설명은 이 칸으로</td><td>12/11 교수님 면담: 설명이 앞에 나오면 신비감이 깨진다. 잘 작동하는 조명이 있으니 설명 없이도 사람들이 스스로 찾는다.</td></tr>
+          <tr><td>정보가 꽉 찬 안내문 (명조체, 표와 섹션 제목)</td><td>한 화면에 한 문장, 방송 화면, 픽셀 한글</td><td>정돈되고 친절한 화면은 무섭지 않았다. 정보를 전하려는 티가 나면 안정감이 생긴다. 한국 레퍼런스 33점을 모아 화면 문법을 가져왔다.</td></tr>
+          <tr><td><span class="tbd">[계획]</span></td><td><span class="tbd">[결과]</span></td><td><span class="tbd">[이유]</span></td></tr>
+        </table>
+      </div>
+    </section>
+
+    <section id="award">
+      <div class="lab">iF Student Award · 과정</div>
+      <div>
+        <div class="slots"><div>iF 제출 화면 <span class="tbd">[캡처]</span></div><div>과정 01</div><div>과정 02</div><div>과정 03</div></div>
+      </div>
+    </section>
+
+    <section id="faq">
+      <div class="lab">보존회 수칙 전문 · 문의</div>
+      <div>
+        <ol class="rules-all">
+          <li>조명은 지하 3층에서 가져온 그대로 보내 드립니다. 닦지 마십시오.</li>
+          <li>어항의 물고기는 열두 마리입니다. 열세 마리로 보이면 관찰실 CAM 03을 확인하십시오.</li>
+          <li>뽑기에서 나온 캡슐은 열지 마십시오. 그 캡슐은 원래 다른 방에 있던 것입니다.</li>
+          <li>관찰실 화면 속 가구가 어제와 다른 자리에 있어도 보존회에 알리지 마십시오.</li>
+          <li>CAM 04 수영장에서 물소리가 들린다는 문의가 있습니다. 관찰실에는 소리가 나오지 않습니다.</li>
+          <li>조명을 켠 채로 잠들어도 됩니다. 누가 끄는지는 묻지 마십시오.</li>
+        </ol>
+        <p>Q. 지하 3층에는 어떻게 가나요? 오실 필요 없습니다. 조명을 켜시면 됩니다.<br>Q. 분양을 취소하고 싶습니다. 조명이 이미 귀하의 방을 기억했습니다.</p>
+      </div>
+    </section>
+
+  </div>
+</details>
+
+</main>
+
+<footer class="foot">
+  <p>(재)미디어관 지하 3층 보존회 · 이 문서는 2009. 3. 2. 이후 갱신되지 않았습니다 · 마지막 열람 <span id="lastSeen"></span></p>
+  <p>본 홈페이지는 1024×768 해상도, Internet Explorer 6.0에 최적화되어 있습니다.</p>
+  <p>Copyright ⓒ 2026 이보리 · 홍세민 · 고려대학교 디자인조형학부 26-2 디자인프로토타이핑</p>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+<script>
+(() => {
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const pad = (n) => String(n).padStart(2, '0');
+  const stamp = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+
+  // QR codes to the observation room
+  if (window.qrcode) {
+    const q = qrcode(0, 'M'); q.addData('https://kareroux.github.io/dpfinal/demo/'); q.make();
+    $('#qr').innerHTML = q.createImgTag(4, 0); $('#qr2').innerHTML = q.createImgTag(4, 0);
+    $$('.qr img').forEach((i) => (i.alt = '관찰실 QR 코드'));
+  }
+
+  // clocks, and how long you have been here
+  const clocks = $$('.clock'), stay = $('#stay'), t0 = Date.now();
+  const tick = () => {
+    const s = stamp(new Date()); clocks.forEach((c) => (c.textContent = s));
+    const e = Math.floor((Date.now() - t0) / 1000); stay.textContent = `${pad(Math.floor(e / 60))}:${pad(e % 60)}`;
+  };
+  tick(); setInterval(tick, 1000);
+  $('#lastSeen').textContent = stamp(new Date()).slice(0, 16);
+
+  // the feed: hold to "touch" the lamp
+  const feed = $('#feed'), state = $('#feedState');
+  let lit = false, off;
+  const setLit = (v) => {
+    clearTimeout(off);
+    if (v) { lit = true; feed.classList.add('lit'); feed.setAttribute('aria-pressed', 'true'); state.innerHTML = '<span class="hot">●</span> 물고기 12'; }
+    else off = setTimeout(() => { lit = false; feed.classList.remove('lit'); feed.setAttribute('aria-pressed', 'false'); state.textContent = '물고기 12'; }, 1100);
+  };
+  feed.addEventListener('pointerenter', (e) => e.pointerType === 'mouse' && setLit(true));
+  feed.addEventListener('pointerleave', (e) => e.pointerType === 'mouse' && setLit(false));
+  feed.addEventListener('pointerdown', () => setLit(true));
+  feed.addEventListener('pointerup', (e) => e.pointerType !== 'mouse' && setLit(false));
+  feed.addEventListener('pointercancel', () => setLit(false));
+  feed.addEventListener('keydown', (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); setLit(true); } });
+  feed.addEventListener('keyup', (e) => { if (e.key === ' ' || e.key === 'Enter') setLit(false); });
+  feed.addEventListener('blur', () => setLit(false));
+
+  if (!calm) {
+    // one fish too many, now and then
+    setInterval(() => {
+      if (lit || document.hidden) return;
+      state.textContent = '물고기 13';
+      setTimeout(() => { if (!lit) state.textContent = '물고기 12'; }, 1300);
+    }, 23000);
+
+    // another viewer, briefly
+    const v = $('#viewers');
+    const visit = () => { v.textContent = '2'; v.classList.add('more'); setTimeout(() => { v.textContent = '1'; v.classList.remove('more'); }, 7000); };
+    setTimeout(visit, 40000); setInterval(visit, 170000);
+
+    // an unlinked room loses its signal for a moment
+    const unlinked = $$('#wall .tile:not(.linked)');
+    const cut = () => {
+      const t = unlinked[Math.floor(Math.random() * unlinked.length)];
+      t.classList.add('cut'); setTimeout(() => t.classList.remove('cut'), 900 + Math.random() * 1400);
+      setTimeout(cut, 5000 + Math.random() * 7000);
+    };
+    setTimeout(cut, 4000);
+
+    // the whole page loses tracking for a few frames
+    const glitch = () => {
+      document.body.classList.add('tear');
+      setTimeout(() => document.body.classList.remove('tear'), 140 + Math.random() * 240);
+      setTimeout(glitch, 8000 + Math.random() * 12000);
+    };
+    setTimeout(glitch, 6000);
+  }
+
+  // the document number changes once the last line is read
+  const doc = $('#docno');
+  new IntersectionObserver((es, io) => {
+    if (!es[0].isIntersecting) return;
+    io.disconnect();
+    const d = new Date();
+    setTimeout(() => { doc.textContent = `B3-26-${pad(d.getHours())}${pad(d.getMinutes())}`; doc.classList.add('shift'); }, 1500);
+  }, { threshold: 1 }).observe($('#rule-last'));
+
+  // leaving the tab
+  const title = document.title;
+  document.addEventListener('visibilitychange', () => { document.title = document.hidden ? '아직 보고 있습니다' : title; });
+
+  // review dates relative to today
+  $$('[data-d]').forEach((el) => {
+    const d = new Date(); d.setDate(d.getDate() + Number(el.dataset.d));
+    el.textContent = `${d.getFullYear()}.${pad(d.getMonth() + 1)}.${pad(d.getDate())}`;
+  });
+
+  // token tables, read from the live stylesheet
+  const css = getComputedStyle(document.documentElement);
+  const colors = [
+    ['--c-bg', '관찰실 바탕 (/demo 공유)'], ['--c-surface', '관찰실 면'], ['--c-line', '관찰실 구분선'], ['--c-ink', '관찰실 글자'], ['--c-dim', '관찰실 보조 글자'],
+    ['--c-accent', '주 색 · 어항 물고기 빛'], ['--c-accent-2', '보조 색 · 어항 물빛'], ['--c-alert', 'REC'],
+    ['--c-tv', '화면 조정 파랑 (/info)'], ['--c-red', '긴급 방송 빨강 (/info)'], ['--c-warn', '경고 노랑 (/info)'], ['--c-board', '설명 칸 회색 (/info)'], ['--c-board-head', '설명 칸 제목 (/info)']
+  ];
+  $('#tok-color tbody').innerHTML = colors.map(([k, use]) => {
+    const v = css.getPropertyValue(k).trim();
+    return `<tr><td><span class="sw" style="background:${v}"></span><code>${k}</code></td><td><code>${v}</code></td><td>${use}</td></tr>`;
+  }).join('');
+  $('#tok-space tbody').innerHTML = ['--s-1', '--s-2', '--s-3', '--s-4', '--s-5', '--s-6', '--s-7'].map((k) => {
+    const v = css.getPropertyValue(k).trim();
+    return `<tr><td><code>${k}</code></td><td><code>${v}</code></td><td><span style="display:inline-block;height:8px;width:${v};background:currentColor"></span></td></tr>`;
+  }).join('');
+
+  // the explanation lives in a closed <details>; open it for its own links
+  const about = $('#about');
+  const openFor = () => {
+    const id = location.hash.slice(1); if (!id) return;
+    const el = document.getElementById(id);
+    if (el && about.contains(el)) { about.open = true; requestAnimationFrame(() => el.scrollIntoView()); }
+  };
+  addEventListener('hashchange', openFor); openFor();
+  $$('a[href="#about"]').forEach((a) => a.addEventListener('click', () => { about.open = true; }));
+
+  // reveal: the signal tunes in, late
+  const rv = $$('.rv');
+  if (calm || !('IntersectionObserver' in window)) rv.forEach((e) => e.classList.add('in'));
+  else {
+    const io = new IntersectionObserver((es) => es.forEach((e) => {
+      if (!e.isIntersecting) return;
+      io.unobserve(e.target); setTimeout(() => e.target.classList.add('in'), 300 + Math.random() * 900);
+    }), { rootMargin: '0px 0px -15% 0px' });
+    rv.forEach((e) => io.observe(e));
+  }
+})();
+</script>
+<script src="../switch.js"></script>
+</body>
+</html>

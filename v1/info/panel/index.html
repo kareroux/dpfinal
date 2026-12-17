@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>랜선아쿠아리움 DOT 판넬 A1</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/galmuri.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=VT323&display=swap">
+<style>
+  /* A1 portrait, 594 x 841 mm, laid out at 96 dpi (2245 x 3179 px). Same tokens as /info and /demo. */
+  @font-face { font-family: 'DungGeunMo'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_six@1.2/DungGeunMo.woff') format('woff'); }
+  @page { size: 594mm 841mm; margin: 0; }
+  :root {
+    --c-bg: #07090f; --c-surface: #0f131d; --c-line: #2a3145; --c-ink: #e9ecf3; --c-dim: #8b93a7;
+    --c-accent: #ffaa5a; --c-accent-2: #5b7fff; --c-pale: #d6e4ff; --c-alert: #ff4a3d;
+    --f-pixel: 'DungGeunMo', 'Galmuri11', monospace;
+    --f-family: 'Galmuri11', 'Gulim', monospace;
+    --f-mono: 'VT323', 'GalmuriMono11', monospace;
+    --pad: 104px; --gap: 40px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: var(--c-bg); }
+  body { width: 2245px; height: 3179px; overflow: hidden; color: var(--c-ink); font: 30px/1.55 var(--f-family);
+         -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .page { position: relative; height: 100%; padding: 64px var(--pad) 72px; display: flex; flex-direction: column; gap: 56px; }
+  .osd { font: 44px/1 var(--f-mono); color: var(--c-ink); display: flex; justify-content: space-between; }
+  .osd .rec { color: var(--c-alert); }
+  img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  h2 { font: 52px/1.2 var(--f-pixel); color: var(--c-ink); margin-bottom: 28px; }
+  .rule { border-top: 2px solid var(--c-line); padding-top: 44px; }
+  .dim { color: var(--c-dim); }
+
+  /* hero */
+  .hero { position: relative; height: 800px; outline: 2px solid var(--c-line); }
+  .hero::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(7,9,15,0) 40%, rgba(7,9,15,.92) 100%); }
+  .hero .t { position: absolute; left: 64px; right: 64px; bottom: 56px; z-index: 1; }
+  .hero h1 { font: 236px/1 var(--f-pixel); color: var(--c-ink); text-shadow: 0 0 24px rgba(91,127,255,.5); }
+  .hero .intent { font: 64px/1.3 var(--f-pixel); color: var(--c-accent); margin-top: 28px; }
+  .hero .cam { position: absolute; top: 36px; left: 48px; right: 48px; z-index: 1; font: 40px/1 var(--f-mono); display: flex; justify-content: space-between; text-shadow: 2px 2px 0 #000; }
+  .hero .cam .rec { color: var(--c-alert); }
+
+  .lead { font: 38px/1.6 var(--f-family); max-width: 1900px; }
+
+  /* keywords */
+  .kw { display: grid; grid-template-columns: repeat(3, 1fr); gap: 56px; }
+  .kw .n { font: 40px/1 var(--f-mono); color: var(--c-dim); }
+  .kw b { display: block; font: 76px/1.15 var(--f-pixel); color: var(--c-accent); margin: 14px 0 18px; font-weight: 400; }
+  .kw .tag { font-size: 34px; color: var(--c-ink); margin-bottom: 14px; }
+  .kw p { color: var(--c-dim); }
+
+  /* lamps */
+  .lamps { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; }
+  .lamp .pics { display: grid; grid-template-columns: 1.4fr 1fr; gap: 16px; height: 640px; }
+  .lamp .pics > * { height: 640px; min-height: 0; overflow: hidden; }
+  .lamp .pics figure { position: relative; outline: 2px solid var(--c-line); }
+  .lamp .pics figcaption { position: absolute; left: 0; right: 0; bottom: 0; padding: 10px 14px; font-size: 22px; background: rgba(7,9,15,.8); color: var(--c-ink); }
+  .lamp .ph { position: relative; outline: 2px solid var(--c-line); }
+  .lamp .ph span { position: absolute; top: 20px; left: 24px; font: 40px/1 var(--f-mono); color: #fff; text-shadow: 2px 2px 0 #000; }
+  .lamp h3 { font: 60px/1.2 var(--f-pixel); margin: 30px 0 10px; font-weight: 400; }
+  .lamp .one { font-size: 34px; margin-bottom: 18px; }
+  .spec { width: 100%; border-collapse: collapse; font-size: 28px; }
+  .spec th { width: 150px; text-align: left; font-weight: 400; color: var(--c-dim); vertical-align: top; padding: 8px 0; border-top: 1px solid var(--c-line); }
+  .spec td { padding: 8px 0; border-top: 1px solid var(--c-line); }
+  .joint { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 22px; }
+  .joint figure { height: 230px; }
+  .joint figcaption { font-size: 26px; color: var(--c-dim); margin-top: 8px; }
+
+  /* link */
+  .link { display: grid; grid-template-columns: 1180px 1fr; gap: 56px; align-items: start; }
+  .link .wall { height: 664px; outline: 2px solid var(--c-line); }
+  .flow dt { font: 44px/1.2 var(--f-pixel); color: var(--c-accent-2); margin-bottom: 12px; }
+  .flow dt.o { color: var(--c-accent); }
+  .flow dd { font-size: 30px; margin-bottom: 40px; }
+
+  /* system */
+  .sys { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; }
+  .sw { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; }
+  .sw div { height: 120px; border: 1px solid var(--c-line); display: flex; flex-direction: column; justify-content: flex-end; padding: 14px; font-size: 24px; line-height: 1.3; }
+  .sw code { font: 32px/1 var(--f-mono); }
+  .type { margin-top: 24px; font-size: 28px; }
+  .type div { display: flex; align-items: baseline; gap: 28px; border-top: 1px solid var(--c-line); padding: 10px 0; }
+  .type span { width: 220px; color: var(--c-dim); flex: none; }
+  .shots { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .shots figure > div { height: 270px; outline: 2px solid var(--c-line); }
+  .shots figcaption { font-size: 26px; color: var(--c-dim); margin-top: 8px; }
+
+  /* footer */
+  .foot { margin-top: auto; display: grid; grid-template-columns: 1fr 300px 300px; gap: 56px; align-items: end; border-top: 2px solid var(--c-line); padding-top: 40px; }
+  .foot .tools { font-size: 28px; }
+  .foot .tools b { color: var(--c-ink); font-weight: 400; }
+  .qr { text-align: center; font-size: 28px; }
+  .qr .code { background: #fff; padding: 18px; width: 300px; height: 300px; margin-bottom: 14px; }
+  .qr .code svg { width: 100%; height: 100%; display: block; }
+  .end { font: 40px/1 var(--f-mono); color: var(--c-dim); margin-top: 22px; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <section class="hero">
+    <img src="img/tank.jpg" alt="실시간 수조캠 CAM 03 대형 수조">
+    <div class="cam"><span>CAM 03  B1 어항</span><span><span class="rec">● REC</span>  2003-03-27  21:41:07</span></div>
+    <div class="t">
+      <h1>랜선아쿠아리움</h1>
+      <p class="intent">손잡이를 돌려 물고기를 뽑는 뽑기와 손가락을 따라오는 어항</p>
+    </div>
+  </section>
+
+
+  <section class="kw rule">
+    <div><span class="n">키워드 1</span><b>인터랙션</b><p class="tag">재미있는 상호작용</p><p>따로 만든 두 조명의 상호작용을 하나의 세계관으로 묶었습니다. 조명을 만지면 화면이, 화면을 만지면 조명이 반응합니다.</p></div>
+    <div><span class="n">키워드 2</span><b>나폴리탄 괴담</b><p class="tag">만져 보고 싶게 만드는 묘한 분위기</p><p>폐장 후 수족관의 CCTV를 지켜봅니다. 뽑기를 할 때마다 다른 방에 서 있는 사람이 조금씩 가까워지고, 야간 일지가 조금씩 어긋납니다.</p></div>
+    <div><span class="n">키워드 3</span><b>미디어아트</b><p class="tag">조명 그 이상의 세계관과의 연결</p><p>작은 조명의 장면을 웹의 3D 수조캠 아홉 개 방으로 넓혀, 스케일이 크지 않아도 화려하게 연출했습니다.</p></div>
+  </section>
+
+  <section class="lamps rule">
+    <article class="lamp">
+      <div class="pics"><div class="ph"><img src="img/gara_b.png" alt="뽑기 조명 실물, 점등 상태"><span>CAM 06  뽑기</span></div><figure><img src="img/joint1.png" alt="뽑기 손잡이와 드럼 축 연결부"><figcaption>손잡이와 드럼 축 연결부</figcaption></figure></div>
+      <h3>뽑기 조명</h3>
+      <p class="one">손잡이를 오른쪽으로 돌리면 밝아지고 왼쪽으로 돌리면 어두워집니다. 세 바퀴마다 한 번 깜빡이며 캡슐이 나옵니다.</p>
+      <table class="spec">
+        <tr><th>크기</th><td>170 × 185.8 × 192.5 mm</td></tr>
+        <tr><th>하우징</th><td>흰색 A자 프레임 위 노란 반투명 드럼, 전장은 받침 안</td></tr>
+        <tr><th>체결</th><td>출력 커넥터에 핀과 키, 축받침과 손잡이는 M3 볼트와 너트</td></tr>
+        <tr><th>센서</th><td>MPU6050 기울기 센서, Arduino UNO R3</td></tr>
+        <tr><th>연결</th><td>HC-05 블루투스, AA 건전지 6개</td></tr>
+      </table>
+    </article>
+    <article class="lamp">
+      <div class="pics"><div class="ph"><img src="img/fish_a.png" alt="어항 조명 실물"><span>CAM 03  어항</span></div><figure><img src="img/joint2.png" alt="어항 모서리 기둥 상단 캡"><figcaption>모서리 기둥 상단 캡</figcaption></figure></div>
+      <h3>어항 조명</h3>
+      <p class="one">손가락 위치에 따라 물고기가 몰려들고, 손을 떼면 흩어집니다. 캡슐이 나올 때마다 물고기가 한 마리씩 늘어납니다.</p>
+      <table class="spec">
+        <tr><th>크기</th><td>188.5 × 90.8 × 242 mm</td></tr>
+        <tr><th>하우징</th><td>곡면 반투명 확산판과 네 모서리 프로파일 기둥</td></tr>
+        <tr><th>체결</th><td>2020 프로파일 슬롯에 패널, 캡은 M5×20 나사 8개</td></tr>
+        <tr><th>센서</th><td>TCRT5000 IR 센서 4개, WS2812B 16×16, Arduino UNO R3</td></tr>
+        <tr><th>연결</th><td>USB 시리얼, 5V 3A 전원</td></tr>
+      </table>
+    </article>
+  </section>
+
+  <section class="link rule">
+    <div class="wall"><img src="img/wall.jpg" alt="실시간 수조캠 화면, CCTV 아홉 채널"></div>
+    <dl class="flow">
+      <h2>조명과 화면이 같은 수조를 씁니다</h2>
+      <dt class="o">조명에서 화면으로</dt>
+      <dd>어항에 손을 대면 수조캠 CAM 03의 주황 물고기가 같은 쪽으로 따라옵니다. 뽑기를 돌리면 CAM 06 뽑기 방이 밝아지고, 캡슐 속 물고기가 수조로 떨어집니다.</dd>
+      <dt>화면에서 조명으로</dt>
+      <dd>CAM 03 위의 커서를 어항 속 물고기가 따라가고, 클릭해 넣은 먹이를 먹으러 갑니다. 캡슐이 열리면 어항 위에서 물고기 한 마리가 퐁 하고 들어옵니다.</dd>
+      <dd class="dim">전시 컴퓨터의 브라우저가 Web Serial로 두 조명을 함께 읽고 씁니다.</dd>
+    </dl>
+  </section>
+
+  <section class="sys rule">
+    <div>
+      <h2>디자인 시스템</h2>
+      <div class="sw">
+        <div style="background:#07090f">바탕<code>#07090F</code></div>
+        <div style="background:#ffaa5a;color:#07090f">주황 물고기<code>#FFAA5A</code></div>
+        <div style="background:#5b7fff;color:#07090f">물<code>#5B7FFF</code></div>
+        <div style="background:#d6e4ff;color:#07090f">하얀 물고기<code>#D6E4FF</code></div>
+        <div style="background:#ff4a3d;color:#07090f">강조색<code>#FF4A3D</code></div>
+      </div>
+      <div class="type">
+        <div><span>제목 둥근모꼴</span><b style="font:48px/1.2 var(--f-pixel);font-weight:400">랜선 아쿠아리움</b></div>
+        <div><span>본문 갈무리11</span><span style="width:auto;color:var(--c-ink)">집에서 체험하는 수족관</span></div>
+        <div><span>표기 VT323</span><span style="width:auto;color:var(--c-ink);font:42px/1 var(--f-mono)">CAM 03  2003-03-27  21:41</span></div>
+      </div>
+    </div>
+    <div class="shots">
+      <figure><div><img src="img/wall.jpg" alt="실시간 수조캠"></div><figcaption>실시간 수조캠 (/demo)</figcaption></figure>
+      <figure><div><img src="img/infotop.jpg" alt="소개 웹사이트" style="object-position: top"></div><figcaption>소개 웹사이트 (/info)</figcaption></figure>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <div class="tools">
+      <p><b>사용한 툴</b>  Figma, GitHub Pages, three.js, Web Serial, Arduino, 3D 프린트(PLA, 투명 PETG), GPT와 Claude</p>
+      <p class="dim">github.com/kareroux/dpfinal</p>
+      <p style="margin-top:22px">26-2 디자인프로토타입핑  2025220007 홍세민  2025220025 이보리</p>
+      <p class="end">이상으로 정규 방송을 마칩니다. 수조캠 녹화는 계속됩니다.</p>
+    </div>
+    <div class="qr"><div class="code" data-url="https://kareroux.github.io/dpfinal/info/"></div>휴대폰으로 보기</div>
+    <div class="qr"><div class="code" data-url="https://kareroux.github.io/dpfinal/demo/"></div>조명 연동 수조캠</div>
+  </footer>
+</div>
+<script>
+  // fit the whole layout on one A1 page: shrink everything evenly (same as printing at a smaller scale)
+  window.fitPanel = () => {
+    const pg = document.querySelector('.page');
+    const fits = (z) => { pg.style.zoom = z; pg.style.width = (2245 / z) + 'px'; pg.style.height = 'auto'; return pg.scrollHeight * z <= 3179; };
+    let lo = 0.4, hi = 1, z = 0.4;
+    for (let k = 0; k < 14; k++) { const m = (lo + hi) / 2; if (fits(m)) { lo = m; z = m; } else hi = m; }
+    fits(z);
+    pg.style.height = (3179 / z) + 'px';
+    return z;
+  };
+</script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+<script>
+  for (const el of document.querySelectorAll('.qr .code')) {
+    const q = qrcode(0, 'M'); q.addData(el.dataset.url); q.make();
+    el.innerHTML = q.createSvgTag({ cellSize: 8, margin: 0, scalable: true });
+  }
+  document.fonts.ready.then(() => { document.body.dataset.zoom = fitPanel(); });
+</script>
+</body>
+</html>

@@ -71,7 +71,7 @@ const glowPanel = (w, d, intensity, x, y, z) => {
   return o;
 };
 
-function flicker(t, seed) {
+export function flicker(t, seed) {
   const s = Math.sin(t * 13.1 + seed) * Math.sin(t * 7.7 + seed * 3) + Math.sin(t * 31 + seed);
   return s > 1.1 ? 0.15 : (Math.sin(t * 0.7 + seed) > 0.96 ? 0.4 : 1);
 }
@@ -294,7 +294,7 @@ function buildPerson(bodyM, shM, sc) {
 // The person who left the tank hall shows up standing still in a small feed: one slot per capsule,
 // the first in the farthest room, then a room nearer the hall, then closer to that camera.
 // Same model and material as the walking visitors. `slots` = [{ stage, x, z, yaw, scale }].
-function addStander(s, ctx, roomName, slots) {
+export function addStander(s, ctx, roomName, slots) {
   const { bodyM, shM } = visitorMats();
   const { g } = buildPerson(bodyM, shM, 1);
   g.visible = false;
@@ -326,7 +326,7 @@ export function placeStander(ctx, n) {
   ctx._standers[stage <= 1 ? 'garage' : 'exhibitCorridor']?.show(stage);
 }
 
-function addRoomVisitors(s, ctx, roomName, specs) {
+export function addRoomVisitors(s, ctx, roomName, specs) {
   if (!ctx._vPool) {
     ctx._vPool = [];
     ctx._vPick = 0;
