@@ -103,8 +103,15 @@ export class Input {
   sendTo(kind, line) {
     for (const p of this.ports) if (p.kind === kind) this.writeTo(p, line);
   }
+  // Real time only: the lamp reads slower than the page can write, and Chrome queues whatever it hasn't taken.
+  // While two writes are still waiting, a new line is dropped instead of queued, so nothing arrives late.
+  // (Capsule and food lines are repeated over ~1.2 s, so one of the repeats still gets through.)
   writeTo(p, line) {
-    try { p.writer?.write(line + '\n').catch(() => {}); } catch (e) { /* port gone */ }
+    if (!p.writer || (p.inflight || 0) >= 2) return;
+    p.inflight = (p.inflight || 0) + 1;
+    try {
+      p.writer.write(line + '\n').catch(() => {}).finally(() => { p.inflight--; });
+    } catch (e) { p.inflight--; /* port gone */ }
   }
 
   parse(line, port) {

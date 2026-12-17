@@ -6,7 +6,7 @@ import * as rooms from './rooms.js?v=10';
 import * as v2 from './rooms_v2.js?v=2';
 import { createTankRoom } from './aquarium_room.js?v=5';
 import { createGacha } from './gacha.js?v=17';
-import { Input } from './input.js?v=11';
+import { Input } from './input.js?v=12';
 import { createStory } from './story.js?v=2';
 
 RectAreaLightUniformsLib.init();
@@ -66,14 +66,15 @@ const sendTwice = (line, to) => REPEAT_MS.forEach((ms) => setTimeout(() => (to ?
 // v11 lamps also take the capsule colour ("C 3 ff8a1f") and flash in it; older lamps ignore the extra word
 ctx.bus.addEventListener('capsule', (e) => {
   const c = e.detail?.color;
-  // colour first, on its own short line ("K ff8a1f"; v11 lamps flash in it, older ones ignore it), then the capsule
-  if (typeof c === 'number') sendTwice('K ' + c.toString(16).padStart(6, '0'));
-  setTimeout(() => sendTwice(`C ${++capsuleNo}`), 20);
+  // one line per capsule: "C 3 ff8a1f" (v11 lamps flash in the colour; older ones read only the number)
+  sendTwice(`C ${++capsuleNo}` + (typeof c === 'number' ? ' ' + c.toString(16).padStart(6, '0') : ''));
 });
 // the iPhone inside the 뽑기 drum sends its angle and turns through the relay; three turns fill the level
+let pendingTurn = null, turnTimer = 0;
 import('../../phone/gacha-link.js?v=2').then(({ connectGacha }) => {
   connectGacha({
-    onTurn: ({ dir, n }) => input.phoneTurn(dir, n),
+    // real time: turns the link replays in one burst (after a dropped connection) count as just the latest one
+    onTurn: ({ dir, n }) => { pendingTurn = { dir, n }; if (!turnTimer) turnTimer = setTimeout(() => { turnTimer = 0; input.phoneTurn(pendingTurn.dir, pendingTurn.n); }, 0); },
     onStat: ({ deg }) => input.phoneAngle(deg),
     onStatus: (s) => { if (s.phones > 0) { input.links.gacha = true; input.onChange(); } },
   });
