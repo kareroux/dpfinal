@@ -59,11 +59,16 @@ if (!CALM) ctx.bus.addEventListener('capsule', () => rooms.placeStander(ctx, ++s
 // a capsule opened on screen: tell the lamp (one line over the serial port, ignored when no port is open)
 let capsuleNo = 0;
 // lines to the 어항 lamp go three times: FastLED blocks its UART while drawing, so one copy can be lost (the lamp counts repeats once)
-const sendTwice = (line) => { input.send(line); setTimeout(() => input.send(line), 60); setTimeout(() => input.send(line), 130); };
+// The 어항 lamp can't receive while FastLED draws (~8 ms of every ~11 ms frame), so most single lines arrive broken.
+// Each line goes ten times at uneven gaps over ~1.5 s; the lamp counts repeats once (capsule number / food id).
+const REPEAT_MS = [0, 37, 89, 151, 233, 337, 461, 643, 887, 1201];
+const sendTwice = (line, to) => REPEAT_MS.forEach((ms) => setTimeout(() => (to ? input.sendTo(to, line) : input.send(line)), ms));
 // v11 lamps also take the capsule colour ("C 3 ff8a1f") and flash in it; older lamps ignore the extra word
 ctx.bus.addEventListener('capsule', (e) => {
   const c = e.detail?.color;
-  sendTwice(`C ${++capsuleNo}` + (typeof c === 'number' ? ' ' + c.toString(16).padStart(6, '0') : ''));
+  // colour first, on its own short line ("K ff8a1f"; v11 lamps flash in it, older ones ignore it), then the capsule
+  if (typeof c === 'number') sendTwice('K ' + c.toString(16).padStart(6, '0'));
+  setTimeout(() => sendTwice(`C ${++capsuleNo}`), 20);
 });
 // the iPhone inside the 뽑기 drum sends its angle and turns through the relay; three turns fill the level
 import('../../phone/gacha-link.js?v=2').then(({ connectGacha }) => {
@@ -347,7 +352,7 @@ addEventListener('keydown', (e) => { if ((e.key === 'r' || e.key === 'R') && !e.
     const sensor = aqFeed.api.dropFood(x, y);
     if (sensor >= 0) {
       const [c, r] = lampXY(x, y); const line = `FOOD ${sensor} ${c} ${r} ${++foodId}`;
-      input.sendTo('aquarium', line); setTimeout(() => input.sendTo('aquarium', line), 60); setTimeout(() => input.sendTo('aquarium', line), 130);
+      sendTwice(line, 'aquarium');
       lastAct.aquarium = clock.elapsedTime;
     }
   });
