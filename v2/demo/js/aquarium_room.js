@@ -628,6 +628,8 @@ export function createTankRoom(ctx) {
   // ── 7. REAL 3D FISH (Khronos BarramundiFish.glb, instanced with tail wag, starts at 0) ──
   const fishInfo = {};
   let fishIM = null;
+  const WHITE = new THREE.Color(1, 1, 1), glowC = new THREE.Color();
+  let glowDirty = false;
   const fishes = [];
   for (let i = 0; i < FISH; i++) {
     fishes.push({
@@ -639,6 +641,8 @@ export function createTankRoom(ctx) {
       scale: 0.175 + Math.random() * 0.05,
       quat: new THREE.Quaternion(),
       active: false,
+      grow: 1,
+      glow: 0,
     });
   }
   const newWander = (f) => f.wander.set(
@@ -682,8 +686,9 @@ export function createTankRoom(ctx) {
     fishIM.frustumCulled = false;
     // Hide all instances initially (scale 0) until capsules drop them in
     const zeroM = new THREE.Matrix4().makeScale(0, 0, 0);
-    for (let i = 0; i < FISH; i++) fishIM.setMatrixAt(i, zeroM);
+    for (let i = 0; i < FISH; i++) { fishIM.setMatrixAt(i, zeroM); fishIM.setColorAt(i, WHITE); }
     fishIM.instanceMatrix.needsUpdate = true;
+    fishIM.instanceColor.needsUpdate = true;
     s.add(fishIM);
     fishInfo.loaded = true;
   });
@@ -701,21 +706,49 @@ export function createTankRoom(ctx) {
   const rings = [];
   const ringM = new THREE.MeshBasicMaterial({ color: 0xdaf4ff, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide });
 
-  const dropFish = () => {
-    if (nActive >= FISH) return;
-    const f = fishes[nActive++];
-    f.active = true;
-    f.pos.set((Math.random() - 0.5) * 1.1 * BX, BY1 - 0.02, (Math.random() - 0.5) * 0.7 * BZ);
-    f.vel.set((Math.random() - 0.5) * 0.16, -0.14, (Math.random() - 0.5) * 0.08);
-    newWander(f);
-    const r = new THREE.Mesh(new THREE.RingGeometry(0.015, 0.024, 28), ringM.clone());
+  const addRing = (x, z, delay, r0, r1) => {
+    const r = new THREE.Mesh(new THREE.RingGeometry(r0, r1, 40), ringM.clone());
     r.rotation.x = -PI / 2;
-    r.position.set(C.x + f.pos.x, surfY + 0.004, C.z + f.pos.z);
-    r.userData.born = nowT;
+    r.position.set(x, surfY + 0.004, z);
+    r.userData.born = nowT + delay;
     s.add(r);
     rings.push(r);
   };
-  ctx.bus?.addEventListener('capsule', () => { dropFish(); ctx.dismissVisitor?.(); });
+  // ── arrival: each capsule falls into the water, splashes, sinks rocking, pops open in a burst of bubbles,
+  // and the fish grows out of it glowing, darts off and only then settles into the school ──
+  const CAP_R = 0.05, FALL = 0.45, SINK = 1.5, POP = FALL + SINK;
+  const capGeo = new THREE.SphereGeometry(CAP_R, 24, 12, 0, PI * 2, 0, PI / 2);
+  const capClear = new THREE.MeshStandardMaterial({ color: 0xf4f8fb, roughness: 0.18, metalness: 0, transparent: true, opacity: 0.9 });
+  const arrivals = [];
+  const ptzPt = new THREE.Vector3(), ptzLook = new THREE.Vector3();
+  let ptz = 0, ptzUntil = -1, ptzF = null;
+  const burstGeo = new THREE.SphereGeometry(1, 8, 6);
+  const burstM = new THREE.MeshStandardMaterial({ color: 0xe8fbff, emissive: 0x9fe6ff, emissiveIntensity: 0.5, roughness: 0.1, transparent: true, opacity: 0.85, depthWrite: false });
+  const bursts = [];
+  const addBurst = (w, n, spread) => {
+    for (let k = 0; k < n; k++) {
+      const m = new THREE.Mesh(burstGeo, burstM);
+      m.position.copy(w).add(new THREE.Vector3((Math.random() - 0.5) * spread, (Math.random() - 0.5) * spread, (Math.random() - 0.5) * spread));
+      m.scale.setScalar(0.006 + Math.random() * 0.012);
+      s.add(m);
+      bursts.push({ m, v: 0.18 + Math.random() * 0.22, ph: Math.random() * 6.3 });
+    }
+  };
+  const dropFish = (color) => {
+    if (nActive >= FISH) return;
+    const i = nActive++;
+    const f = fishes[i];
+    f.active = false;
+    f.pos.set((Math.random() - 0.5) * 1.1 * BX, (BY0 + BY1) / 2 + (Math.random() - 0.5) * 0.08, (Math.random() - 0.5) * 0.5 * BZ);
+    const cap = new THREE.Group();
+    const top = new THREE.Mesh(capGeo, new THREE.MeshStandardMaterial({ color: color ?? 0xff8a1f, roughness: 0.3, emissive: color ?? 0xff8a1f, emissiveIntensity: 0.25 }));
+    const bot = new THREE.Mesh(capGeo, capClear); bot.rotation.x = PI;
+    cap.add(top, bot);
+    cap.position.set(C.x + f.pos.x, surfY + 0.32, C.z + f.pos.z);
+    s.add(cap);
+    arrivals.push({ i, f, cap, top, bot, t0: nowT, splashed: false, popped: false });
+  };
+  ctx.bus?.addEventListener('capsule', (e) => { dropFish(e.detail?.color); ctx.dismissVisitor?.(); });
 
   // Centered hero framing with spacious architectural lobby visible around the tank
   const camera = cctvCam(56, [1.55, 2.38, 2.25], [C.x, C.y - 0.16, C.z], {
@@ -746,13 +779,52 @@ export function createTankRoom(ctx) {
       const gathering = n > 0;
       const scattering = !gathering && hadTarget && t - lastSeen < 1.1;
 
+      for (let k = arrivals.length - 1; k >= 0; k--) {
+        const a = arrivals[k], age = t - a.t0, f = a.f;
+        const wx = C.x + f.pos.x, wz = C.z + f.pos.z, wy = C.y + f.pos.y;
+        if (age < FALL) {
+          const u = age / FALL;
+          a.cap.position.y = surfY + 0.32 - 0.32 * u * u;
+          a.cap.rotation.z = u * 2.2;
+        } else if (!a.popped) {
+          if (!a.splashed) {
+            a.splashed = true;
+            addRing(wx, wz, 0, 0.03, 0.05); addRing(wx, wz, 0.22, 0.03, 0.045); addRing(wx, wz, 0.45, 0.03, 0.04);
+            addBurst(new THREE.Vector3(wx, surfY - 0.03, wz), 10, 0.08);
+          }
+          const u = Math.min(1, (age - FALL) / SINK), e = 1 - (1 - u) * (1 - u);
+          a.cap.position.set(wx + Math.sin(age * 5) * 0.012, surfY + (wy - surfY) * e, wz);
+          a.cap.rotation.set(Math.sin(age * 4.2) * 0.45, age * 0.8, 2.2 + Math.sin(age * 3.1) * 0.5);
+          if (age >= POP) {
+            a.popped = true;
+            f.active = true; f.grow = 0; f.glow = 1;
+            const ang = Math.random() * PI * 2;
+            f.vel.set(Math.cos(ang) * 0.5, 0.06, Math.sin(ang) * 0.2);
+            newWander(f);
+            addBurst(new THREE.Vector3(wx, wy, wz), 22, 0.06);
+          }
+        } else {
+          const u = Math.min(1, (age - POP) / 0.9);
+          a.top.position.y = u * 0.09; a.bot.position.y = -u * 0.07;
+          a.top.position.x = u * 0.05; a.bot.position.x = -u * 0.04;
+          a.top.material.transparent = true; a.top.material.opacity = 1 - u; a.bot.material = a.bot.material === capClear ? capClear.clone() : a.bot.material; a.bot.material.opacity = 0.9 * (1 - u);
+          if (u >= 1) { s.remove(a.cap); arrivals.splice(k, 1); }
+        }
+      }
+      for (let k = bursts.length - 1; k >= 0; k--) {
+        const b = bursts[k];
+        b.m.position.y += b.v * dt;
+        b.m.position.x += Math.sin(t * 6 + b.ph) * 0.02 * dt;
+        if (b.m.position.y > surfY - 0.01) { s.remove(b.m); bursts.splice(k, 1); }
+      }
+
       for (let i = 0; i < FISH; i++) {
         const f = fishes[i];
         if (!f.active) {
           if (fishIM) fishIM.setMatrixAt(i, zeroMat);
           continue;
         }
-        let max = f.cruise, rate = 1.5;
+        let max = f.cruise, rate = f.glow > 0.7 ? 0.6 : 1.5;
         const fl = flakes.length ? flakes[0] : null;
         if (fl && !gathering) {
           des.copy(fl.p).sub(C).sub(f.pos); max = 0.26; rate = 2.6;
@@ -795,13 +867,22 @@ export function createTankRoom(ctx) {
           f.quat.slerp(dummy.quaternion, 1 - Math.exp(-dt * 5.2));
         }
         if (fishIM) {
-          sc.setScalar(f.scale);
+          if (f.grow < 1) f.grow = Math.min(1, f.grow + dt / 0.6);
+          const g = f.grow, over = g < 1 ? 1 + Math.sin(g * PI) * 0.25 : 1;     // grows out of the capsule with a little overshoot
+          sc.setScalar(f.scale * g * over);
           fishIM.setMatrixAt(i, m4.compose(world, f.quat, sc));
+          if (f.glow > 0) {
+            f.glow = Math.max(0, f.glow - dt / 3.2);
+            glowC.setScalar(1 + 2.4 * f.glow * f.glow);
+            fishIM.setColorAt(i, glowC);
+            glowDirty = true;
+          }
         }
       }
       if (fishIM) {
         fishIM.count = nActive;
         fishIM.instanceMatrix.needsUpdate = true;
+        if (glowDirty && fishIM.instanceColor) { fishIM.instanceColor.needsUpdate = true; glowDirty = false; }
       }
 
       // Gently sway Vallisneria blades
@@ -852,14 +933,28 @@ export function createTankRoom(ctx) {
       // Surface splash rings
       for (let i = rings.length - 1; i >= 0; i--) {
         const r = rings[i], a = t - r.userData.born;
-        r.scale.setScalar(1 + a * 7.5);
-        r.material.opacity = Math.max(0, 0.55 * (1 - a / 1.3));
-        if (a > 1.3) { s.remove(r); rings.splice(i, 1); }
+        if (a < 0) { r.material.opacity = 0; continue; }
+        r.scale.setScalar(1 + a * 6);
+        r.material.opacity = Math.max(0, 0.8 * (1 - a / 1.8));
+        if (a > 1.8) { s.remove(r); rings.splice(i, 1); }
       }
 
       camera.userData.step(dt, t, focused);
+      // PTZ: while a capsule arrives the camera zooms onto it like a guard checking, holds on the new fish, then pulls back
+      const live = arrivals.at(-1);
+      if (live) { ptzF = live.f; ptzUntil = live.t0 + POP + 3.2; }
+      if (ptzF) ptzPt.lerp(world.set(C.x + ptzF.pos.x, C.y + ptzF.pos.y, C.z + ptzF.pos.z), live && !live.popped ? 1 : 1 - Math.exp(-dt * 2.5));
+      const want = t < ptzUntil ? 1 : 0;
+      ptz += (want - ptz) * (1 - Math.exp(-dt * (want ? 1.6 : 0.9)));
+      if (ptz > 0.002) {
+        const e = ptz * ptz * (3 - 2 * ptz);
+        camera.fov += (24 - camera.fov) * e;
+        ptzLook.set(C.x, C.y - 0.15, C.z).lerp(ptzPt, e);
+        camera.lookAt(ptzLook);
+        camera.updateProjectionMatrix();
+      }
     },
-    get busy() { return rings.length > 0 || flakes.length > 0; },
+    get busy() { return rings.length > 0 || flakes.length > 0 || arrivals.length > 0 || bursts.length > 0; },
     setPointer(x, y) {
       if (x === null) { curOn = false; return; }
       curP.set(
