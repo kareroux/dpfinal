@@ -150,23 +150,45 @@ export class Input {
   }
 
   // ports this browser was already allowed to open: reopen them without the picker (after a reset reload)
+  // Each port on its own, retried: right after a reload the old page may still be letting go of it, and a
+  // Bluetooth link (the 뽑기's HC-05) can take a few seconds to come back. One slow port never blocks the other.
   async reconnect() {
     if (!this.serialSupported) return;
-    for (const port of await navigator.serial.getPorts()) await this.connect(port).catch(() => {});
+    const ports = await navigator.serial.getPorts();
+    await Promise.all(ports.map(async (port) => {
+      for (let tryNo = 0; tryNo < 12; tryNo++) {
+        if (this.ports.some((r) => r.port === port)) return;
+        try { await this.connect(port); return; } catch (e) { await new Promise((r) => setTimeout(r, 700)); }
+      }
+    }));
+  }
+
+  // let go of every port before a reload so the next page can open them straight away
+  async closeAll() {
+    const recs = this.ports.slice();
+    await Promise.race([
+      Promise.all(recs.map(async (r) => {
+        try { await r.reader?.cancel(); } catch (e) {}
+        try { await r.writer?.close(); } catch (e) {}
+        try { await r.done; } catch (e) {}
+        try { await r.port.close(); } catch (e) {}
+      })),
+      new Promise((r) => setTimeout(r, 1500)),
+    ]);
   }
 
   async connect(known) {
     if (!this.serialSupported) return;
     const port = known || await navigator.serial.requestPort();
     await port.open({ baudRate: 115200 });
-    const rec = { writer: null, kind: null };
+    const rec = { writer: null, kind: null, port, reader: null, done: null };
     try {
       const enc = new TextEncoderStream();
-      enc.readable.pipeTo(port.writable).catch(() => {});
+      rec.done = enc.readable.pipeTo(port.writable).catch(() => {});
       rec.writer = this.writer = enc.writable.getWriter();
     } catch (e) { this.writer = null; }
     this.ports.push(rec);
-    const reader = port.readable.pipeThrough(new TextDecoderStream()).getReader();
+    const reader = rec.reader = port.readable.pipeThrough(new TextDecoderStream()).getReader();
     let buf = '';
     (async () => {
       try {
