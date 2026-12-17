@@ -734,8 +734,17 @@ export function createTankRoom(ctx) {
       bursts.push({ m, v: 0.18 + Math.random() * 0.22, ph: Math.random() * 6.3 });
     }
   };
+  // 12 fish is a full tank: a few seconds after the 12th swims out, the tank empties and counting starts again
+  let fullAt = -1;
+  const clearTank = () => {
+    for (const a of arrivals) s.remove(a.cap);
+    arrivals.length = 0;
+    for (const f of fishes) if (f.active) { addBurst(new THREE.Vector3(C.x + f.pos.x, C.y + f.pos.y, C.z + f.pos.z), 8, 0.05); f.active = false; }
+    nActive = 0; fullAt = -1;
+    ctx.bus?.dispatchEvent(new CustomEvent('tankclear'));
+  };
   const dropFish = (color) => {
-    if (nActive >= FISH) return;
+    if (nActive >= FISH) clearTank();
     const i = nActive++;
     const f = fishes[i];
     f.active = false;
@@ -779,6 +788,7 @@ export function createTankRoom(ctx) {
       const gathering = n > 0;
       const scattering = !gathering && hadTarget && t - lastSeen < 1.1;
 
+      if (fullAt >= 0 && t - fullAt > 8) clearTank();
       for (let k = arrivals.length - 1; k >= 0; k--) {
         const a = arrivals[k], age = t - a.t0, f = a.f;
         const wx = C.x + f.pos.x, wz = C.z + f.pos.z, wy = C.y + f.pos.y;
@@ -798,6 +808,7 @@ export function createTankRoom(ctx) {
           if (age >= POP) {
             a.popped = true;
             f.active = true; f.grow = 0; f.glow = 1;
+            if (a.i === FISH - 1) fullAt = t;
             const ang = Math.random() * PI * 2;
             f.vel.set(Math.cos(ang) * 0.5, 0.06, Math.sin(ang) * 0.2);
             newWander(f);

@@ -4,7 +4,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { makePost } from './fx.js?v=23';
 import * as rooms from './rooms.js?v=10';
 import * as v2 from './rooms_v2.js?v=2';
-import { createTankRoom } from './aquarium_room.js?v=5';
+import { createTankRoom } from './aquarium_room.js?v=6';
 import { createGacha } from './gacha.js?v=17';
 import { Input } from './input.js?v=13';
 import { createStory } from './story.js?v=2';
@@ -64,10 +64,17 @@ let capsuleNo = 0;
 const REPEAT_MS = [0, 37, 89, 151, 233, 337, 461, 643, 887, 1201];
 const sendTwice = (line, to) => REPEAT_MS.forEach((ms) => setTimeout(() => (to ? input.sendTo(to, line) : input.send(line)), ms));
 // v11 lamps also take the capsule colour ("C 3 ff8a1f") and flash in it; older lamps ignore the extra word
+// full tank (12) empties on screen and on the lamp ("C 0"); the next capsule is 1 again.
+// The capsule after a clear waits until the C 0 repeats are done, so the lamp never sees them mixed.
+let lampHold = 0;
+const lampClear = () => { if (capsuleNo < 12) return; capsuleNo = 0; sendTwice('C 0'); lampHold = performance.now() + 1400; };
+ctx.bus.addEventListener('tankclear', lampClear);
 ctx.bus.addEventListener('capsule', (e) => {
+  lampClear();
   const c = e.detail?.color;
   // one line per capsule: "C 3 ff8a1f" (v11 lamps flash in the colour; older ones read only the number)
-  sendTwice(`C ${++capsuleNo}` + (typeof c === 'number' ? ' ' + c.toString(16).padStart(6, '0') : ''));
+  const line = `C ${++capsuleNo}` + (typeof c === 'number' ? ' ' + c.toString(16).padStart(6, '0') : '');
+  setTimeout(() => sendTwice(line), Math.max(0, lampHold - performance.now()));
 });
 // the iPhone inside the 뽑기 drum sends its angle and turns through the relay; three turns fill the level
 let pendingTurn = null, turnTimer = 0;
