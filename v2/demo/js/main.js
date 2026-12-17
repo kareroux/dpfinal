@@ -60,7 +60,11 @@ if (!CALM) ctx.bus.addEventListener('capsule', () => rooms.placeStander(ctx, ++s
 let capsuleNo = 0;
 // lines to the 어항 lamp go three times: FastLED blocks its UART while drawing, so one copy can be lost (the lamp counts repeats once)
 const sendTwice = (line) => { input.send(line); setTimeout(() => input.send(line), 60); setTimeout(() => input.send(line), 130); };
-ctx.bus.addEventListener('capsule', () => sendTwice(`C ${++capsuleNo}`));
+// v11 lamps also take the capsule colour ("C 3 ff8a1f") and flash in it; older lamps ignore the extra word
+ctx.bus.addEventListener('capsule', (e) => {
+  const c = e.detail?.color;
+  sendTwice(`C ${++capsuleNo}` + (typeof c === 'number' ? ' ' + c.toString(16).padStart(6, '0') : ''));
+});
 // the iPhone inside the 뽑기 drum sends its angle and turns through the relay; three turns fill the level
 import('../../phone/gacha-link.js?v=2').then(({ connectGacha }) => {
   connectGacha({
